@@ -38,8 +38,8 @@ public final class StackingGameTests {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             NbtIo.writeCompressed(original.save(new CompoundTag()), bytes);
             ItemStack restored = ItemStack.of(NbtIo.readCompressed(new ByteArrayInputStream(bytes.toByteArray())));
-            helper.assertTrue(restored.getCount() == count, "NBT count changed from " + count);
-            helper.assertTrue(ItemStack.isSameItemSameTags(original, restored), "NBT data changed");
+            check(helper, restored.getCount() == count, "NBT count changed from " + count);
+            check(helper, ItemStack.isSameItemSameTags(original, restored), "NBT data changed");
         }
         helper.succeed();
     }
@@ -52,9 +52,9 @@ public final class StackingGameTests {
             try {
                 buffer.writeItem(original);
                 ItemStack restored = buffer.readItem();
-                helper.assertTrue(restored.getCount() == count, "Packet count changed from " + count);
-                helper.assertTrue(ItemStack.isSameItemSameTags(original, restored), "Packet changed item data");
-                helper.assertTrue(!buffer.isReadable(), "Packet left unread bytes");
+                check(helper, restored.getCount() == count, "Packet count changed from " + count);
+                check(helper, ItemStack.isSameItemSameTags(original, restored), "Packet changed item data");
+                check(helper, !buffer.isReadable(), "Packet left unread bytes");
             } finally {
                 buffer.release();
             }
@@ -66,11 +66,11 @@ public final class StackingGameTests {
     public static void playerPickupSplitsIntoTen(GameTestHelper helper) {
         Inventory inventory = helper.makeMockPlayer().getInventory();
         ItemStack pearls = taggedStack(25);
-        helper.assertTrue(inventory.add(pearls) && pearls.isEmpty(), "Pickup failed with free slots");
-        helper.assertTrue(inventory.getItem(0).getCount() == 10, "Hotbar slot 0 must hold 10");
-        helper.assertTrue(inventory.getItem(1).getCount() == 10, "Hotbar slot 1 must hold 10");
-        helper.assertTrue(inventory.getItem(2).getCount() == 5, "The remainder must occupy a third slot");
-        helper.assertTrue(ItemStack.isSameItemSameTags(taggedStack(10), inventory.getItem(2)),
+        check(helper, inventory.add(pearls) && pearls.isEmpty(), "Pickup failed with free slots");
+        check(helper, inventory.getItem(0).getCount() == 10, "Hotbar slot 0 must hold 10");
+        check(helper, inventory.getItem(1).getCount() == 10, "Hotbar slot 1 must hold 10");
+        check(helper, inventory.getItem(2).getCount() == 5, "The remainder must occupy a third slot");
+        check(helper, ItemStack.isSameItemSameTags(taggedStack(10), inventory.getItem(2)),
             "Pickup changed item NBT");
         helper.succeed();
     }
@@ -85,16 +85,16 @@ public final class StackingGameTests {
         ItemStack source = taggedStack(150);
 
         ChestTestMenu menu = new ChestTestMenu(chest);
-        helper.assertTrue(menu.transfer(source), "Shift transfer made no progress");
-        helper.assertTrue(source.isEmpty(), "Shift transfer left items despite free slots");
-        helper.assertTrue(chest.getItem(0).getCount() == 13, "Distinct NBT was merged");
+        check(helper, menu.transfer(source), "Shift transfer made no progress");
+        check(helper, source.isEmpty(), "Shift transfer left items despite free slots");
+        check(helper, chest.getItem(0).getCount() == 13, "Distinct NBT was merged");
         for (int slot = 1; slot <= 3; slot++) {
-            helper.assertTrue(chest.getItem(slot).getCount() == 50, "Chest stack must hold exactly 50");
-            helper.assertTrue(ItemStack.isSameItemSameTags(taggedStack(50), chest.getItem(slot)),
+            check(helper, chest.getItem(slot).getCount() == 50, "Chest stack must hold exactly 50");
+            check(helper, ItemStack.isSameItemSameTags(taggedStack(50), chest.getItem(slot)),
                 "Chest stack must retain its NBT");
         }
-        helper.assertTrue(chest.getItem(4).isEmpty(), "Shift transfer placed extra items");
-        helper.assertTrue(menu.getSlot(0).getMaxStackSize(new ItemStack(Items.IRON_SWORD)) == 1,
+        check(helper, chest.getItem(4).isEmpty(), "Shift transfer placed extra items");
+        check(helper, menu.getSlot(0).getMaxStackSize(new ItemStack(Items.IRON_SWORD)) == 1,
             "Non-stackable items must remain limited to 1");
         helper.succeed();
     }
@@ -110,11 +110,17 @@ public final class StackingGameTests {
         hopper.setItem(0, taggedStack(48));
 
         ItemStack remaining = HopperBlockEntity.addItem(null, hopper, taggedStack(150), null);
-        helper.assertTrue(hopper.getItem(0).getCount() == 50, "Hopper must fill the existing stack to 50");
-        helper.assertTrue(remaining.getCount() == 148, "Hopper must return untransferred items");
-        helper.assertTrue(ItemStack.isSameItemSameTags(taggedStack(1), remaining),
+        check(helper, hopper.getItem(0).getCount() == 50, "Hopper must fill the existing stack to 50");
+        check(helper, remaining.getCount() == 148, "Hopper must return untransferred items");
+        check(helper, ItemStack.isSameItemSameTags(taggedStack(1), remaining),
             "Hopper must preserve item NBT");
         helper.succeed();
+    }
+
+    private static void check(GameTestHelper helper, boolean condition, String message) {
+        if (!condition) {
+            helper.fail(message);
+        }
     }
 
     private static ItemStack taggedStack(int count) {

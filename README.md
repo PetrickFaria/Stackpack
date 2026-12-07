@@ -18,8 +18,8 @@ O Gradle Wrapper fixa a versão 8.8 e verifica o SHA-256 da distribuição. O bu
 
 A base inclui limites de destino para o inventário do jogador e recipientes vanilla selecionados, transferência com Shift e suporte a contagens altas no formato de rede e no NBT. Para contagens acima de 127, o NBT grava a contagem exata em um campo adicional ao lado de `Count`. A leitura vanilla do campo legado recupera apenas 127 unidades nesses stacks. A remoção do Stackpack de mundos com contagens estendidas ainda exige um procedimento de normalização validado.
 
-O build integrado está pendente de acesso ao Maven do Forge. Ainda é necessário validar os mixins, interfaces de cliente, caminhos alternativos de transferência, automação, crafting e migração de inventários existentes. Use mundos descartáveis para o desenvolvimento até a validação.
+O build integrado foi executado localmente em Java 17 com Minecraft 1.19.2 e Forge 43.5.0. Os 43 testes unitários e os cinco GameTests passaram. Os GameTests verificaram NBT comprimido, codificação e decodificação de pacotes, coleta em stacks de 10, transferência de 150 itens por Shift para um baú e conservação de excedentes em funis. A validação de multiplayer, interfaces de cliente, migração e caminhos adicionais de automação permanece na etapa 6.
 
 O workflow **Build and validate Stackpack** executa o build, os testes unitários e os GameTests nas branches `work` e `main`. Se a validação passar, o workflow armazena o JAR remapeado e seu SHA-256 como artefatos de validação.
 
-Na retomada da etapa 1, os 43 testes unitários foram executados novamente com Java 17 e todos passaram. A compilação local continua bloqueada pelo proxy ao acessar o Maven do Forge e o manifesto do Minecraft. A validação integrada foi encaminhada ao workflow.
+O acesso ao Forge e ao manifesto do Minecraft foi restabelecido. A primeira compilação identificou o uso de uma API de asserção indisponível no Minecraft 1.19.2. Os GameTests passaram após o ajuste. A execução inicial do GitHub Actions segue na fila. A próxima etapa implementa as seis mochilas e suas receitas.
