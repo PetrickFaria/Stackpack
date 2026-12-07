@@ -4,5 +4,8 @@
   "item.stackpack.gold_backpack": "Mochila de Ouro",
   "item.stackpack.emerald_backpack": "Mochila de Esmeralda",
   "item.stackpack.diamond_backpack": "Mochila de Diamante",
-  "item.stackpack.netherite_backpack": "Mochila de Netherita"
+  "item.stackpack.netherite_backpack": "Mochila de Netherita",
+  "tooltip.stackpack.capacity": "Capacidade por stack: %s itens",
+  "tooltip.stackpack.stored": "Itens armazenados: %s",
+  "tooltip.stackpack.description": "Aumenta a capacidade de empilhamento do inventário."
 }

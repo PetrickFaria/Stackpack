@@ -4,5 +4,8 @@
   "item.stackpack.gold_backpack": "Gold Backpack",
   "item.stackpack.emerald_backpack": "Emerald Backpack",
   "item.stackpack.diamond_backpack": "Diamond Backpack",
-  "item.stackpack.netherite_backpack": "Netherite Backpack"
+  "item.stackpack.netherite_backpack": "Netherite Backpack",
+  "tooltip.stackpack.capacity": "Stack capacity: %s items",
+  "tooltip.stackpack.stored": "Stored items: %s",
+  "tooltip.stackpack.description": "Increases the stacking capacity of your inventory."
 }

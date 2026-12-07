@@ -40,8 +40,8 @@ abstract class BackpackMenuMixin extends AbstractContainerMenu {
                 result.setReturnValue(ItemStack.EMPTY);
                 return;
             }
+            player.getInventory().setItem(freeSlot, backpack.getItem());
             ItemStack equipped = backpack.remove(1);
-            player.getInventory().setItem(freeSlot, equipped);
             result.setReturnValue(equipped.copy());
         } else if (!backpack.hasItem() && source.hasItem() && source.mayPickup(player)
             && backpack.mayPlace(source.getItem())) {

@@ -35,3 +35,9 @@ O build passou com 43 testes unitários e 11 GameTests, incluindo seis testes de
 O inventário ganhou um slot exclusivo de equipamento e altera a capacidade do inventário principal, da barra de acesso rápido e da mão secundária conforme a mochila. O servidor controla a equipagem, armazena a mochila nos dados do jogador e envia atualizações ao usuário e aos jogadores que o seguem.
 
 O build passou com 43 testes unitários e 14 GameTests. Os três novos casos exercitaram equipar e remover cada mochila, trocar entre capacidades, rejeitar armadura e salvar e restaurar o equipamento. Sessões reais com dois clientes e a apresentação visual seguem pendentes. A próxima etapa implementa a conservação de excedentes nas reduções de capacidade.
+
+## Estado da etapa 4
+
+A retirada e a troca de mochilas redistribuem excedentes no inventário e preservam o restante no NBT da mochila retirada. Ao reequipar, o servidor preenche o inventário e derruba somente o que não couber. A inserção em recipientes vanilla compatíveis transfere o que cabe e mantém o restante na mochila. O tooltip recebe somente o total armazenado para exibição.
+
+O build passou com 43 testes unitários e 19 GameTests. Os cinco novos casos verificaram a retirada da mochila de Ouro com 225 sementes, a troca direta com inventário cheio, a subdivisão dos excedentes em entidades, a inserção simulada e efetiva por automação e a reserva do destino ao retirar com Shift. A próxima etapa completa a apresentação visual.

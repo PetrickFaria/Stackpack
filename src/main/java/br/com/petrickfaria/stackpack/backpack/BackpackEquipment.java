@@ -64,7 +64,18 @@ public final class BackpackEquipment implements Container {
     @Override
     public void setItem(int slot, ItemStack replacement) {
         if (slot == 0 && allowed(replacement) && replacement != equipped) {
+            ItemStack removed = equipped;
+            int previousCapacity = capacity();
             equipped = replacement;
+            if (!owner.level.isClientSide) {
+                int newCapacity = capacity();
+                if (newCapacity < previousCapacity) {
+                    EmergencyStorage.resize(owner.getInventory(), removed, newCapacity);
+                }
+                if (!equipped.isEmpty()) {
+                    EmergencyStorage.unpackToPlayer(owner, equipped, newCapacity);
+                }
+            }
             if (owner instanceof ServerPlayer player) {
                 BackpackNetwork.broadcast(player);
             }
