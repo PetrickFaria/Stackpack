@@ -29,3 +29,9 @@ O acesso ao Forge e ao manifesto do Minecraft foi restabelecido. A primeira comp
 As seis mochilas estão registradas com as capacidades e receitas de progressão aprovadas. Os aprimoramentos preservam o NBT, inclusive nomes personalizados e dados de itens. A Netherita usa a bancada de ferreiro do Minecraft 1.19.2 e tem resistência ao fogo. As receitas foram adicionadas ao livro com critérios de desbloqueio.
 
 O build passou com 43 testes unitários e 11 GameTests, incluindo seis testes de receita e consumo de ingredientes. A etapa 3 acrescenta o slot de equipamento e a capacidade dinâmica.
+
+## Estado da etapa 3
+
+O inventário ganhou um slot exclusivo de equipamento e altera a capacidade do inventário principal, da barra de acesso rápido e da mão secundária conforme a mochila. O servidor controla a equipagem, armazena a mochila nos dados do jogador e envia atualizações ao usuário e aos jogadores que o seguem.
+
+O build passou com 43 testes unitários e 14 GameTests. Os três novos casos exercitaram equipar e remover cada mochila, trocar entre capacidades, rejeitar armadura e salvar e restaurar o equipamento. Sessões reais com dois clientes e a apresentação visual seguem pendentes. A próxima etapa implementa a conservação de excedentes nas reduções de capacidade.

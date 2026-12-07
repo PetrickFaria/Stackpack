@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "stackpack.refmap.json",
   "mixins": [
+    "BackpackMenuMixin",
+    "BackpackPlayerMixin",
     "HopperStackLimitMixin",
     "ItemPacketCountMixin",
     "ItemStackCountMixin",
