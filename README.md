@@ -22,4 +22,10 @@ O build integrado foi executado localmente em Java 17 com Minecraft 1.19.2 e For
 
 O workflow **Build and validate Stackpack** executa o build, os testes unitários e os GameTests nas branches `work` e `main`. Se a validação passar, o workflow armazena o JAR remapeado e seu SHA-256 como artefatos de validação.
 
-O acesso ao Forge e ao manifesto do Minecraft foi restabelecido. A primeira compilação identificou o uso de uma API de asserção indisponível no Minecraft 1.19.2. Os GameTests passaram após o ajuste. A execução inicial do GitHub Actions segue na fila. A próxima etapa implementa as seis mochilas e suas receitas.
+O acesso ao Forge e ao manifesto do Minecraft foi restabelecido. A primeira compilação identificou o uso de uma API de asserção indisponível no Minecraft 1.19.2. Os GameTests passaram após o ajuste. A execução inicial do GitHub Actions segue na fila.
+
+## Estado da etapa 2
+
+As seis mochilas estão registradas com as capacidades e receitas de progressão aprovadas. Os aprimoramentos preservam o NBT, inclusive nomes personalizados e dados de itens. A Netherita usa a bancada de ferreiro do Minecraft 1.19.2 e tem resistência ao fogo. As receitas foram adicionadas ao livro com critérios de desbloqueio.
+
+O build passou com 43 testes unitários e 11 GameTests, incluindo seis testes de receita e consumo de ingredientes. A etapa 3 acrescenta o slot de equipamento e a capacidade dinâmica.
