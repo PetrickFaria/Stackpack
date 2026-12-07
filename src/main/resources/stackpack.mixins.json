@@ -18,5 +18,9 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "client": [
+    "CreativeInventoryScreenMixin",
+    "InventoryScreenMixin"
+  ]
 }

@@ -7,5 +7,7 @@
   "item.stackpack.netherite_backpack": "Mochila de Netherita",
   "tooltip.stackpack.capacity": "Capacidade por stack: %s itens",
   "tooltip.stackpack.stored": "Itens armazenados: %s",
-  "tooltip.stackpack.description": "Aumenta a capacidade de empilhamento do inventário."
+  "tooltip.stackpack.description": "Aumenta a capacidade de empilhamento do inventário.",
+  "itemGroup.stackpack": "Stackpack",
+  "screen.stackpack.clear_creative_cursor": "Coloque o item do cursor no inventário antes de abrir a aba de equipamento."
 }

@@ -41,3 +41,9 @@ O build passou com 43 testes unitários e 14 GameTests. Os três novos casos exe
 A retirada e a troca de mochilas redistribuem excedentes no inventário e preservam o restante no NBT da mochila retirada. Ao reequipar, o servidor preenche o inventário e derruba somente o que não couber. A inserção em recipientes vanilla compatíveis transfere o que cabe e mantém o restante na mochila. O tooltip recebe somente o total armazenado para exibição.
 
 O build passou com 43 testes unitários e 19 GameTests. Os cinco novos casos verificaram a retirada da mochila de Ouro com 225 sementes, a troca direta com inventário cheio, a subdivisão dos excedentes em entidades, a inserção simulada e efetiva por automação e a reserva do destino ao retirar com Shift. A próxima etapa completa a apresentação visual.
+
+## Estado da etapa 5
+
+As seis mochilas têm sprites RGBA de 64×64, texturas do modelo 3D e uma aba criativa em ordem de capacidade. A mochila equipada acompanha o torso em terceira pessoa. A aba **Inventário de Sobrevivência** do Criativo usa o inventário vanilla sincronizado com o servidor para permitir equipar e retirar a mochila sem sobrepor os slots.
+
+O build passou com 43 testes unitários e 19 GameTests. No cliente real, foram verificadas as dez contagens solicitadas, a aba com as seis mochilas, a renderização da Netherita nas costas, a equipagem e retirada no Criativo e a preservação de contagens ao salvar e reabrir o mundo. A etapa 6 amplia a cobertura de compatibilidade e prepara a validação do JAR de produção.

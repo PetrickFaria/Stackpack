@@ -7,5 +7,7 @@
   "item.stackpack.netherite_backpack": "Netherite Backpack",
   "tooltip.stackpack.capacity": "Stack capacity: %s items",
   "tooltip.stackpack.stored": "Stored items: %s",
-  "tooltip.stackpack.description": "Increases the stacking capacity of your inventory."
+  "tooltip.stackpack.description": "Increases the stacking capacity of your inventory.",
+  "itemGroup.stackpack": "Stackpack",
+  "screen.stackpack.clear_creative_cursor": "Put the carried item into your inventory before opening the equipment tab."
 }
