@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "br.com.petrickfaria.stackpack.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "stackpack.refmap.json",
+  "mixins": [
+    "HopperStackLimitMixin",
+    "ItemPacketCountMixin",
+    "ItemStackCountMixin",
+    "PlayerInventoryMixin",
+    "QuickMoveMixin",
+    "SlotLimitMixin",
+    "StorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

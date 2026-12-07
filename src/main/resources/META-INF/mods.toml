@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[43,44)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "stackpack"
+version = "${file.jarVersion}"
+displayName = "Stackpack"
+authors = "Petrick Faria"
+description = "Expande o limite de empilhamento do inventário com mochilas equipáveis."
+
+[[dependencies.stackpack]]
+modId = "forge"
+mandatory = true
+versionRange = "[43.5.0,44)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.stackpack]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.19.2,1.19.3)"
+ordering = "NONE"
+side = "BOTH"
