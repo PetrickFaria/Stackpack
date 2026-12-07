@@ -8,6 +8,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -55,6 +56,9 @@ public final class StackingGameTests {
                 check(helper, restored.getCount() == count, "Packet count changed from " + count);
                 check(helper, ItemStack.isSameItemSameTags(original, restored), "Packet changed item data");
                 check(helper, !buffer.isReadable(), "Packet left unread bytes");
+                new ClientboundContainerSetSlotPacket(0, 1, 36, original).write(buffer);
+                ItemStack fromSlot = new ClientboundContainerSetSlotPacket(buffer).getItem();
+                check(helper, ItemStack.matches(original, fromSlot), "Container slot packet changed the stack");
             } finally {
                 buffer.release();
             }

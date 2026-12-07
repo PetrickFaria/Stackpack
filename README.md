@@ -60,6 +60,6 @@ A remoção do mod ainda precisa ser validada. Antes de uma tentativa em uma có
 
 ## Estado da etapa 6
 
-O build com Java 17 passou com 43 testes unitários e 30 GameTests. Os novos casos cobrem clique esquerdo e direito, arraste, clique duplo, atalhos numéricos e mão secundária, limites de automação Forge, coleta de funil em ticks, persistência da migração e os dois estados de `keepInventory`.
+O build com Java 17 passou com 43 testes unitários e 34 GameTests. Os novos casos cobrem clique esquerdo e direito, arraste, clique duplo, atalhos numéricos e mão secundária, limites de automação Forge, coleta de funil em ticks, persistência da migração, os dois estados de `keepInventory`, comércio com aldeão, ejetor, três máquinas de cocção e a transferência pela coleta de uma entidade de item entre jogadores de teste.
 
-A validação realizada no cliente usou um mundo local com servidor integrado. Ainda faltam sessão dedicada com dois clientes, reconexão, troca de dimensão, cenários de comércio e máquinas, combinações de animação com armaduras e ensaios de desempenho. Esses resultados não foram inferidos a partir dos testes unitários.
+A validação realizada no cliente usou um mundo local com servidor integrado. Ainda faltam sessão dedicada com dois clientes, reconexão, troca de dimensão, combinações de animação com armaduras e ensaios de desempenho. Esses resultados não foram inferidos a partir dos testes unitários.

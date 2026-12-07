@@ -10,6 +10,7 @@
     "ContainerInteractionMixin",
     "CreativeSlotValidationMixin",
     "ForgeHopperLimitMixin",
+    "FurnaceOutputLimitMixin",
     "HopperStackLimitMixin",
     "InvWrapperLimitMixin",
     "ItemPacketCountMixin",
