@@ -47,3 +47,19 @@ O build passou com 43 testes unitários e 19 GameTests. Os cinco novos casos ver
 As seis mochilas têm sprites RGBA de 64×64, texturas do modelo 3D e uma aba criativa em ordem de capacidade. A mochila equipada acompanha o torso em terceira pessoa. A aba **Inventário de Sobrevivência** do Criativo usa o inventário vanilla sincronizado com o servidor para permitir equipar e retirar a mochila sem sobrepor os slots.
 
 O build passou com 43 testes unitários e 19 GameTests. No cliente real, foram verificadas as dez contagens solicitadas, a aba com as seis mochilas, a renderização da Netherita nas costas, a equipagem e retirada no Criativo e a preservação de contagens ao salvar e reabrir o mundo. A etapa 6 amplia a cobertura de compatibilidade e prepara a validação do JAR de produção.
+
+## Compatibilidade e instalação
+
+Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR na pasta `mods` do cliente e do servidor em partidas multiplayer. O Stackpack não exige Curios ou outro mod auxiliar. Use os artefatos atuais em mundos de teste enquanto a validação da versão estiver em andamento.
+
+## Migração e remoção
+
+Ao entrar no mundo, stacks legados do jogador acima da capacidade são redistribuídos. Quando o inventário estiver cheio, os excedentes ficam nos dados persistentes do jogador. O servidor tenta recuperá-los ao entrar, fechar um recipiente ou equipar uma mochila. Recipientes compatíveis são normalizados quando abertos. Se ainda estiverem cheios, o excedente fica na pilha de origem até que haja espaço.
+
+A remoção do mod ainda precisa ser validada. Antes de uma tentativa em uma cópia do mundo, esvazie o armazenamento emergencial, recupere o saldo da migração e separe as pilhas que excedem o limite vanilla de cada item. Stacks acima de 127 usam um campo adicional que o Minecraft sem Stackpack não lê. As mochilas são itens registrados pelo mod e dependem dele para serem carregadas.
+
+## Estado da etapa 6
+
+O build com Java 17 passou com 43 testes unitários e 30 GameTests. Os novos casos cobrem clique esquerdo e direito, arraste, clique duplo, atalhos numéricos e mão secundária, limites de automação Forge, coleta de funil em ticks, persistência da migração e os dois estados de `keepInventory`.
+
+A validação realizada no cliente usou um mundo local com servidor integrado. Ainda faltam sessão dedicada com dois clientes, reconexão, troca de dimensão, cenários de comércio e máquinas, combinações de animação com armaduras e ensaios de desempenho. Esses resultados não foram inferidos a partir dos testes unitários.

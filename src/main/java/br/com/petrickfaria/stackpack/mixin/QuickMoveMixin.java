@@ -1,15 +1,13 @@
 package br.com.petrickfaria.stackpack.mixin;
 
-import br.com.petrickfaria.stackpack.stack.StackpackStorage;
+import br.com.petrickfaria.stackpack.stack.ContextualSlot;
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -23,7 +21,7 @@ abstract class QuickMoveMixin {
                                        CallbackInfoReturnable<Boolean> result) {
         boolean usesStackpackLimits = false;
         for (int index = start; index < end; index++) {
-            if (stackpack$hasCustomLimit(slots.get(index))) {
+            if (ContextualSlot.of(slots.get(index)).stackpack$usesDestinationLimit()) {
                 usesStackpackLimits = true;
                 break;
             }
@@ -57,7 +55,7 @@ abstract class QuickMoveMixin {
                 if (limit > 0) {
                     destination.set(source.split(limit));
                     destination.setChanged();
-                    if (!stackpack$hasCustomLimit(destination)) {
+                    if (!ContextualSlot.of(destination).stackpack$usesDestinationLimit()) {
                         break;
                     }
                 }
@@ -66,8 +64,4 @@ abstract class QuickMoveMixin {
         result.setReturnValue(source.getCount() < initialCount);
     }
 
-    @Unique
-    private static boolean stackpack$hasCustomLimit(Slot slot) {
-        return slot.container instanceof Inventory || slot.container instanceof StackpackStorage;
-    }
 }

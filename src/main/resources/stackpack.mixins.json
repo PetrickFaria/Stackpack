@@ -7,11 +7,16 @@
   "mixins": [
     "BackpackMenuMixin",
     "BackpackPlayerMixin",
+    "ContainerInteractionMixin",
+    "CreativeSlotValidationMixin",
+    "ForgeHopperLimitMixin",
     "HopperStackLimitMixin",
+    "InvWrapperLimitMixin",
     "ItemPacketCountMixin",
     "ItemStackCountMixin",
     "PlayerInventoryMixin",
     "QuickMoveMixin",
+    "SidedInvWrapperLimitMixin",
     "SlotLimitMixin",
     "StorageBackpackInsertionMixin",
     "StorageMixin"

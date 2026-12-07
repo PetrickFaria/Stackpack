@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 public final class EmergencyStorage {
+    private static final String LEGACY_RECOVERY = "StackpackLegacyRecovery";
     private static final String CONTENTS = "StackpackEmergencyItems";
     private static final String DISPLAY_COUNT = "StackpackEmergencyCount";
     private static final int[] PLAYER_SLOTS = IntStream.concat(
@@ -30,16 +31,80 @@ public final class EmergencyStorage {
 
     private EmergencyStorage() {}
 
+    public static void recoverLegacy(Player player, boolean normalize) {
+        Inventory inventory = player.getInventory();
+        CompoundTag forgeData = player.getPersistentData();
+        CompoundTag persisted = forgeData.getCompound(Player.PERSISTED_NBT_TAG);
+        List<ItemStack> pending = decode(persisted.getList(LEGACY_RECOVERY, Tag.TAG_COMPOUND));
+        int capacity = inventory.getMaxStackSize();
+        if (normalize) {
+            for (int slot : PLAYER_SLOTS) {
+                ItemStack excess = splitSurplus(inventory.getItem(slot), capacity);
+                if (!excess.isEmpty()) {
+                    pending.add(excess);
+                }
+            }
+        }
+        if (pending.isEmpty()) {
+            return;
+        }
+
+        for (ItemStack stack : pending) {
+            distribute(inventory, PLAYER_SLOTS, stack, capacity);
+        }
+        ListTag recovery = encode(pending);
+        if (recovery.isEmpty()) {
+            persisted.remove(LEGACY_RECOVERY);
+        } else {
+            persisted.put(LEGACY_RECOVERY, recovery);
+        }
+        forgeData.put(Player.PERSISTED_NBT_TAG, persisted);
+        inventory.setChanged();
+    }
+
+    public static void normalizeLegacyContainer(Container destination) {
+        if (!isGeneralStorage(destination)) {
+            return;
+        }
+        int[] slots = IntStream.range(0, destination.getContainerSize()).toArray();
+        List<Integer> originalSlots = new ArrayList<>();
+        List<ItemStack> surplus = new ArrayList<>();
+        for (int slot : slots) {
+            ItemStack excess = splitSurplus(destination.getItem(slot), StackLimits.STORAGE);
+            if (!excess.isEmpty()) {
+                originalSlots.add(slot);
+                surplus.add(excess);
+            }
+        }
+        if (surplus.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < surplus.size(); i++) {
+            ItemStack excess = surplus.get(i);
+            distribute(destination, slots, excess, StackLimits.STORAGE);
+            if (!excess.isEmpty()) {
+                // A completely full legacy container keeps its remainder in the original slot.
+                destination.getItem(originalSlots.get(i)).grow(excess.getCount());
+            }
+        }
+        destination.setChanged();
+    }
+
+    private static ItemStack splitSurplus(ItemStack stack, int capacity) {
+        int limit = StackLimits.forItem(stack.getMaxStackSize(), capacity);
+        return isStorable(stack) && stack.getCount() > limit
+            ? stack.split(stack.getCount() - limit) : ItemStack.EMPTY;
+    }
+
     static void resize(Inventory inventory, ItemStack removed, int capacity) {
         if (!(removed.getItem() instanceof BackpackItem)) {
             return;
         }
         List<ItemStack> surplus = new ArrayList<>();
         for (int slot : PLAYER_SLOTS) {
-            ItemStack stack = inventory.getItem(slot);
-            int limit = StackLimits.forItem(stack.getMaxStackSize(), capacity);
-            if (stack.getCount() > limit && isStorable(stack)) {
-                surplus.add(stack.split(stack.getCount() - limit));
+            ItemStack excess = splitSurplus(inventory.getItem(slot), capacity);
+            if (!excess.isEmpty()) {
+                surplus.add(excess);
             }
         }
         if (surplus.isEmpty()) {
@@ -134,37 +199,46 @@ public final class EmergencyStorage {
     }
 
     private static List<ItemStack> read(ItemStack backpack) {
-        List<ItemStack> stacks = new ArrayList<>();
         CompoundTag tag = backpack.getTag();
-        if (tag != null) {
-            ListTag contents = tag.getList(CONTENTS, Tag.TAG_COMPOUND);
-            for (int slot = 0; slot < contents.size(); slot++) {
-                ItemStack stack = ItemStack.of(contents.getCompound(slot));
-                if (isStorable(stack)) {
-                    stacks.add(stack);
-                }
+        return tag == null ? new ArrayList<>() : decode(tag.getList(CONTENTS, Tag.TAG_COMPOUND));
+    }
+
+    private static List<ItemStack> decode(ListTag tag) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int slot = 0; slot < tag.size(); slot++) {
+            ItemStack stack = ItemStack.of(tag.getCompound(slot));
+            if (isStorable(stack)) {
+                stacks.add(stack);
             }
         }
         return stacks;
     }
 
-    private static void write(ItemStack backpack, List<ItemStack> stacks) {
+    private static ListTag encode(List<ItemStack> stacks) {
         ListTag encoded = new ListTag();
-        long total = 0;
         for (ItemStack stack : stacks) {
             if (isStorable(stack)) {
                 encoded.add(stack.save(new CompoundTag()));
-                total += stack.getCount();
             }
         }
+        return encoded;
+    }
+
+    private static void write(ItemStack backpack, List<ItemStack> stacks) {
+        ListTag encoded = encode(stacks);
         if (encoded.isEmpty()) {
-            backpack.removeTagKey(CONTENTS);
-            backpack.removeTagKey(DISPLAY_COUNT);
+            clearPayload(backpack);
         } else {
             CompoundTag tag = backpack.getOrCreateTag();
             tag.put(CONTENTS, encoded);
-            tag.putLong(DISPLAY_COUNT, total);
+            tag.putLong(DISPLAY_COUNT, stacks.stream().filter(EmergencyStorage::isStorable)
+                .mapToLong(ItemStack::getCount).sum());
         }
+    }
+
+    public static void clearPayload(ItemStack backpack) {
+        backpack.removeTagKey(CONTENTS);
+        backpack.removeTagKey(DISPLAY_COUNT);
     }
 
     public static long count(ItemStack backpack) {

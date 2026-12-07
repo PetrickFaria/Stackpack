@@ -4,10 +4,12 @@ import br.com.petrickfaria.stackpack.stack.StackLimits;
 import br.com.petrickfaria.stackpack.stack.StackpackStorage;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -18,6 +20,48 @@ abstract class HopperStackLimitMixin {
     private static boolean canPlaceItemInContainer(Container container, ItemStack stack, int slot,
                                                     Direction side) {
         throw new AssertionError();
+    }
+
+    @Inject(method = "isFullContainer", at = @At("HEAD"), cancellable = true)
+    private static void stackpack$checkDestinationFull(Container destination, Direction side,
+                                                       CallbackInfoReturnable<Boolean> result) {
+        if (!(destination instanceof StackpackStorage)) {
+            return;
+        }
+        if (destination instanceof WorldlyContainer sided) {
+            for (int slot : sided.getSlotsForFace(side)) {
+                if (stackpack$hasRoom(destination, slot)) {
+                    result.setReturnValue(false);
+                    return;
+                }
+            }
+        } else {
+            for (int slot = 0; slot < destination.getContainerSize(); slot++) {
+                if (stackpack$hasRoom(destination, slot)) {
+                    result.setReturnValue(false);
+                    return;
+                }
+            }
+        }
+        result.setReturnValue(true);
+    }
+
+    @Inject(method = "inventoryFull", at = @At("HEAD"), cancellable = true)
+    private void stackpack$checkHopperFull(CallbackInfoReturnable<Boolean> result) {
+        HopperBlockEntity hopper = (HopperBlockEntity) (Object) this;
+        for (int slot = 0; slot < hopper.getContainerSize(); slot++) {
+            if (stackpack$hasRoom(hopper, slot)) {
+                result.setReturnValue(false);
+                return;
+            }
+        }
+        result.setReturnValue(true);
+    }
+
+    @Unique
+    private static boolean stackpack$hasRoom(Container container, int slot) {
+        ItemStack stack = container.getItem(slot);
+        return stack.isEmpty() || stack.getCount() < StackLimits.forContainer(stack, container);
     }
 
     @Inject(method = "tryMoveInItem", at = @At("HEAD"), cancellable = true)

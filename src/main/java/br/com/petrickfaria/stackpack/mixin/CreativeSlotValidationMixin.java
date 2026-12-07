@@ -1,0 +1,59 @@
+package br.com.petrickfaria.stackpack.mixin;
+
+import br.com.petrickfaria.stackpack.backpack.BackpackItem;
+import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ServerGamePacketListenerImpl.class)
+abstract class CreativeSlotValidationMixin {
+    @Shadow public ServerPlayer player;
+
+    @Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V"), cancellable = true)
+    private void stackpack$sanitizeCreativeInput(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo callback) {
+        if (!player.gameMode.isCreative()) {
+            return;
+        }
+        ItemStack incoming = packet.getItem();
+        int index = packet.getSlotNum();
+        if (incoming.isEmpty()) {
+            return;
+        }
+        if (incoming.getItem() instanceof BackpackItem) {
+            EmergencyStorage.clearPayload(incoming);
+        }
+        if (index >= 1 && index <= 45) {
+            Slot destination = player.inventoryMenu.getSlot(index);
+            if (!destination.mayPlace(incoming)) {
+                player.inventoryMenu.broadcastFullState();
+                callback.cancel();
+                return;
+            }
+            int allowed = destination.getMaxStackSize(incoming);
+            if (incoming.getCount() > allowed) {
+                incoming.setCount(allowed);
+                player.inventoryMenu.setRemoteSlot(index, ItemStack.EMPTY);
+            }
+        } else if (index < 0 && incoming.getCount() > incoming.getMaxStackSize()) {
+            incoming.setCount(incoming.getMaxStackSize());
+        }
+    }
+
+    @ModifyConstant(method = "handleSetCreativeModeSlot", constant = @Constant(intValue = 64))
+    private int stackpack$creativePacketLimit(int vanilla, ServerboundSetCreativeModeSlotPacket packet) {
+        int index = packet.getSlotNum();
+        return index >= 1 && index <= 45
+            ? player.inventoryMenu.getSlot(index).getMaxStackSize(packet.getItem()) : vanilla;
+    }
+}

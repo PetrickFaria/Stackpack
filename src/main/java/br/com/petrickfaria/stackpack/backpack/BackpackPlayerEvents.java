@@ -3,6 +3,7 @@ package br.com.petrickfaria.stackpack.backpack;
 import br.com.petrickfaria.stackpack.Stackpack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -22,7 +23,23 @@ public final class BackpackPlayerEvents {
     @SubscribeEvent
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            EmergencyStorage.recoverLegacy(player, true);
             BackpackNetwork.sendTo(player, player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void openContainer(PlayerContainerEvent.Open event) {
+        if (event.getEntity() instanceof ServerPlayer) {
+            event.getContainer().slots.stream().map(slot -> slot.container).distinct()
+                .forEach(EmergencyStorage::normalizeLegacyContainer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void closeContainer(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            EmergencyStorage.recoverLegacy(player, false);
         }
     }
 

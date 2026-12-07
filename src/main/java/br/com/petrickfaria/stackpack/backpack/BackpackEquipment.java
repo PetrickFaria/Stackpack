@@ -74,6 +74,7 @@ public final class BackpackEquipment implements Container {
                 }
                 if (!equipped.isEmpty()) {
                     EmergencyStorage.unpackToPlayer(owner, equipped, newCapacity);
+                    EmergencyStorage.recoverLegacy(owner, false);
                 }
             }
             if (owner instanceof ServerPlayer player) {
