@@ -10,6 +10,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 public final class EmergencyStorage {
+    private static final ThreadLocal<Container> DEFERRED_INSERTION = new ThreadLocal<>();
     private static final String LEGACY_RECOVERY = "StackpackLegacyRecovery";
     private static final String CONTENTS = "StackpackEmergencyItems";
     private static final String DISPLAY_COUNT = "StackpackEmergencyCount";
@@ -146,9 +149,33 @@ public final class EmergencyStorage {
         inventory.setChanged();
     }
 
+    public static void insertIntoCombinedStorage(CompoundContainer destination, Container first, Container second,
+                                                  Container half, int fullSlot, int halfSlot, ItemStack backpack) {
+        if (!(backpack.getItem() instanceof BackpackItem) || !(first instanceof ChestBlockEntity)
+            || !(second instanceof ChestBlockEntity)) {
+            half.setItem(halfSlot, backpack);
+            return;
+        }
+
+        // Wait until the backpack is in place, then transfer against both halves together.
+        Container previous = DEFERRED_INSERTION.get();
+        DEFERRED_INSERTION.set(half);
+        try {
+            half.setItem(halfSlot, backpack);
+        } finally {
+            if (previous == null) {
+                DEFERRED_INSERTION.remove();
+            } else {
+                DEFERRED_INSERTION.set(previous);
+            }
+        }
+        afterContainerInsertion(destination, fullSlot, backpack);
+    }
+
     public static void afterContainerInsertion(Container destination, int slot, ItemStack backpack) {
-        if (EffectiveSide.get().isClient() || !(backpack.getItem() instanceof BackpackItem)
-            || !isGeneralStorage(destination) || destination.getItem(slot) != backpack) {
+        if (!(backpack.getItem() instanceof BackpackItem) || EffectiveSide.get().isClient()
+            || destination == DEFERRED_INSERTION.get() || !isGeneralStorage(destination)
+            || destination.getItem(slot) != backpack) {
             return;
         }
         List<ItemStack> stored = read(backpack);
@@ -156,8 +183,12 @@ public final class EmergencyStorage {
             return;
         }
         int[] slots = IntStream.range(0, destination.getContainerSize()).toArray();
+        int capacity = Math.min(StackLimits.STORAGE, destination.getMaxStackSize());
         for (ItemStack stack : stored) {
-            distribute(destination, slots, stack, StackLimits.STORAGE);
+            mergeInto(destination, slots, stack, capacity);
+        }
+        for (ItemStack stack : stored) {
+            fillEmptySlots(destination, slots, stack, capacity);
         }
         write(backpack, stored);
         destination.setChanged();
@@ -171,6 +202,11 @@ public final class EmergencyStorage {
     }
 
     private static void distribute(Container destination, int[] slots, ItemStack source, int capacity) {
+        mergeInto(destination, slots, source, capacity);
+        fillEmptySlots(destination, slots, source, capacity);
+    }
+
+    private static void mergeInto(Container destination, int[] slots, ItemStack source, int capacity) {
         int limit = StackLimits.forItem(source.getMaxStackSize(), capacity);
         for (int slot : slots) {
             if (source.isEmpty()) {
@@ -178,20 +214,35 @@ public final class EmergencyStorage {
             }
             ItemStack current = destination.getItem(slot);
             if (current.getCount() < limit && !current.isEmpty()
-                && ItemStack.isSameItemSameTags(current, source) && destination.canPlaceItem(slot, source)) {
+                && ItemStack.isSameItemSameTags(current, source) && canStoreInSlot(destination, slot, source)) {
                 int count = Math.min(limit - current.getCount(), source.getCount());
                 source.shrink(count);
                 current.grow(count);
             }
         }
+    }
+
+    private static void fillEmptySlots(Container destination, int[] slots, ItemStack source, int capacity) {
+        int limit = StackLimits.forItem(source.getMaxStackSize(), capacity);
+        if (limit <= 0) {
+            return;
+        }
         for (int slot : slots) {
             if (source.isEmpty()) {
                 return;
             }
-            if (destination.getItem(slot).isEmpty() && destination.canPlaceItem(slot, source)) {
+            if (destination.getItem(slot).isEmpty() && canStoreInSlot(destination, slot, source)) {
                 destination.setItem(slot, source.split(limit));
             }
         }
+    }
+
+    private static boolean canStoreInSlot(Container destination, int slot, ItemStack stack) {
+        if (destination instanceof ShulkerBoxBlockEntity
+            && (Block.byItem(stack.getItem()) instanceof ShulkerBoxBlock || !stack.getItem().canFitInsideContainerItems())) {
+            return false;
+        }
+        return destination.canPlaceItem(slot, stack);
     }
 
     private static boolean isStorable(ItemStack stack) {

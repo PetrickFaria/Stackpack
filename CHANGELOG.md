@@ -8,3 +8,9 @@
 - Contagens acima de 127 em NBT e pacotes de itens, migrando inventários de jogadores sem descartar excedentes.
 - Sprites e modelos 3D, aba criativa, tooltips e traduções para português do Brasil e inglês.
 - Validação automatizada com JUnit e Forge GameTests. O GitHub Actions gera o JAR remapeado de validação e seu SHA-256.
+
+### Refinamentos
+
+- O despejo prioriza pilhas compatíveis nas duas metades de um baú duplo e conserva o saldo no NBT da mochila quando o recipiente está cheio ou rejeita um item.
+- Sprites de 64×64 com novos sombreados e costuras sobre a silhueta original. As texturas do modelo acompanham os materiais dos sprites e a geometria refinada mantém espaço para as armaduras.
+- O slot de equipamento tem um painel lateral no inventário e um ícone cinza visível quando vazio. A posição se ajusta ao espaço disponível e ao livro de receitas.

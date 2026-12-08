@@ -1,0 +1,15 @@
+package br.com.petrickfaria.stackpack.mixin;
+
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+@Mixin(Slot.class)
+interface SlotPositionAccessor {
+    @Mutable @Accessor("x")
+    void stackpack$setX(int x);
+
+    @Mutable @Accessor("y")
+    void stackpack$setY(int y);
+}

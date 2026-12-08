@@ -9,13 +9,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -137,6 +141,116 @@ public final class EmergencyStorageGameTests {
         require(helper, removed.is(Backpacks.NETHERITE.get()) && sum(inventory) == 10
             && EmergencyStorage.count(removed) == 140, "Shift must reserve the backpack destination before resizing");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void smallPayloadEmptiesIntoTrappedChest(GameTestHelper helper) {
+        Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.TRAPPED_CHEST);
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 18);
+        backpack.getOrCreateTag().putString("Marker", "preserve backpack metadata");
+        chest.setItem(0, backpack);
+        require(helper, sum(chest) == 8 && EmergencyStorage.count(backpack) == 0
+            && !backpack.getTag().contains("StackpackEmergencyItems")
+            && backpack.getTag().getString("Marker").equals("preserve backpack metadata"),
+            "An empty trapped chest must take all eight seeds and clear only the payload");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fullChestKeepsEveryUnplacedItem(GameTestHelper helper) {
+        Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.CHEST);
+        for (int slot = 1; slot < chest.getContainerSize(); slot++) {
+            chest.setItem(slot, new ItemStack(Items.STONE, 50));
+        }
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 150);
+        CompoundTag original = backpack.save(new CompoundTag());
+        int entities = nearbyItemEntities(helper);
+        chest.setItem(0, backpack);
+        require(helper, sum(chest) == 0 && original.equals(backpack.save(new CompoundTag()))
+            && nearbyItemEntities(helper) == entities, "A full chest must preserve the stored payload without drops");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void doubleChestPrefersCompatibleStacksInEitherHalf(GameTestHelper helper) {
+        Container first = container(helper, new BlockPos(0, 1, 1), Blocks.CHEST);
+        Container second = container(helper, new BlockPos(2, 1, 1), Blocks.CHEST);
+        second.setItem(0, seeds(48));
+        ItemStack differentlyTagged = seeds(12);
+        differentlyTagged.getOrCreateTag().putString("Variety", "different");
+        second.setItem(1, differentlyTagged);
+        CompoundContainer chest = new CompoundContainer(first, second);
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 18);
+
+        chest.setItem(0, backpack);
+
+        require(helper, second.getItem(0).getCount() == 50 && first.getItem(1).getCount() == 6,
+            "A matching stack in the other half must be filled before the first empty slot");
+        require(helper, second.getItem(1).getCount() == 12 && sum(chest) == 68 && EmergencyStorage.count(backpack) == 0
+            && ItemStack.isSameItemSameTags(first.getItem(1), seeds(1)),
+            "An incompatible NBT stack must stay separate and all items must be conserved");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void mixedLegacyPayloadEmptiesIntoEnderChest(GameTestHelper helper) {
+        ItemStack moss = new ItemStack(Items.MOSS_BLOCK, 120);
+        moss.getOrCreateTag().putString("Origin", "test");
+        ItemStack backpack = backpackWithPayload(seeds(67), moss);
+        Container chest = new PlayerEnderChestContainer();
+
+        chest.setItem(0, backpack);
+
+        int mossCount = 0;
+        for (int slot = 1; slot < chest.getContainerSize(); slot++) {
+            ItemStack inserted = chest.getItem(slot);
+            require(helper, inserted.getCount() <= 50, "All deposited stacks must honor the 50-item limit");
+            if (inserted.is(Items.MOSS_BLOCK)) {
+                require(helper, ItemStack.isSameItemSameTags(inserted, moss), "Moss must retain its tag");
+                mossCount += inserted.getCount();
+            }
+        }
+        require(helper, sum(chest) == 67 && mossCount == 120 && EmergencyStorage.count(backpack) == 0,
+            "Both item types must be transferred exactly once into the Ender chest");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void specializedStorageKeepsRejectedPayload(GameTestHelper helper) {
+        ItemStack backpack = backpackWithPayload(new ItemStack(Items.SHULKER_BOX), seeds(5));
+        Container shulker = container(helper, new BlockPos(1, 1, 1), Blocks.SHULKER_BOX);
+        shulker.setItem(0, backpack);
+        require(helper, sum(shulker) == 5 && EmergencyStorage.count(backpack) == 1,
+            "Shulker boxes must accept the seeds and keep a rejected nested shulker box in the backpack");
+        Container furnace = container(helper, new BlockPos(2, 1, 1), Blocks.FURNACE);
+        furnace.setItem(0, shulker.removeItem(0, 1));
+        require(helper, furnace.getItem(1).isEmpty() && furnace.getItem(2).isEmpty()
+            && EmergencyStorage.count(backpack) == 1,
+            "A specialized furnace must preserve the payload without inserting it into fuel or output");
+        helper.succeed();
+    }
+
+    private static ItemStack backpackWithPayload(ItemStack... contents) {
+        ItemStack backpack = new ItemStack(Backpacks.NETHERITE.get());
+        ListTag tag = new ListTag();
+        long count = 0;
+        for (ItemStack stack : contents) {
+            tag.add(stack.save(new CompoundTag()));
+            count += stack.getCount();
+        }
+        backpack.getOrCreateTag().put("StackpackEmergencyItems", tag);
+        backpack.getOrCreateTag().putLong("StackpackEmergencyCount", count);
+        return backpack;
+    }
+
+    private static Container container(GameTestHelper helper, BlockPos position, Block block) {
+        helper.setBlock(position, block);
+        return (Container) helper.getBlockEntity(position);
+    }
+
+    private static int nearbyItemEntities(GameTestHelper helper) {
+        var testArea = new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(2);
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, testArea).size();
     }
 
     private static ItemStack backpackWithSurplus(Player player, int count) {

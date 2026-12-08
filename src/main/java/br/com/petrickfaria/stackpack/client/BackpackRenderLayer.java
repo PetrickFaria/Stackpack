@@ -27,24 +27,30 @@ final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, Player
         new ResourceLocation(Stackpack.ID, "backpack"), "body");
 
     private final ModelPart backpack;
+    private final ModelPart straps;
 
     BackpackRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
                         ModelPart bakedModel) {
         super(parent);
         backpack = bakedModel.getChild("backpack");
+        straps = bakedModel.getChild("straps");
     }
 
     static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("backpack", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(-4.5F, 1, 3, 9, 10, 4)
-            .texOffs(0, 16).addBox(-3.5F, 5, 7, 7, 5, 2)
-            .texOffs(0, 26).addBox(-5, 0, 2.5F, 10, 4, 5)
-            .texOffs(32, 0).addBox(-3.2F, 0, -2.6F, 1, 11, 1)
-            .texOffs(32, 0).addBox(2.2F, 0, -2.6F, 1, 11, 1)
-            .texOffs(40, 0).addBox(-4.5F, 2, 6, 1, 8, 2)
-            .texOffs(40, 0).addBox(3.5F, 2, 6, 1, 8, 2)
-            .texOffs(48, 0).addBox(-1, 3, 7.5F, 2, 2, 1), PartPose.ZERO);
+            .texOffs(0, 0).addBox(-4, 1, 2.75F, 8, 10, 4)
+            .texOffs(0, 16).addBox(-3, 5.5F, 6.5F, 6, 4, 2)
+            .texOffs(0, 26).addBox(-4.5F, 0.5F, 2.5F, 9, 3, 5)
+            .texOffs(40, 0).addBox(-4, 3, 6.25F, 1, 7, 1)
+            .texOffs(40, 0).addBox(3, 3, 6.25F, 1, 7, 1)
+            .texOffs(48, 0).addBox(-1, 3, 7, 2, 2, 1)
+            .texOffs(48, 8).addBox(-1.5F, -0.25F, 4.5F, 3, 1, 1), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("straps", CubeListBuilder.create()
+            .texOffs(32, 0).addBox(-3.25F, 0.5F, -2.7F, 1, 10, 1)
+            .texOffs(32, 0).addBox(2.25F, 0.5F, -2.7F, 1, 10, 1)
+            .texOffs(32, 16).addBox(-3.25F, -0.1F, -2.7F, 1, 1, 6)
+            .texOffs(32, 16).addBox(2.25F, -0.1F, -2.7F, 1, 1, 6), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -61,11 +67,21 @@ final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, Player
         ResourceLocation texture = new ResourceLocation(Stackpack.ID, "textures/entity/" + name + ".png");
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        if (player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
-            pose.translate(0, 0, 0.125F);
+        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+
+        pose.pushPose();
+        if (!chest.isEmpty()) {
+            pose.translate(0, -0.35F / 16, 0);
+            pose.scale(1, 1, 1.24F);
         }
-        backpack.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light,
-            OverlayTexture.NO_OVERLAY);
+        straps.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
+
+        if (!chest.isEmpty()) {
+            pose.translate(0, 0, chest.is(Items.ELYTRA) ? 2F / 16 : 0.75F / 16);
+        }
+        backpack.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 }

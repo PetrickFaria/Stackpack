@@ -5,8 +5,11 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class BackpackSlot extends Slot {
+    public static final int COMPACT_X = 77;
+    public static final int COMPACT_Y = 44;
+
     public BackpackSlot(Player player) {
-        super(BackpackWearer.equipment(player), 0, 77, 44);
+        super(BackpackWearer.equipment(player), 0, COMPACT_X, COMPACT_Y);
     }
 
     @Override
