@@ -39,18 +39,26 @@ final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, Player
     static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("backpack", CubeListBuilder.create()
-            .texOffs(0, 0).addBox(-4, 1, 2.75F, 8, 10, 4)
-            .texOffs(0, 16).addBox(-3, 5.5F, 6.5F, 6, 4, 2)
-            .texOffs(0, 26).addBox(-4.5F, 0.5F, 2.5F, 9, 3, 5)
-            .texOffs(40, 0).addBox(-4, 3, 6.25F, 1, 7, 1)
-            .texOffs(40, 0).addBox(3, 3, 6.25F, 1, 7, 1)
-            .texOffs(48, 0).addBox(-1, 3, 7, 2, 2, 1)
-            .texOffs(48, 8).addBox(-1.5F, -0.25F, 4.5F, 3, 1, 1), PartPose.ZERO);
+            // Body, overhanging lid and stepped front flap.
+            .texOffs(0, 0).addBox(-4, 1.5F, 2.75F, 8, 10, 4)
+            .texOffs(0, 16).addBox(-4.5F, 0.75F, 2.5F, 9, 2, 5)
+            .texOffs(30, 16).addBox(-3.5F, 2.5F, 6.75F, 7, 2, 1)
+            // Front pocket, side pockets, closure strap and square buckle.
+            .texOffs(0, 26).addBox(-3, 6, 6.3F, 6, 4, 2)
+            .texOffs(18, 26).addBox(-5.5F, 5.5F, 3.45F, 2, 4, 3)
+            .texOffs(18, 26).addBox(3.5F, 5.5F, 3.45F, 2, 4, 3)
+            .texOffs(30, 26).addBox(-0.5F, 3.5F, 7.1F, 1, 3, 1)
+            .texOffs(38, 26).addBox(-1, 4, 7.9F, 2, 2, 1)
+            .texOffs(0, 36).addBox(-4.5F, 10.75F, 2.5F, 9, 1, 5)
+            // The handle is open between the two stays.
+            .texOffs(54, 0).addBox(-1.5F, -0.5F, 4.5F, 1, 2, 1)
+            .texOffs(54, 0).addBox(0.5F, -0.5F, 4.5F, 1, 2, 1)
+            .texOffs(54, 6).addBox(-1.5F, -1.5F, 4.5F, 3, 1, 1), PartPose.ZERO);
         mesh.getRoot().addOrReplaceChild("straps", CubeListBuilder.create()
             .texOffs(32, 0).addBox(-3.25F, 0.5F, -2.7F, 1, 10, 1)
             .texOffs(32, 0).addBox(2.25F, 0.5F, -2.7F, 1, 10, 1)
-            .texOffs(32, 16).addBox(-3.25F, -0.1F, -2.7F, 1, 1, 6)
-            .texOffs(32, 16).addBox(2.25F, -0.1F, -2.7F, 1, 1, 6), PartPose.ZERO);
+            .texOffs(38, 0).addBox(-3.25F, -0.1F, -2.7F, 1, 1, 7)
+            .texOffs(38, 0).addBox(2.25F, -0.1F, -2.7F, 1, 1, 7), PartPose.ZERO);
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -64,7 +72,7 @@ final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, Player
         }
 
         String name = ForgeRegistries.ITEMS.getKey(equipped.getItem()).getPath();
-        ResourceLocation texture = new ResourceLocation(Stackpack.ID, "textures/entity/" + name + ".png");
+        ResourceLocation texture = new ResourceLocation(Stackpack.ID, "textures/entity/backpack/" + name + ".png");
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);

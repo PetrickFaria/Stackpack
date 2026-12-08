@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Modelos 3D das seis mochilas equipadas alinhados aos sprites dos itens, com aba em camadas, bolsos laterais, fivela quadrada, alça superior vazada e acabamentos por material.
+
 ## 1.0.3
 
 - Substituídos os sprites de Ferro, Ouro, Esmeralda e Netherita pelos quatro PNGs originais de 64×64 fornecidos para esta atualização.
