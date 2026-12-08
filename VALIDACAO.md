@@ -1,4 +1,4 @@
-# Validação do Stackpack 1.0.0
+# Validação do Stackpack
 
 Ambiente de teste com Minecraft Java 1.19.2, Forge 43.5.0, Temurin Java 17 e Gradle 8.8.
 
@@ -24,4 +24,6 @@ A verificação manual usou o cliente real com servidor integrado. Foram observa
 
 As verificações encontraram e corrigiram a asserção incompatível com 1.19.2, a sobreposição no Criativo, o excesso nas trocas por teclado e a saída de cocção acima de 50.
 
-O refinamento visual foi inspecionado em terceira pessoa, com caminhada, corrida, agachamento, natação, peitoral de ferro e voo com élitros. No inventário, o ícone cinza apareceu quando o slot ficou vazio, e o painel se deslocou quando o livro de receitas abriu. Faltam os ensaios com o JAR em servidor dedicado de produção, desconexão durante transferência, reconexão, Nether e End e testes de carga. A instalação dedicada de teste foi preparada e aguarda a aceitação da EULA. A publicação da versão segue pendente.
+O refinamento visual foi inspecionado em terceira pessoa, com caminhada, corrida, agachamento, natação, peitoral de ferro e voo com élitros. No inventário, o ícone cinza apareceu quando o slot ficou vazio, e o painel se deslocou quando o livro de receitas abriu. Faltam os ensaios com o JAR em servidor dedicado de produção, desconexão durante transferência, reconexão, Nether e End e testes de carga. A instalação dedicada de teste foi preparada e aguarda a aceitação da EULA.
+
+Para cada release, o GitHub Actions verifica o nome e a versão interna do JAR remapeado, gera o SHA-256 e disponibiliza os relatórios dos testes. O procedimento de entrega está em [Versionamento e publicação](README.md#versionamento-e-publicação).

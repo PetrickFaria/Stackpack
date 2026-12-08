@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.0.0 em validação
+## 1.0.1
+
+- Fonte única de versão para o nome do JAR, os metadados do Forge, o manifesto e o artefato do GitHub Actions. O workflow verifica esses valores antes de gerar o SHA-256.
+- Primeira release no GitHub, com os refinamentos de despejo, sprites, modelos 3D e slot lateral já presentes no último JAR de validação.
+
+## 1.0.0 (builds de validação)
 
 - Limites de 10 itens no inventário inicial, de 50 em recipientes compatíveis e de até 150 com uma mochila equipada.
 - Seis mochilas com receitas de fabricação e aprimoramento que mantêm o nome e os itens armazenados. A etapa de Netherita usa a bancada de ferreiro do Minecraft 1.19.2.

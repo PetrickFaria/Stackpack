@@ -14,6 +14,16 @@ Execute na raiz do checkout com Java 17 e acesso aos repositórios do Forge, Gra
 
 O Gradle Wrapper fixa a versão 8.8 e verifica o SHA-256 da distribuição. O build configura o remapeamento do JAR para uso em produção. O servidor de GameTests verifica a integração com Minecraft e Forge, incluindo NBT comprimido, pacotes de itens, coleta no inventário, transferência para baús e inserção em funis.
 
+## Versionamento e publicação
+
+`mod_version` em `gradle.properties` é a fonte oficial da versão. O Gradle a usa no nome `stackpack-<versão>.jar`, em `Implementation-Version` no manifesto e no `mods.toml` empacotado. O Forge lê esse metadado para exibir a versão na lista de mods. O workflow confere os três valores e disponibiliza o JAR remapeado com o arquivo `.jar.sha256` em um artefato identificado pela versão e pelo commit.
+
+Para publicar uma atualização, consulte as tags, as releases e os JARs anteriormente disponibilizados. Incremente a versão uma vez por atualização e registre o mesmo número em `CHANGELOG.md`. Tentativas de build e commits intermediários da mesma atualização usam esse mesmo número.
+
+Após a aprovação do workflow no commit da atualização, baixe o JAR e o `.jar.sha256` gerados nessa execução e confira o checksum com `sha256sum --check` sobre o arquivo `.jar.sha256`. Crie uma tag inédita `v<versão>` no commit validado e publique uma nova release com a mesma versão, as notas do changelog, o JAR e o checksum. Preserve os downloads publicados anteriormente. O link direto segue o formato `https://github.com/PetrickFaria/Stackpack/releases/download/v<versão>/stackpack-<versão>.jar`.
+
+Os JARs publicados ficam na página de [releases do Stackpack](https://github.com/PetrickFaria/Stackpack/releases).
+
 ## Estado da etapa 1
 
 A base inclui limites de destino para o inventário do jogador e recipientes vanilla selecionados, transferência com Shift e suporte a contagens altas no formato de rede e no NBT. Para contagens acima de 127, o NBT grava a contagem exata em um campo adicional ao lado de `Count`. A leitura vanilla do campo legado recupera apenas 127 unidades nesses stacks. A remoção do Stackpack de mundos com contagens estendidas ainda exige um procedimento de normalização validado.
@@ -50,7 +60,7 @@ O build passou com 43 testes unitários e 19 GameTests. No cliente real, foram v
 
 ## Compatibilidade e instalação
 
-Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR na pasta `mods` do cliente e do servidor em partidas multiplayer. O Stackpack não exige Curios ou outro mod auxiliar. Use os artefatos atuais em mundos de teste enquanto a validação da versão estiver em andamento.
+Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR da release na pasta `mods` do cliente e do servidor em partidas multiplayer. O Stackpack não exige Curios ou outro mod auxiliar. Use os artefatos de validação do GitHub Actions em mundos de teste.
 
 ## Migração e remoção
 

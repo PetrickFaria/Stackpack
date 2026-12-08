@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "stackpack"
-version = "${file.jarVersion}"
+version = "${mod_version}"
 displayName = "Stackpack"
 authors = "Petrick Faria"
 description = "Expande o limite de empilhamento do inventário com mochilas equipáveis."

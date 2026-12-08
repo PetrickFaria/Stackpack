@@ -52,16 +52,44 @@ jobs:
             build/test-results/test/
             gametests.log
           if-no-files-found: ignore
-      - name: Calculate SHA-256 of the reobfuscated JAR
-        working-directory: build/libs
+      - name: Verify JAR version and calculate SHA-256
+        id: jar
         run: |
-          test -s stackpack-1.0.0.jar
-          sha256sum stackpack-1.0.0.jar | tee stackpack-1.0.0.jar.sha256
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          properties = Path('gradle.properties').read_text(encoding='utf-8')
+          versions = re.findall(r'^mod_version[ \t]*=[ \t]*(\S+)[ \t]*$', properties, re.MULTILINE)
+          if len(versions) != 1 or not re.fullmatch(r'(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}', versions[0]):
+              raise SystemExit('gradle.properties must define one mod_version in MAJOR.MINOR.PATCH format.')
+          version = versions[0]
+          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != f'v{version}':
+              raise SystemExit(f'The tag must be v{version} to match mod_version.')
+
+          jar = Path('build/libs') / f'stackpack-{version}.jar'
+          with ZipFile(jar) as archive:
+              metadata = tomllib.loads(archive.read('META-INF/mods.toml').decode('utf-8'))
+              mod = next(entry for entry in metadata['mods'] if entry['modId'] == 'stackpack')
+              manifest = archive.read('META-INF/MANIFEST.MF').decode('utf-8').splitlines()
+              if mod['version'] != version or f'Implementation-Version: {version}' not in manifest:
+                  raise SystemExit(f'The Forge metadata and manifest must both declare {version}.')
+
+          checksum = jar.with_suffix('.jar.sha256')
+          checksum.write_text(f'{hashlib.sha256(jar.read_bytes()).hexdigest()}  {jar.name}\n', encoding='utf-8')
+          print(checksum.read_text(encoding='utf-8'), end='')
+          with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as output:
+              print(f'version={version}\npath={jar}\nchecksum={checksum}', file=output)
+          PY
       - name: Save validation JAR
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: stackpack-validation-${{ github.sha }}
+          name: stackpack-${{ steps.jar.outputs.version }}-validation-${{ github.sha }}
           path: |
-            build/libs/stackpack-1.0.0.jar
-            build/libs/stackpack-1.0.0.jar.sha256
+            ${{ steps.jar.outputs.path }}
+            ${{ steps.jar.outputs.checksum }}
           if-no-files-found: error

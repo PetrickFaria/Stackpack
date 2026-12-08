@@ -16,7 +16,7 @@ plugins {
 apply plugin: 'org.spongepowered.mixin'
 
 group = 'br.com.petrickfaria.stackpack'
-version = '1.0.0'
+version = providers.gradleProperty('mod_version').get()
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -63,6 +63,14 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+}
+
+tasks.named('processResources', ProcessResources) {
+    def modVersion = project.version.toString()
+    inputs.property('mod_version', modVersion)
+    filesMatching('META-INF/mods.toml') {
+        expand(mod_version: modVersion)
+    }
 }
 
 tasks.named('jar', Jar) {
