@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Substituídos os sprites de Couro, Ferro, Ouro, Esmeralda, Diamante e Netherita pelos seis PNGs originais de 64×64 fornecidos para esta atualização.
+- Atualizado o ícone cinza do slot vazio com a silhueta da nova Mochila de Couro.
+
 ## 1.0.1
 
 - Fonte única de versão para o nome do JAR, os metadados do Forge, o manifesto e o artefato do GitHub Actions. O workflow verifica esses valores antes de gerar o SHA-256.
