@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Removidos pontos opacos de fundo nas bordas e nos vazados dos seis sprites, com preservação dos demais pixels.
+- O despejo emergencial agora usa os inventários do Forge em baús e barris compatíveis. Pilhas existentes têm prioridade, cada depósito respeita o limite de 50 e as restrições do recipiente, e o saldo fica na mochila.
+
 ## 1.0.4
 
 - Modelos 3D das seis mochilas equipadas alinhados aos sprites dos itens, com aba em camadas, bolsos laterais, fivela quadrada, alça superior vazada e acabamentos por material.

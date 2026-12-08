@@ -230,7 +230,7 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    private static ItemStack backpackWithPayload(ItemStack... contents) {
+    static ItemStack backpackWithPayload(ItemStack... contents) {
         ItemStack backpack = new ItemStack(Backpacks.NETHERITE.get());
         ListTag tag = new ListTag();
         long count = 0;

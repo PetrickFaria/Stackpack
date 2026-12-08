@@ -7,6 +7,7 @@
   "mixins": [
     "BackpackMenuMixin",
     "BackpackPlayerMixin",
+    "BlockEntityStorageChangeMixin",
     "CombinedStorageBackpackInsertionMixin",
     "ContainerInteractionMixin",
     "CreativeSlotValidationMixin",

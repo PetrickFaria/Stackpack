@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -194,11 +195,72 @@ public final class EmergencyStorage {
         destination.setChanged();
     }
 
-    private static boolean isGeneralStorage(Container container) {
+    static boolean isGeneralStorage(Container container) {
         return container instanceof ChestBlockEntity || container instanceof BarrelBlockEntity
             || container instanceof ShulkerBoxBlockEntity || container instanceof HopperBlockEntity
             || container instanceof PlayerEnderChestContainer || container instanceof AbstractMinecartContainer
             || container instanceof CompoundContainer;
+    }
+
+    static void unpackIntoHandler(IItemHandlerModifiable destination) {
+        for (int slot = 0; slot < destination.getSlots(); slot++) {
+            ItemStack backpack = destination.getStackInSlot(slot);
+            if (!(backpack.getItem() instanceof BackpackItem) || backpack.getCount() != 1) {
+                continue;
+            }
+            List<ItemStack> stored = read(backpack);
+            if (stored.isEmpty()) {
+                continue;
+            }
+            boolean changed = false;
+            for (ItemStack source : stored) {
+                changed |= insertThroughHandler(destination, slot, source, false);
+            }
+            for (ItemStack source : stored) {
+                changed |= insertThroughHandler(destination, slot, source, true);
+            }
+            if (changed) {
+                // The handler owns its stacks. Replace only the backpack's payload, using its normal save callback.
+                ItemStack updated = backpack.copy();
+                write(updated, stored);
+                destination.setStackInSlot(slot, updated);
+            }
+        }
+    }
+
+    private static boolean insertThroughHandler(IItemHandlerModifiable destination, int backpackSlot,
+                                                ItemStack source, boolean emptySlots) {
+        int originalCount = source.getCount();
+        for (int slot = 0; slot < destination.getSlots() && !source.isEmpty(); slot++) {
+            if (slot == backpackSlot) {
+                continue;
+            }
+            ItemStack current = destination.getStackInSlot(slot);
+            int capacity = Math.min(StackLimits.STORAGE, destination.getSlotLimit(slot));
+            int room = StackLimits.forItem(source.getMaxStackSize(), capacity) - current.getCount();
+            if (room <= 0 || current.isEmpty() != emptySlots
+                || (!emptySlots && !ItemStack.isSameItemSameTags(current, source))
+                || !destination.isItemValid(slot, source)) {
+                continue;
+            }
+
+            ItemStack offer = source.copy();
+            offer.setCount(Math.min(room, source.getCount()));
+            int simulated = offer.getCount() - destination.insertItem(slot, offer.copy(), true).getCount();
+            if (simulated > 0) {
+                offer.setCount(simulated);
+                if (destination.insertItem(backpackSlot, offer.copy(), true).getCount() != simulated) {
+                    // This handler routes or consumes items despite targeting an occupied, incompatible slot.
+                    break;
+                }
+                int previous = current.getCount();
+                ItemStack remainder = destination.insertItem(slot, offer.copy(), false);
+                ItemStack placed = destination.getStackInSlot(slot);
+                int deposited = ItemStack.isSameItemSameTags(placed, source) ? placed.getCount() - previous : 0;
+                source.shrink(Math.max(0, Math.min(deposited, simulated - remainder.getCount())));
+            }
+        }
+        return source.getCount() != originalCount;
     }
 
     private static void distribute(Container destination, int[] slots, ItemStack source, int capacity) {

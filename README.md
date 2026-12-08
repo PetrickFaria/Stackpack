@@ -62,6 +62,14 @@ O build passou com 43 testes unitários e 19 GameTests. No cliente real, foram v
 
 Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR da release na pasta `mods` do cliente e do servidor em partidas multiplayer. O Stackpack não exige Curios ou outro mod auxiliar. Use os artefatos de validação do GitHub Actions em mundos de teste.
 
+### Despejo em recipientes de outros mods
+
+O despejo emergencial funciona em baús e barris reconhecidos pela estrutura do Minecraft ou pelas tags `forge:chests`, `forge:barrels` e `stackpack:emergency_storage`. A última tag permite que um pacote de dados inclua outros blocos de armazenamento geral. O Stackpack examina somente recipientes que sinalizam uma alteração no servidor e usa o `ITEM_HANDLER` sem face para consultar e inserir itens. Recipientes convencionais que expõem `Container` também podem usar o adaptador do Forge.
+
+O despejo limita os depósitos a 50 por pilha e segue os filtros e limites inferiores do destino. O Stackpack desconta da mochila a quantidade aceita na inserção efetiva e confirmada no slot. Se a simulação demonstrar que o inventário ignora o slot solicitado, o conteúdo fica na mochila. Integrações com inventários somente de leitura, expostos apenas por face ou que não sinalizam alterações podem ficar fora desse mecanismo. Redes virtuais e aprimoramentos que redirecionam ou descartam inserções estão fora da cobertura de compatibilidade.
+
+No Forge 43.5.0, o despejo foi validado nos baús de ferro, ouro, diamante e cristal do Iron Chests `14.2.7` e no baú de pinheiro do Quark `3.4-418`. No baú de ferro e no barril de ouro do Sophisticated Storage `0.9.8.1573`, o inventário redireciona a inserção por slot. Nesses dois recipientes, a mochila entra normalmente e conserva o conteúdo emergencial.
+
 ## Migração e remoção
 
 Ao entrar no mundo, stacks legados do jogador acima da capacidade são redistribuídos. Quando o inventário estiver cheio, os excedentes ficam nos dados persistentes do jogador. O servidor tenta recuperá-los ao entrar, fechar um recipiente ou equipar uma mochila. Recipientes compatíveis são normalizados quando abertos. Se ainda estiverem cheios, o excedente fica na pilha de origem até que haja espaço.
