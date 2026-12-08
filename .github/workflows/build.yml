@@ -6,12 +6,17 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish_run_id:
+        description: Approved validation run ID to publish (leave empty to run validation)
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   validate:
+    if: github.event_name != 'workflow_dispatch' || inputs.publish_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -93,3 +98,52 @@ jobs:
             ${{ steps.jar.outputs.path }}
             ${{ steps.jar.outputs.checksum }}
           if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_run_id != '' && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the validated JAR and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VALIDATION_RUN_ID: ${{ inputs.publish_run_id }}
+          RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VALIDATION_RUN_ID" =~ ^[0-9]+$ ]]
+          run_path="repos/$GH_REPO/actions/runs/$VALIDATION_RUN_ID"
+          commit=$(gh api "$run_path" | jq -er --arg repo "$GH_REPO" --arg branch "$RELEASE_BRANCH" '
+            select(.path == ".github/workflows/build.yml" and .conclusion == "success"
+                and .head_repository.full_name == $repo and .head_branch == $branch
+                and (.event == "push" or .event == "workflow_dispatch")) | .head_sha
+          ')
+          gh api "$run_path/jobs" | jq -e '
+            any(.jobs[]; .name == "validate" and .conclusion == "success")
+          ' >/dev/null
+
+          contents="repos/$GH_REPO/contents"
+          version=$(gh api "$contents/gradle.properties?ref=$commit" --jq .content | base64 --decode | sed -n 's/^mod_version[[:blank:]]*=[[:blank:]]*//p')
+          [[ "$version" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]
+          tag="v$version"
+          tagged_commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          if [[ "$tagged_commit" != "$commit" ]]; then
+            echo "Tag $tag must point to the approved commit $commit." >&2
+            exit 1
+          fi
+
+          gh run download "$VALIDATION_RUN_ID" --name "stackpack-$version-validation-$commit" --dir release-assets
+          jar="stackpack-$version.jar"
+          (cd release-assets && sha256sum --check "$jar.sha256")
+
+          gh api "$contents/CHANGELOG.md?ref=$commit" --jq .content | base64 --decode |
+            awk -v heading="## $version" '$0 == heading { selected = 1; next } /^## / { selected = 0 } selected' > release-notes.md
+          test -s release-notes.md
+          printf '\n[GitHub Actions](https://github.com/%s/actions/runs/%s)\n' "$GH_REPO" "$VALIDATION_RUN_ID" >> release-notes.md
+          gh release create "$tag" "release-assets/$jar" "release-assets/$jar.sha256" \
+            --verify-tag --title "Stackpack $version" --notes-file release-notes.md

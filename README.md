@@ -20,7 +20,7 @@ O Gradle Wrapper fixa a versão 8.8 e verifica o SHA-256 da distribuição. O bu
 
 Para publicar uma atualização, consulte as tags, as releases e os JARs anteriormente disponibilizados. Incremente a versão uma vez por atualização e registre o mesmo número em `CHANGELOG.md`. Tentativas de build e commits intermediários da mesma atualização usam esse mesmo número.
 
-Após a aprovação do workflow no commit da atualização, baixe o JAR e o `.jar.sha256` gerados nessa execução e confira o checksum com `sha256sum --check` sobre o arquivo `.jar.sha256`. Crie uma tag inédita `v<versão>` no commit validado e publique uma nova release com a mesma versão, as notas do changelog, o JAR e o checksum. Preserve os downloads publicados anteriormente. O link direto segue o formato `https://github.com/PetrickFaria/Stackpack/releases/download/v<versão>/stackpack-<versão>.jar`.
+Após a aprovação do workflow no commit da atualização, baixe o JAR e o `.jar.sha256` gerados nessa execução e confira o checksum com `sha256sum --check` sobre o arquivo `.jar.sha256`. Envie uma tag inédita `v<versão>` que aponte para o commit aprovado. Execute **Build and validate Stackpack** manualmente na branch padrão e informe o ID da execução aprovada no campo `publish_run_id`. O workflow confere a tag e o checksum e cria a release com as notas do changelog, o JAR e o checksum. Preserve os downloads publicados anteriormente. O link direto segue o formato `https://github.com/PetrickFaria/Stackpack/releases/download/v<versão>/stackpack-<versão>.jar`.
 
 Os JARs publicados ficam na página de [releases do Stackpack](https://github.com/PetrickFaria/Stackpack/releases).
 

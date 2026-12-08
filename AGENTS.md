@@ -9,6 +9,6 @@ Cada atualização destinada à publicação tem uma versão inédita, inclusive
 3. Implemente as alterações solicitadas e registre a versão e suas mudanças em `CHANGELOG.md`.
 4. Execute os testes de regressão e o workflow **Build and validate Stackpack**. Use o JAR remapeado gerado pela execução aprovada para o commit da atualização.
 5. Confira o SHA-256 e a consistência entre o nome do JAR, o manifesto, os metadados do Forge e a versão do changelog.
-6. Publique uma nova release com a tag `v<versão>` no commit validado. Anexe o JAR e o arquivo `.sha256` e forneça o link direto de download. Preserve todas as tags, releases e os JARs publicados anteriormente.
+6. Envie a tag `v<versão>` no commit validado e publique com o campo `publish_run_id` do workflow, usando o ID da execução aprovada. A release recebe o JAR e o arquivo `.sha256`. Forneça o link direto de download e preserve todas as tags, releases e os JARs publicados anteriormente.
 
 O Gradle usa `mod_version` para o nome do JAR e para a versão interna que o Forge exibe. Consulte [Versionamento e publicação](README.md#versionamento-e-publicação) para o procedimento de entrega.
