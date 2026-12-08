@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Substituídos os sprites de Ferro, Ouro, Esmeralda e Netherita pelos quatro PNGs originais de 64×64 fornecidos para esta atualização.
+
 ## 1.0.2
 
 - Substituídos os sprites de Couro, Ferro, Ouro, Esmeralda, Diamante e Netherita pelos seis PNGs originais de 64×64 fornecidos para esta atualização.
