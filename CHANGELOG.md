@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- Diagnóstico da nitidez no inventário com os seis sprites de 64×64. A escala da interface determina quantos pixels físicos o Minecraft dedica a cada ícone. A arte e a renderização permanecem iguais às da versão 1.0.5.
+
 ## 1.0.5
 
 - Removidos pontos opacos de fundo nas bordas e nos vazados dos seis sprites, com preservação dos demais pixels.

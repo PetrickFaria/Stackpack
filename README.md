@@ -62,6 +62,12 @@ O build passou com 43 testes unitários e 19 GameTests. No cliente real, foram v
 
 Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR da release na pasta `mods` do cliente e do servidor em partidas multiplayer. O Stackpack não exige Curios ou outro mod auxiliar. Use os artefatos de validação do GitHub Actions em mundos de teste.
 
+### Nitidez dos ícones das mochilas
+
+Os seis PNGs têm 64×64 pixels. O Minecraft 1.19.2 desenha cada item da interface em 16×16 unidades lógicas e usa amostragem por vizinho mais próximo. Na escala de interface 2, cada ícone ocupa uma área de 32×32 pixels físicos. Pontos finos de costura e reflexos podem sumir porque a imagem precisa ser reduzida. A escala 4, quando disponível na resolução da janela ou em tela cheia, oferece uma área de 64×64 pixels por ícone. Ela também aumenta o restante da interface.
+
+No teste com Forge 43.5.0, a fileira do baú com as seis mochilas e três itens vanilla foi idêntica pixel a pixel com níveis de mipmap 0 e 4 na mesma escala. Os PNGs, o canal alfa e os modelos de item da versão 1.0.5 foram preservados.
+
 ### Despejo em recipientes de outros mods
 
 O despejo emergencial funciona em baús e barris reconhecidos pela estrutura do Minecraft ou pelas tags `forge:chests`, `forge:barrels` e `stackpack:emergency_storage`. A última tag permite que um pacote de dados inclua outros blocos de armazenamento geral. O Stackpack examina somente recipientes que sinalizam uma alteração no servidor e usa o `ITEM_HANDLER` sem face para consultar e inserir itens. Recipientes convencionais que expõem `Container` também podem usar o adaptador do Forge.
