@@ -64,9 +64,19 @@ Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR da rele
 
 ### Nitidez dos ícones das mochilas
 
-Os seis PNGs têm 64×64 pixels. O Minecraft 1.19.2 desenha cada item da interface em 16×16 unidades lógicas e usa amostragem por vizinho mais próximo. Na escala de interface 2, cada ícone ocupa uma área de 32×32 pixels físicos. Pontos finos de costura e reflexos podem sumir porque a imagem precisa ser reduzida. A escala 4, quando disponível na resolução da janela ou em tela cheia, oferece uma área de 64×64 pixels por ícone. Ela também aumenta o restante da interface.
+Desde a versão 1.0.7, os seis PNGs têm 128×128 pixels. Primeiro, os componentes RGB dos pixels com alfa zero foram zerados. Em seguida, cada pixel da arte aprovada de 64×64 virou um bloco de 2×2 pixels idênticos. Os testes verificam a transparência, a ampliação exata e a identidade dos pixels visíveis, incluindo os reflexos metálicos.
 
-No teste com Forge 43.5.0, a fileira do baú com as seis mochilas e três itens vanilla foi idêntica pixel a pixel com níveis de mipmap 0 e 4 na mesma escala. Os PNGs, o canal alfa e os modelos de item da versão 1.0.5 foram preservados.
+O Minecraft 1.19.2 desenha cada item da interface em 16×16 unidades lógicas e usa amostragem por vizinho mais próximo. Na escala de interface 2, cada ícone ocupa 32×32 pixels físicos. Na escala 4, ocupa 64×64, quando a resolução da janela permite. A ampliação preserva a arte original e o tamanho dos ícones nos slots, com o mesmo nível de detalhe. A versão 1.0.6 também foi comparada com níveis de mipmap 0 e 4 e produziu a mesma fileira de ícones no baú.
+
+### Limites de empilhamento em inventários externos
+
+O máximo de 50 unidades para itens empilháveis é aplicado aos slots físicos convencionais nos menus, funis e adaptadores `InvWrapper` e `SidedInvWrapper` do Forge, além de inventários que usam a inserção padrão de `ItemStackHandler`. Isso inclui baús normais, de armadilha e do Ender, barris, caixas de shulker, funis, ejetores, liberadores, carrinhos com inventário e os três tipos de fornalha vanilla. No suporte de poções, ingredientes e combustível podem chegar a 50, e os slots de frascos continuam limitados a um. Filtros, slots bloqueados, limites estruturais menores e itens não empilháveis continuam com suas próprias restrições. A produção vanilla das fornalhas aguarda espaço na saída.
+
+Inventários virtuais, comprimidos, com limites explícitos acima de 64 ou com inserção que redireciona slots exigem integração própria. Os caminhos de inserção convencionais não controlam máquinas de outros mods que gravam os resultados por métodos próprios. Esses métodos podem consumir insumos antes de gravar os itens e não oferecem uma forma genérica de devolver excedentes. O limite também depende da implementação quando um mod fornece um menu ou uma interface de automação totalmente próprios.
+
+Nos baús, barris e demais recipientes gerais reconhecidos, a migração busca primeiro pilhas compatíveis e depois slots vazios. Se faltar espaço, o restante permanece no slot original, disponível para retirada. Em máquinas e outros inventários com funções distintas por slot, o excedente fica no próprio slot para evitar mover insumos, combustíveis ou produtos para posições inadequadas.
+
+Na validação da versão 1.0.7, passaram 49 testes JUnit e 50 Forge GameTests. Uma execução separada com mods passou em 58 GameTests. Ela confirmou 50 pérolas do Ender nos baús de ferro, ouro, diamante e cristal do Iron Chests `14.2.7` e no baú de pinheiro do Quark `3.4-418`. Um tubo de itens do Pipez `1.2.16` transferiu uma pérola com NBT entre um barril e um baú, parando quando a pilha chegou a 50. No Sophisticated Storage `0.9.8.1573`, o baú de ferro e o barril de ouro passaram no teste de conservação do conteúdo da mochila diante do redirecionamento. O limite de 50 nesses dois recipientes está fora dessa validação.
 
 ### Despejo em recipientes de outros mods
 

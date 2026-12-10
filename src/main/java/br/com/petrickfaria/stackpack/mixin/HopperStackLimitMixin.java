@@ -1,7 +1,6 @@
 package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.stack.StackLimits;
-import br.com.petrickfaria.stackpack.stack.StackpackStorage;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
@@ -25,7 +24,7 @@ abstract class HopperStackLimitMixin {
     @Inject(method = "isFullContainer", at = @At("HEAD"), cancellable = true)
     private static void stackpack$checkDestinationFull(Container destination, Direction side,
                                                        CallbackInfoReturnable<Boolean> result) {
-        if (!(destination instanceof StackpackStorage)) {
+        if (!StackLimits.isConventionalContainer(destination)) {
             return;
         }
         if (destination instanceof WorldlyContainer sided) {
@@ -61,13 +60,13 @@ abstract class HopperStackLimitMixin {
     @Unique
     private static boolean stackpack$hasRoom(Container container, int slot) {
         ItemStack stack = container.getItem(slot);
-        return stack.isEmpty() || stack.getCount() < StackLimits.forContainer(stack, container);
+        return stack.isEmpty() || stack.getCount() < StackLimits.forContainer(stack, container, slot);
     }
 
     @Inject(method = "tryMoveInItem", at = @At("HEAD"), cancellable = true)
     private static void stackpack$insert(Container source, Container destination, ItemStack incoming,
                                          int slot, Direction side, CallbackInfoReturnable<ItemStack> result) {
-        if (!(destination instanceof StackpackStorage)) {
+        if (!StackLimits.isConventionalContainer(destination)) {
             return;
         }
         result.setReturnValue(incoming);
@@ -79,7 +78,7 @@ abstract class HopperStackLimitMixin {
         if (!current.isEmpty() && !ItemStack.isSameItemSameTags(current, incoming)) {
             return;
         }
-        int capacity = StackLimits.forItem(incoming.getMaxStackSize(), destination.getMaxStackSize());
+        int capacity = StackLimits.forContainer(incoming, destination, slot);
         int moved = Math.min(incoming.getCount(), capacity - current.getCount());
         if (moved <= 0) {
             return;

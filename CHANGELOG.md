@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7
+
+- Slots físicos convencionais usam o máximo de 50 itens pelo menu, pelos funis e pelas implementações de inventário padrão do Forge. Restrições de slots especializados e as capacidades das mochilas continuam valendo.
+- Recipientes reconhecidos redistribuem pilhas antigas acima de 50 quando há espaço e deixam o saldo na origem.
+- Os seis sprites passaram de 64×64 a 128×128 por vizinho mais próximo. Pixels transparentes tiveram o RGB zerado antes da ampliação. Um teste verifica os quatro pixels de cada bloco e a identidade da arte aprovada.
+
 ## 1.0.6
 
 - Diagnóstico da nitidez no inventário com os seis sprites de 64×64. A escala da interface determina quantos pixels físicos o Minecraft dedica a cada ícone. A arte e a renderização permanecem iguais às da versão 1.0.5.

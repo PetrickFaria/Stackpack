@@ -20,6 +20,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
 import java.util.LinkedHashSet;
@@ -46,7 +47,7 @@ public final class ForgeStorageBackpackEvents {
         CHANGED.computeIfAbsent(level, ignored -> new LinkedHashSet<>()).add(storage);
     }
 
-    private static boolean isModdedStorage(BlockEntity storage) {
+    static boolean isModdedStorage(BlockEntity storage) {
         if (storage instanceof Container container && EmergencyStorage.isGeneralStorage(container)) {
             return false;
         }
@@ -82,6 +83,9 @@ public final class ForgeStorageBackpackEvents {
         if (handler instanceof IItemHandlerModifiable writable) {
             UNPACKING.set(storage);
             try {
+                if (writable instanceof ItemStackHandler standard) {
+                    EmergencyStorage.normalizeLegacyHandler(standard);
+                }
                 EmergencyStorage.unpackIntoHandler(writable);
             } finally {
                 UNPACKING.remove();

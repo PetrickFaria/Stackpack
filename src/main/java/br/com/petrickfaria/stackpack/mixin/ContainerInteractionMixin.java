@@ -8,15 +8,13 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.AbstractFurnaceMenu;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.DispenserMenu;
-import net.minecraft.world.inventory.HopperMenu;
-import net.minecraft.world.inventory.ShulkerBoxMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -26,12 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerMenu.class)
 abstract class ContainerInteractionMixin {
+    @Shadow @Final private MenuType<?> menuType;
+
     @Inject(method = "addSlot", at = @At("HEAD"))
     private void stackpack$markStorageView(Slot slot, CallbackInfoReturnable<Slot> result) {
-        Object menu = this;
-        if (slot.container.getClass() == SimpleContainer.class && (menu instanceof ChestMenu
-            || menu instanceof AbstractFurnaceMenu || menu instanceof DispenserMenu
-            || menu instanceof HopperMenu || menu instanceof ShulkerBoxMenu)) {
+        // Synchronized menus often mirror storage on the client with a plain SimpleContainer.
+        if (menuType != null && menuType != MenuType.ANVIL && menuType != MenuType.SMITHING
+            && menuType != MenuType.GRINDSTONE && menuType != MenuType.LOOM && menuType != MenuType.CARTOGRAPHY_TABLE
+            && menuType != MenuType.ENCHANTMENT && menuType != MenuType.BEACON && menuType != MenuType.STONECUTTER
+            && slot.container.getClass() == SimpleContainer.class) {
             ContextualSlot.of(slot).stackpack$markStorageView();
         }
     }
@@ -40,7 +41,13 @@ abstract class ContainerInteractionMixin {
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
     private static int stackpack$quickReplaceLimit(ItemStack stack, Slot slot, ItemStack incoming, boolean ignoreCount) {
         return ContextualSlot.of(slot).stackpack$usesDestinationLimit()
-            ? slot.getMaxStackSize(incoming) : stack.getMaxStackSize();
+            ? StackLimits.forSlot(slot, incoming) : stack.getMaxStackSize();
+    }
+
+    @Redirect(method = "doClick", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/inventory/Slot;getMaxStackSize(Lnet/minecraft/world/item/ItemStack;)I"))
+    private int stackpack$limitClickDestination(Slot slot, ItemStack stack) {
+        return StackLimits.forSlot(slot, stack);
     }
 
     @Inject(method = "doClick", at = @At("HEAD"), cancellable = true)

@@ -13,13 +13,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,14 +70,17 @@ public final class EmergencyStorage {
     }
 
     public static void normalizeLegacyContainer(Container destination) {
-        if (!isGeneralStorage(destination)) {
+        if (!StackLimits.isConventionalContainer(destination) || (!isGeneralStorage(destination)
+            && !(destination instanceof DispenserBlockEntity)
+            && !(destination instanceof BlockEntity block && ForgeStorageBackpackEvents.isModdedStorage(block)))) {
             return;
         }
+        int capacity = StackLimits.containerSlotLimit(destination, -1);
         int[] slots = IntStream.range(0, destination.getContainerSize()).toArray();
         List<Integer> originalSlots = new ArrayList<>();
         List<ItemStack> surplus = new ArrayList<>();
         for (int slot : slots) {
-            ItemStack excess = splitSurplus(destination.getItem(slot), StackLimits.STORAGE);
+            ItemStack excess = splitSurplus(destination.getItem(slot), capacity);
             if (!excess.isEmpty()) {
                 originalSlots.add(slot);
                 surplus.add(excess);
@@ -85,7 +91,7 @@ public final class EmergencyStorage {
         }
         for (int i = 0; i < surplus.size(); i++) {
             ItemStack excess = surplus.get(i);
-            distribute(destination, slots, excess, StackLimits.STORAGE);
+            distribute(destination, slots, excess, capacity);
             if (!excess.isEmpty()) {
                 // A completely full legacy container keeps its remainder in the original slot.
                 destination.getItem(originalSlots.get(i)).grow(excess.getCount());
@@ -214,10 +220,10 @@ public final class EmergencyStorage {
             }
             boolean changed = false;
             for (ItemStack source : stored) {
-                changed |= insertThroughHandler(destination, slot, source, false);
+                changed |= insertThroughHandler(destination, slot, source, false, true);
             }
             for (ItemStack source : stored) {
-                changed |= insertThroughHandler(destination, slot, source, true);
+                changed |= insertThroughHandler(destination, slot, source, true, true);
             }
             if (changed) {
                 // The handler owns its stacks. Replace only the backpack's payload, using its normal save callback.
@@ -228,11 +234,32 @@ public final class EmergencyStorage {
         }
     }
 
-    private static boolean insertThroughHandler(IItemHandlerModifiable destination, int backpackSlot,
-                                                ItemStack source, boolean emptySlots) {
+    public static void normalizeLegacyHandler(ItemStackHandler destination) {
+        if (!StackLimits.usesStandardInsertion(destination)) {
+            return;
+        }
+        for (int slot = 0; slot < destination.getSlots(); slot++) {
+            ItemStack current = destination.getStackInSlot(slot);
+            if (current.getCount() <= StackLimits.STORAGE || !isStorable(current)
+                || !StackLimits.isConventionalHandler(destination, slot)) {
+                continue;
+            }
+            ItemStack updated = current.copy();
+            ItemStack excess = splitSurplus(updated, StackLimits.STORAGE);
+            boolean changed = insertThroughHandler(destination, slot, excess, false, false);
+            changed |= insertThroughHandler(destination, slot, excess, true, false);
+            if (changed) {
+                updated.grow(excess.getCount());
+                destination.setStackInSlot(slot, updated);
+            }
+        }
+    }
+
+    private static boolean insertThroughHandler(IItemHandlerModifiable destination, int sourceSlot,
+                                                ItemStack source, boolean emptySlots, boolean checkRouting) {
         int originalCount = source.getCount();
         for (int slot = 0; slot < destination.getSlots() && !source.isEmpty(); slot++) {
-            if (slot == backpackSlot) {
+            if (slot == sourceSlot || (!checkRouting && !StackLimits.isConventionalHandler(destination, slot))) {
                 continue;
             }
             ItemStack current = destination.getStackInSlot(slot);
@@ -249,7 +276,7 @@ public final class EmergencyStorage {
             int simulated = offer.getCount() - destination.insertItem(slot, offer.copy(), true).getCount();
             if (simulated > 0) {
                 offer.setCount(simulated);
-                if (destination.insertItem(backpackSlot, offer.copy(), true).getCount() != simulated) {
+                if (checkRouting && destination.insertItem(sourceSlot, offer.copy(), true).getCount() != simulated) {
                     // This handler routes or consumes items despite targeting an occupied, incompatible slot.
                     break;
                 }

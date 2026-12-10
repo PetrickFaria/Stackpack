@@ -1,24 +1,86 @@
 package br.com.petrickfaria.stackpack.stack;
 
+import br.com.petrickfaria.stackpack.backpack.BackpackEquipment;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.MerchantContainer;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
 /** Limits for supported destinations. Specialized slots may lower these limits. */
 public final class StackLimits {
     public static final int PLAYER = 10;
     public static final int STORAGE = 50;
     public static final int MAXIMUM = 150;
+    private static final ClassValue<Boolean> STANDARD_INSERTION = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                return type.getMethod("insertItem", int.class, ItemStack.class, boolean.class)
+                    .getDeclaringClass() == ItemStackHandler.class;
+            } catch (NoSuchMethodException impossible) {
+                return false;
+            }
+        }
+    };
 
     private StackLimits() {}
 
     public static int forItem(int itemMaximum, int destinationMaximum) {
-        return itemMaximum <= 1 ? itemMaximum : destinationMaximum;
+        return itemMaximum <= 1 ? Math.min(itemMaximum, destinationMaximum) : destinationMaximum;
     }
 
     public static int forContainer(ItemStack stack, Container destination) {
-        int itemLimit = stack.getMaxStackSize();
-        return destination instanceof Inventory || destination instanceof StackpackStorage
-            ? forItem(itemLimit, destination.getMaxStackSize()) : itemLimit;
+        return forContainer(stack, destination, -1);
+    }
+
+    public static int forContainer(ItemStack stack, Container destination, int slot) {
+        int maximum = destination.getMaxStackSize();
+        if (destination instanceof Inventory) {
+            return forItem(stack.getMaxStackSize(), maximum);
+        }
+        return isConventionalContainer(destination)
+            ? forItem(stack.getMaxStackSize(), containerSlotLimit(destination, slot))
+            : Math.min(maximum, stack.getMaxStackSize());
+    }
+
+    public static int containerSlotLimit(Container container, int slot) {
+        if (container instanceof BrewingStandBlockEntity && slot >= 0 && slot < 3) {
+            return 1;
+        }
+        int maximum = container.getMaxStackSize();
+        return isConventionalContainer(container) ? Math.min(STORAGE, maximum) : maximum;
+    }
+
+    public static boolean isConventionalContainer(Container container) {
+        return !(container instanceof Inventory || container instanceof BackpackEquipment
+            || container instanceof CraftingContainer || container instanceof ResultContainer
+            || container instanceof MerchantContainer) && container.getMaxStackSize() <= 64;
+    }
+
+    public static int forSlot(Slot slot, ItemStack stack) {
+        int limit = slot.getMaxStackSize(stack);
+        return ContextualSlot.of(slot).stackpack$isExternalStorage()
+            ? Math.min(limit, forItem(stack.getMaxStackSize(), STORAGE)) : limit;
+    }
+
+    public static boolean isConventionalHandler(IItemHandler handler, int slot) {
+        if (handler instanceof InvWrapper wrapper) {
+            return isConventionalContainer(wrapper.getInv());
+        }
+        return (handler instanceof SidedInvWrapper
+            || (handler instanceof ItemStackHandler standard && usesStandardInsertion(standard)))
+            && handler.getSlotLimit(slot) <= 64;
+    }
+
+    public static boolean usesStandardInsertion(ItemStackHandler handler) {
+        return STANDARD_INSERTION.get(handler.getClass());
     }
 }

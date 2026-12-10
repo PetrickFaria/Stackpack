@@ -1,10 +1,12 @@
 package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
+import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.items.SlotItemHandler;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,11 +40,17 @@ abstract class QuickMoveMixin {
             ItemStack current = destination.getItem();
             if (destination.mayPlace(source) && !current.isEmpty() && current != source
                 && ItemStack.isSameItemSameTags(source, current)) {
-                int room = destination.getMaxStackSize(source) - current.getCount();
+                int room = StackLimits.forSlot(destination, source) - current.getCount();
                 int moved = Math.min(room, source.getCount());
                 if (moved > 0) {
                     source.shrink(moved);
-                    current.grow(moved);
+                    if (destination instanceof SlotItemHandler) {
+                        ItemStack updated = current.copy();
+                        updated.grow(moved);
+                        destination.set(updated);
+                    } else {
+                        current.grow(moved);
+                    }
                     destination.setChanged();
                 }
             }
@@ -51,7 +59,7 @@ abstract class QuickMoveMixin {
         for (int index = first; index >= start && index < end && !source.isEmpty(); index += step) {
             Slot destination = slots.get(index);
             if (!destination.hasItem() && destination.mayPlace(source)) {
-                int limit = destination.getMaxStackSize(source);
+                int limit = StackLimits.forSlot(destination, source);
                 if (limit > 0) {
                     destination.set(source.split(limit));
                     destination.setChanged();

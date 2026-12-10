@@ -15,11 +15,13 @@
     "FurnaceOutputLimitMixin",
     "HopperStackLimitMixin",
     "InvWrapperLimitMixin",
+    "ItemStackHandlerLimitMixin",
     "ItemPacketCountMixin",
     "ItemStackCountMixin",
     "PlayerInventoryMixin",
     "QuickMoveMixin",
     "SidedInvWrapperLimitMixin",
+    "SlotItemHandlerLimitMixin",
     "SlotLimitMixin",
     "StorageBackpackInsertionMixin",
     "StorageMixin"
