@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+- O slot vazio exibe o sprite da Mochila de Couro em tons de cinza, com a mesma silhueta, os mesmos detalhes e o mesmo canal alfa do original.
+- Revalidada a transparência dos seis sprites de 128×128. Os PNGs e os detalhes claros da arte foram preservados.
+
 ## 1.0.7
 
 - Slots físicos convencionais usam o máximo de 50 itens pelo menu, pelos funis e pelas implementações de inventário padrão do Forge. Restrições de slots especializados e as capacidades das mochilas continuam valendo.

@@ -2,6 +2,7 @@ package br.com.petrickfaria.stackpack.client;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
 import java.io.IOException;
@@ -15,6 +16,35 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpriteIntegrityTest {
+    @Test
+    void emptySlotIconIsExactlyTheLeatherSpriteInGrayscale() throws IOException {
+        String textures = "/assets/stackpack/textures/";
+        try (var leatherResource = getClass().getResourceAsStream(textures + "item/leather_backpack.png");
+             var iconResource = getClass().getResourceAsStream(textures + "gui/backpack_slot_empty.png")) {
+            assertNotNull(leatherResource);
+            assertNotNull(iconResource);
+            var leather = ImageIO.read(leatherResource);
+            var icon = ImageIO.read(iconResource);
+            assertNotNull(leather);
+            assertNotNull(icon);
+            assertTrue(icon.getColorModel().hasAlpha());
+            assertEquals(leather.getWidth(), icon.getWidth());
+            assertEquals(leather.getHeight(), icon.getHeight());
+
+            for (int y = 0; y < icon.getHeight(); y++) {
+                for (int x = 0; x < icon.getWidth(); x++) {
+                    int color = leather.getRGB(x, y);
+                    int red = color >>> 16 & 255;
+                    int green = color >>> 8 & 255;
+                    int blue = color & 255;
+                    int gray = (2126 * red + 7152 * green + 722 * blue + 5000) / 10000;
+                    int expected = (color & 0xff000000) | (gray << 16) | (gray << 8) | gray;
+                    assertEquals(expected, icon.getRGB(x, y), "Pixel at " + x + ", " + y);
+                }
+            }
+        }
+    }
+
     @ParameterizedTest
     @CsvSource({
         "leather, c75d561bd4e8afc4be7f03032e3bdce36baac38496b9aa78fe86de11b6ce2f65",

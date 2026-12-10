@@ -26,10 +26,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMenu> {
     @Unique private static final ResourceLocation STACKPACK_SLOT = new ResourceLocation(
         Stackpack.ID, "textures/gui/backpack_slot.png");
+    @Unique private static final ResourceLocation STACKPACK_EMPTY_SLOT_ICON = new ResourceLocation(
+        Stackpack.ID, "textures/gui/backpack_slot_empty.png");
 
     @Unique private static final int STACKPACK_PANEL_SIZE = 30;
     @Unique private static final int STACKPACK_PANEL_INSET = 7;
     @Unique private static final int STACKPACK_PANEL_GAP = 3;
+    @Unique private static final int STACKPACK_ICON_SIZE = 16;
+    @Unique private static final int STACKPACK_ICON_TEXTURE_SIZE = 128;
 
     @Shadow private boolean widthTooNarrow;
     @Shadow public abstract RecipeBookComponent getRecipeBookComponent();
@@ -76,8 +80,14 @@ abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMen
                 position.stackpack$setX(x);
                 position.stackpack$setY(y);
                 RenderSystem.setShaderTexture(0, STACKPACK_SLOT);
-                blit(pose, leftPos + x - inset, topPos + y - inset,
-                    textureX + (slot.hasItem() ? size : 0), 0, size, size, 96, 30);
+                // Both panel sizes already have a frame without the old placeholder in the atlas.
+                blit(pose, leftPos + x - inset, topPos + y - inset, textureX + size, 0, size, size, 96, 30);
+                if (!slot.hasItem()) {
+                    RenderSystem.setShaderTexture(0, STACKPACK_EMPTY_SLOT_ICON);
+                    blit(pose, leftPos + x, topPos + y, STACKPACK_ICON_SIZE, STACKPACK_ICON_SIZE, 0.0F, 0.0F,
+                        STACKPACK_ICON_TEXTURE_SIZE, STACKPACK_ICON_TEXTURE_SIZE,
+                        STACKPACK_ICON_TEXTURE_SIZE, STACKPACK_ICON_TEXTURE_SIZE);
+                }
                 return;
             }
         }
