@@ -28,12 +28,12 @@ class SpriteIntegrityTest {
             assertNotNull(leather);
             assertNotNull(icon);
             assertTrue(icon.getColorModel().hasAlpha());
-            assertEquals(leather.getWidth(), icon.getWidth());
-            assertEquals(leather.getHeight(), icon.getHeight());
+            assertEquals(leather.getWidth() * 2, icon.getWidth());
+            assertEquals(leather.getHeight() * 2, icon.getHeight());
 
             for (int y = 0; y < icon.getHeight(); y++) {
                 for (int x = 0; x < icon.getWidth(); x++) {
-                    int color = leather.getRGB(x, y);
+                    int color = leather.getRGB(x / 2, y / 2);
                     int red = color >>> 16 & 255;
                     int green = color >>> 8 & 255;
                     int blue = color & 255;
@@ -61,24 +61,21 @@ class SpriteIntegrityTest {
             assertNotNull(resource, path);
             var sprite = ImageIO.read(resource);
             assertNotNull(sprite, path);
-            assertEquals(128, sprite.getWidth());
-            assertEquals(128, sprite.getHeight());
+            assertEquals(64, sprite.getWidth());
+            assertEquals(64, sprite.getHeight());
             assertTrue(sprite.getColorModel().hasAlpha());
 
             ByteBuffer originalPixels = ByteBuffer.allocate(64 * 64 * Integer.BYTES);
-            for (int y = 0; y < 128; y += 2) {
-                for (int x = 0; x < 128; x += 2) {
+            for (int y = 0; y < sprite.getHeight(); y++) {
+                for (int x = 0; x < sprite.getWidth(); x++) {
                     int pixel = sprite.getRGB(x, y);
-                    assertEquals(pixel, sprite.getRGB(x + 1, y));
-                    assertEquals(pixel, sprite.getRGB(x, y + 1));
-                    assertEquals(pixel, sprite.getRGB(x + 1, y + 1));
                     assertTrue(pixel == 0 || pixel >>> 24 == 255,
                         "Transparent pixels must have no residual RGB and visible pixels must be opaque");
                     originalPixels.putInt(pixel);
                 }
             }
 
-            // Fingerprint of the approved 64×64 art after zeroing RGB where alpha was zero.
+            // Fingerprint of the 1.0.6 art after zeroing RGB where alpha was zero.
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(originalPixels.array());
             assertEquals(approvedArgbDigest, HexFormat.of().formatHex(digest));
         }

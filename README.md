@@ -64,9 +64,9 @@ Use Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17. Instale o JAR da rele
 
 ### Nitidez dos ícones das mochilas
 
-Desde a versão 1.0.7, os seis PNGs têm 128×128 pixels. Primeiro, os componentes RGB dos pixels com alfa zero foram zerados. Em seguida, cada pixel da arte aprovada de 64×64 virou um bloco de 2×2 pixels idênticos. Os testes verificam a transparência, a ampliação exata e a identidade dos pixels visíveis, incluindo os reflexos metálicos.
+Na versão 1.0.9, os seis PNGs voltaram à resolução original de 64×64 da versão 1.0.6. Os componentes RGB dos pixels com alfa zero foram zerados. Os testes verificam a transparência e a identidade dos pixels visíveis, incluindo os reflexos metálicos. O ícone cinza do slot vazio continua usando o mesmo recurso da versão 1.0.8.
 
-O Minecraft 1.19.2 desenha cada item da interface em 16×16 unidades lógicas e usa amostragem por vizinho mais próximo. Na escala de interface 2, cada ícone ocupa 32×32 pixels físicos. Na escala 4, ocupa 64×64, quando a resolução da janela permite. A ampliação preserva a arte original e o tamanho dos ícones nos slots, com o mesmo nível de detalhe. A versão 1.0.6 também foi comparada com níveis de mipmap 0 e 4 e produziu a mesma fileira de ícones no baú.
+O Minecraft 1.19.2 desenha cada item da interface em 16×16 unidades lógicas e usa amostragem por vizinho mais próximo. Na escala de interface 2, cada ícone ocupa 32×32 pixels físicos. Na escala 4, ocupa 64×64, quando a resolução da janela permite. A versão 1.0.6 também foi comparada com níveis de mipmap 0 e 4 e produziu a mesma fileira de ícones no baú.
 
 ### Limites de empilhamento em inventários externos
 

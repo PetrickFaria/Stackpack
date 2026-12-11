@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.9
+
+- Restaurados os seis sprites de 64×64 da versão 1.0.6. O fundo e os vazados têm alfa e RGB zerados, com preservação de todos os pixels visíveis.
+
 ## 1.0.8
 
 - O slot vazio exibe o sprite da Mochila de Couro em tons de cinza, com a mesma silhueta, os mesmos detalhes e o mesmo canal alfa do original.
