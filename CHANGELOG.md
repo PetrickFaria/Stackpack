@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10
+
+- Integração opcional com Inventory Profiles Next 1.10.20 no Forge 1.19.2, incluindo o InvTweaks Emu for IPN 1.0.7. A organização usa os limites do destino e protege o equipamento, a mão secundária e os slots bloqueados.
+
 ## 1.0.9
 
 - Restaurados os seis sprites de 64×64 da versão 1.0.6. O fundo e os vazados têm alfa e RGB zerados, com preservação de todos os pixels visíveis.

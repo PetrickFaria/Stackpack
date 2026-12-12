@@ -86,6 +86,12 @@ O despejo limita os depósitos a 50 por pilha e segue os filtros e limites infer
 
 No Forge 43.5.0, o despejo foi validado nos baús de ferro, ouro, diamante e cristal do Iron Chests `14.2.7` e no baú de pinheiro do Quark `3.4-418`. No baú de ferro e no barril de ouro do Sophisticated Storage `0.9.8.1573`, o inventário redireciona a inserção por slot. Nesses dois recipientes, a mochila entra normalmente e conserva o conteúdo emergencial.
 
+### Organização de inventário
+
+Com Inventory Profiles Next 1.10.20 para Forge 1.19.2, o Stackpack informa ao planejador de organização a capacidade dos slots selecionados. O mesmo ajuste atende o InvTweaks Emu for IPN 1.0.7 quando ele delega a organização ao IPN. A integração usa os botões e regras existentes e a movimentação continua pelos cliques validados do Minecraft.
+
+A organização exige cursor vazio e preserva equipamento, armadura, mão secundária, bloqueios do IPN e filtros dos recipientes. Cada plano válido é enviado em um lote sem intervalo entre cliques, inclusive quando o IPN está configurado para espaçá-los. Isso impede a sobreposição de dois planos do mesmo cliente em cliques repetidos. A integração é carregada somente com a versão do IPN acima e é opcional.
+
 ## Migração e remoção
 
 Ao entrar no mundo, stacks legados do jogador acima da capacidade são redistribuídos. Quando o inventário estiver cheio, os excedentes ficam nos dados persistentes do jogador. O servidor tenta recuperá-los ao entrar, fechar um recipiente ou equipar uma mochila. Recipientes compatíveis são normalizados quando abertos. Se ainda estiverem cheios, o excedente fica na pilha de origem até que haja espaço.

@@ -3,6 +3,7 @@
   "minVersion": "0.8.5",
   "package": "br.com.petrickfaria.stackpack.mixin",
   "compatibilityLevel": "JAVA_17",
+  "plugin": "br.com.petrickfaria.stackpack.compat.CompatibilityMixins",
   "refmap": "stackpack.refmap.json",
   "mixins": [
     "BackpackMenuMixin",
@@ -32,6 +33,14 @@
   "client": [
     "CreativeInventoryScreenMixin",
     "InventoryScreenMixin",
-    "SlotPositionAccessor"
+    "SlotPositionAccessor",
+    "compat.IpnAreaMixin",
+    "compat.IpnCapacityMixin",
+    "compat.IpnInstanceCapacityMixin",
+    "compat.IpnClickerMixin",
+    "compat.IpnLocksMixin",
+    "compat.IpnSandboxMixin",
+    "compat.IpnSortMixin",
+    "compat.IpnTrackerMixin"
   ]
 }
