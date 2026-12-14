@@ -1,5 +1,6 @@
 package br.com.petrickfaria.stackpack.backpack;
 
+import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -180,7 +181,7 @@ public final class EmergencyStorage {
     }
 
     public static void afterContainerInsertion(Container destination, int slot, ItemStack backpack) {
-        if (!(backpack.getItem() instanceof BackpackItem) || EffectiveSide.get().isClient()
+        if (InventoryOrdering.isApplying() || !(backpack.getItem() instanceof BackpackItem) || EffectiveSide.get().isClient()
             || destination == DEFERRED_INSERTION.get() || !isGeneralStorage(destination)
             || destination.getItem(slot) != backpack) {
             return;

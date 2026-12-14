@@ -1,6 +1,7 @@
 package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
+import br.com.petrickfaria.stackpack.stack.HandlerSlotLimits;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import br.com.petrickfaria.stackpack.stack.StackpackStorage;
 import net.minecraft.world.Container;
@@ -38,7 +39,8 @@ abstract class SlotLimitMixin implements ContextualSlot {
     @Override
     public boolean stackpack$isExternalStorage() {
         if ((Object) this instanceof SlotItemHandler slot) {
-            return StackLimits.isConventionalHandler(slot.getItemHandler(), slot.getSlotIndex());
+            return StackLimits.isConventionalHandler(slot.getItemHandler(), slot.getSlotIndex())
+                || (slot.getItemHandler() instanceof HandlerSlotLimits && StackLimits.isExternalHandlerSlot(slot));
         }
         return (stackpack$storageView || container instanceof StackpackStorage
             || container.getClass() != SimpleContainer.class) && StackLimits.isConventionalContainer(container);

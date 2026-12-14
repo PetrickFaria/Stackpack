@@ -9,5 +9,6 @@
   "tooltip.stackpack.stored": "Stored items: %s",
   "tooltip.stackpack.description": "Increases the stacking capacity of your inventory.",
   "itemGroup.stackpack": "Stackpack",
+  "screen.stackpack.sort_inventory": "Sort Inventory",
   "screen.stackpack.clear_creative_cursor": "Put the carried item into your inventory before opening the equipment tab."
 }

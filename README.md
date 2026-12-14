@@ -88,9 +88,21 @@ No Forge 43.5.0, o despejo foi validado nos baús de ferro, ouro, diamante e cri
 
 ### Organização de inventário
 
+O botão **Organizar inventário** aparece próximo ao canto superior direito do inventário pessoal e dos recipientes compatíveis. Ele atua somente no armazenamento daquela interface. A ordem lexicográfica usa o ID completo, como `minecraft:dirt` e `stackpack:leather_backpack`, independentemente do idioma. As pilhas compatíveis são agrupadas e preenchidas da esquerda para a direita, de cima para baixo. Dados NBT e capacidades do Forge participam da comparação entre pilhas.
+
+A organização pessoal abrange os 27 slots principais por padrão. As opções em `config/stackpack-client.toml` ficam sob `[inventorySorting]`:
+
+- `showButton = true` exibe o botão do Stackpack.
+- `includeHotbar = false` preserva as posições da barra de acesso rápido. Use `true` para incluir a barra após os 27 slots principais.
+
+O servidor verifica o menu aberto, o acesso, o cursor e os slots antes de aplicar a nova disposição. Armadura, mão secundária, mochila equipada e slots especializados ou bloqueados ficam fora do plano. A organização conserva o conteúdo emergencial das mochilas. Os slots de máquinas seguem suas regras de inserção, combustível e saída.
+
+O botão funciona sem outro organizador. Menus com uma grade de armazenamento reconhecida podem usá-lo, incluindo baús vanilla, duplos, com armadilha e do Ender, barris, caixas de Shulker, Iron Chests e baús compatíveis do Quark. Para Sophisticated Storage 0.9.8.1573 com Sophisticated Core 0.6.4.730, a integração preserva os slots reservados e as ampliações do mod. A integração de capacidade do Mekanism 10.3.9 aplica-se aos slots convencionais, respeitando seus filtros.
+
+
 Com Inventory Profiles Next 1.10.20 para Forge 1.19.2, o Stackpack informa ao planejador de organização a capacidade dos slots selecionados. O mesmo ajuste atende o InvTweaks Emu for IPN 1.0.7 quando ele delega a organização ao IPN. A integração usa os botões e regras existentes e a movimentação continua pelos cliques validados do Minecraft.
 
-A organização exige cursor vazio e preserva equipamento, armadura, mão secundária, bloqueios do IPN e filtros dos recipientes. Cada plano válido é enviado em um lote sem intervalo entre cliques, inclusive quando o IPN está configurado para espaçá-los. Isso impede a sobreposição de dois planos do mesmo cliente em cliques repetidos. A integração é carregada somente com a versão do IPN acima e é opcional.
+A organização exige cursor vazio e preserva equipamento, armadura, mão secundária, bloqueios do IPN e filtros dos recipientes. Cada plano válido é enviado em um lote sem intervalo entre cliques, inclusive quando o IPN está configurado para espaçá-los. Isso impede a sobreposição de dois planos do mesmo cliente em cliques repetidos. A integração do IPN é opcional. Com essa versão, o botão nativo também preserva os bloqueios do inventário pessoal e aguarda a resposta do servidor antes de aceitar uma nova organização.
 
 ## Migração e remoção
 

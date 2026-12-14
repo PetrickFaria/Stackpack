@@ -1,5 +1,6 @@
 package br.com.petrickfaria.stackpack.backpack;
 
+import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.Stackpack;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -40,7 +41,7 @@ public final class ForgeStorageBackpackEvents {
     private ForgeStorageBackpackEvents() {}
 
     public static void storageChanged(BlockEntity storage) {
-        if (!(storage.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
+        if (InventoryOrdering.isApplying() || !(storage.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
             || storage.isRemoved() || storage == UNPACKING.get() || !isModdedStorage(storage)) {
             return;
         }

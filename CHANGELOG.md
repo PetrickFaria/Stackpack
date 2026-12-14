@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.11
+
+- Shift + clique usa a capacidade do destino, inclusive em menus compatíveis do Sophisticated Storage e nos slots convencionais do Mekanism. Excedentes ficam disponíveis no inventário de origem quando o destino está cheio.
+- Novo botão de organização no inventário pessoal e em recipientes compatíveis. O servidor combina pilhas compatíveis e ordena os itens pelo ID completo, respeitando a capacidade, os filtros e os slots protegidos.
+- Configurações de cliente para ocultar o botão e incluir a hotbar na organização pessoal.
+
 ## 1.0.10
 
 - Integração opcional com Inventory Profiles Next 1.10.20 no Forge 1.19.2, incluindo o InvTweaks Emu for IPN 1.0.7. A organização usa os limites do destino e protege o equipamento, a mão secundária e os slots bloqueados.

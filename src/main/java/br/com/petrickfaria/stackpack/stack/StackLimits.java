@@ -10,7 +10,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.SlotItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
@@ -66,9 +68,23 @@ public final class StackLimits {
     }
 
     public static int forSlot(Slot slot, ItemStack stack) {
-        int limit = slot.getMaxStackSize(stack);
+        int limit = Math.max(0, slot.getMaxStackSize(stack));
         return ContextualSlot.of(slot).stackpack$isExternalStorage()
             ? Math.min(limit, forItem(stack.getMaxStackSize(), STORAGE)) : limit;
+    }
+
+    public static boolean isExternalHandlerSlot(SlotItemHandler slot) {
+        IItemHandler handler = slot.getItemHandler();
+        if (handler instanceof InvWrapper wrapper) {
+            return isConventionalContainer(wrapper.getInv());
+        }
+        // A bounded physical GUI slot may use a mod's own insertion code.
+        return handler instanceof IItemHandlerModifiable && handler.getSlotLimit(slot.getSlotIndex()) <= 64;
+    }
+
+    public static boolean mayPlace(Slot slot, ItemStack stack) {
+        return slot.mayPlace(stack) && (slot instanceof SlotItemHandler
+            || slot.container.canPlaceItem(slot.getSlotIndex(), stack));
     }
 
     public static boolean isConventionalHandler(IItemHandler handler, int slot) {

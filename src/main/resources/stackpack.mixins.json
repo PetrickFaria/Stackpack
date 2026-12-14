@@ -25,7 +25,12 @@
     "SlotItemHandlerLimitMixin",
     "SlotLimitMixin",
     "StorageBackpackInsertionMixin",
-    "StorageMixin"
+    "StorageMixin",
+    "compat.MekanismSlotMixin",
+    "compat.MekanismPlayerSlotMixin",
+    "compat.MekanismTransferMixin",
+    "compat.SophisticatedHandlerMixin",
+    "compat.SophisticatedTransferMixin"
   ],
   "injectors": {
     "defaultRequire": 1

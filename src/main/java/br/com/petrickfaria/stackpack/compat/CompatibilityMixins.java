@@ -18,6 +18,16 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         if (mods == null) {
             return false;
         }
+        if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Mekanism")) {
+            return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
+                && mod.getVersion().toString().equals("10.3.9"));
+        }
+        if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Sophisticated")) {
+            return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedcore")
+                && mod.getVersion().toString().equals("1.19.2-0.6.4.730"))
+                && mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedstorage")
+                    && mod.getVersion().toString().equals("1.19.2-0.9.8.1573"));
+        }
         // The planner uses internal Kotlin methods. Enable the adapter for the release they were verified against.
         return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
             && mod.getVersion().toString().equals("1.10.20"));

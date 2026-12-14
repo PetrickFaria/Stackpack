@@ -1,5 +1,6 @@
 package br.com.petrickfaria.stackpack.mixin.compat;
 
+import br.com.petrickfaria.stackpack.client.SortButtonEvents;
 import br.com.petrickfaria.stackpack.compat.InventoryProfilesSort;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -17,7 +18,7 @@ abstract class IpnSortMixin {
     @Inject(method = "innerDoSort", at = @At("HEAD"), cancellable = true)
     private void stackpack$begin(@Coerce Object rule, @Coerce Object postAction, AbstractContainerMenu menu,
                                  CallbackInfo callback) {
-        if (!InventoryProfilesSort.begin(Minecraft.getInstance().player, menu)) {
+        if (SortButtonEvents.isPending() || !InventoryProfilesSort.begin(Minecraft.getInstance().player, menu)) {
             callback.cancel();
         }
     }
