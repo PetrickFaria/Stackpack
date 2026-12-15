@@ -40,6 +40,7 @@
     "CreativeInventoryScreenMixin",
     "InventoryScreenMixin",
     "SlotPositionAccessor",
+    "compat.SophisticatedSettingsTabBounds",
     "compat.SophisticatedWidgetBounds",
     "compat.IpnAreaMixin",
     "compat.IpnCapacityMixin",

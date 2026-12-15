@@ -2,6 +2,7 @@ package br.com.petrickfaria.stackpack.client;
 
 import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.mixin.ContainerScreenLabels;
+import br.com.petrickfaria.stackpack.mixin.compat.SophisticatedSettingsTabBounds;
 import br.com.petrickfaria.stackpack.mixin.compat.SophisticatedWidgetBounds;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
@@ -105,8 +106,17 @@ public final class SortButtonEvents {
                 if (child != this && child instanceof AbstractWidget widget && widget.visible) {
                     obstacles.add(new SortButtonBounds.Area(widget.x, widget.y, widget.getWidth(), widget.getHeight()));
                 } else if (child instanceof SophisticatedWidgetBounds widget && widget.stackpack$isVisible()) {
-                    obstacles.add(new SortButtonBounds.Area(widget.stackpack$x(), widget.stackpack$y(),
-                        widget.stackpack$width(), widget.stackpack$height()));
+                    if (widget instanceof SophisticatedSettingsTabBounds tabs) {
+                        for (var tab : tabs.stackpack$getTabRectangles()) {
+                            // Sophisticated Core draws a three-pixel frame to the left of each tab rectangle.
+                            int frame = 3;
+                            obstacles.add(new SortButtonBounds.Area(tab.getX() - frame, tab.getY(),
+                                tab.getWidth() + frame, tab.getHeight()));
+                        }
+                    } else {
+                        obstacles.add(new SortButtonBounds.Area(widget.stackpack$x(), widget.stackpack$y(),
+                            widget.stackpack$width(), widget.stackpack$height()));
+                    }
                 }
             }
             for (Slot slot : screen.getMenu().slots) {
