@@ -31,4 +31,14 @@ class SortButtonBoundsTest {
         assertEquals(centered.y() - 14, clear.y());
         assertNull(SortButtonBounds.above(152, 12, 0, 176, 200, List.of()));
     }
+
+    @Test
+    void findsTheNearestFreeSpaceInAFullHeightStorageScreen() {
+        var title = new SortButtonBounds.Area(8, 6, 58, 9);
+        var ipnControls = new SortButtonBounds.Area(102, 4, 43, 11);
+        var storageControls = new SortButtonBounds.Area(146, 3, 28, 12);
+        var clear = SortButtonBounds.above(158, 18, 0, 180, 240, List.of(title, ipnControls, storageControls));
+        assertEquals(102 - SortButtonBounds.SIZE, clear.x());
+        assertEquals(5.25, clear.y());
+    }
 }
