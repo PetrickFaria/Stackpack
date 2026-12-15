@@ -1,9 +1,9 @@
 package br.com.petrickfaria.stackpack.client;
 
 import br.com.petrickfaria.stackpack.Stackpack;
-import br.com.petrickfaria.stackpack.mixin.ContainerScreenLabels;
-import br.com.petrickfaria.stackpack.mixin.compat.SophisticatedSettingsTabBounds;
-import br.com.petrickfaria.stackpack.mixin.compat.SophisticatedWidgetBounds;
+import br.com.petrickfaria.stackpack.client.access.ContainerScreenLabels;
+import br.com.petrickfaria.stackpack.client.access.SophisticatedSettingsTabBounds;
+import br.com.petrickfaria.stackpack.client.access.SophisticatedWidgetBounds;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;

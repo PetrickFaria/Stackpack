@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.13
+
+- Corrigido o fechamento do Minecraft ao abrir interfaces de inventário em instalações sem o Sophisticated Storage ou com combinações diferentes de mods opcionais. O botão usa interfaces de acesso independentes das Mixins para detectar os rótulos e os controles da tela.
+- Os controles do Sophisticated Core compatível são reconhecidos quando ele está instalado com o Sophisticated Backpacks. A organização continua disponível no inventário pessoal e em recipientes compatíveis.
+
 ## 1.0.12
 
 - Botão de organização reduzido de 13 × 13 para 9,75 × 9,75 unidades da GUI, com a mesma área clicável e alinhamento ao último slot da primeira linha.

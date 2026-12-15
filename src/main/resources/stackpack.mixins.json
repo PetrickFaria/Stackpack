@@ -36,12 +36,12 @@
     "defaultRequire": 1
   },
   "client": [
-    "ContainerScreenLabels",
+    "ContainerScreenLabelsMixin",
     "CreativeInventoryScreenMixin",
     "InventoryScreenMixin",
     "SlotPositionAccessor",
-    "compat.SophisticatedSettingsTabBounds",
-    "compat.SophisticatedWidgetBounds",
+    "compat.SophisticatedSettingsTabBoundsMixin",
+    "compat.SophisticatedWidgetBoundsMixin",
     "compat.IpnAreaMixin",
     "compat.IpnCapacityMixin",
     "compat.IpnInstanceCapacityMixin",
