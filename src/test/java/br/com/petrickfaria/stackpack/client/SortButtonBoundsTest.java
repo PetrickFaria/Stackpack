@@ -41,4 +41,17 @@ class SortButtonBoundsTest {
         assertEquals(102 - SortButtonBounds.SIZE, clear.x());
         assertEquals(5.25, clear.y());
     }
+
+    @Test
+    void canUseTheSpaceBesideASaturatedHeaderAboveTheIngredientPanel() {
+        var title = new SortButtonBounds.Area(8, 4, 96, 11);
+        var controls = new SortButtonBounds.Area(105, 4, 72, 12);
+        var settingsTab = new SortButtonBounds.Area(180, 4, 21, 22);
+        var ingredients = new SortButtonBounds.Area(195, 28, 70, 200);
+        var obstacles = List.of(title, controls, settingsTab, ingredients);
+        assertNull(SortButtonBounds.above(158, 18, 0, 180, 240, obstacles));
+        var clear = SortButtonBounds.above(158, 18, 0, 275, 240, obstacles);
+        assertEquals(201, clear.x());
+        assertEquals(5.25, clear.y());
+    }
 }

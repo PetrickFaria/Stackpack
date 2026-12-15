@@ -125,9 +125,14 @@ public final class SortButtonEvents {
             if (ModList.get().isLoaded("inventoryprofilesnext")) {
                 IpnWidgets.addBounds(screen, obstacles);
             }
-            // Keep the button over the container's columns so it stays out of JEI's side panels.
-            bounds = SortButtonBounds.above(left + anchor.x, top + anchor.y, Math.max(0, left),
+            int slotX = left + anchor.x;
+            int slotY = top + anchor.y;
+            bounds = SortButtonBounds.above(slotX, slotY, Math.max(0, left),
                 Math.min(screen.width, left + screen.getXSize()), screen.height, obstacles);
+            if (bounds == null && (!ModList.get().isLoaded("jei") || JeiOverlayBounds.addTo(obstacles))) {
+                // A tall storage grid can fill the viewport and use its entire header for controls and its title.
+                bounds = SortButtonBounds.above(slotX, slotY, 0, screen.width, screen.height, obstacles);
+            }
             visible = bounds != null;
         }
 
