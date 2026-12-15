@@ -1,6 +1,7 @@
 package br.com.petrickfaria.stackpack.client;
 
 import br.com.petrickfaria.stackpack.Stackpack;
+import br.com.petrickfaria.stackpack.mixin.ContainerScreenLabels;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
@@ -15,13 +16,17 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+
 @Mod.EventBusSubscriber(modid = Stackpack.ID, value = Dist.CLIENT)
 public final class SortButtonEvents {
-    private static final int SIZE = 13;
     private static final Component LABEL = Component.translatable("screen.stackpack.sort_inventory");
     private static boolean pending;
 
@@ -32,20 +37,15 @@ public final class SortButtonEvents {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
             return;
         }
-        var player = Minecraft.getInstance().player;
-        if (player != null && !SortSlots.select(screen.getMenu(), player, SortConfig.INCLUDE_HOTBAR.get(), 0).isEmpty()) {
-            var button = new SortButton(screen);
-            button.place(screen);
-            event.addListener(button);
-        }
+        event.addListener(new SortButton(screen));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void position(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             for (var child : screen.children()) {
                 if (child instanceof SortButton button) {
-                    button.place(screen);
+                    button.place();
                 }
             }
         }
@@ -76,55 +76,81 @@ public final class SortButtonEvents {
     }
 
     private static final class SortButton extends Button {
+        private final AbstractContainerScreen<?> screen;
+        private SortButtonBounds bounds;
+
         SortButton(AbstractContainerScreen<?> screen) {
-            super(0, 0, SIZE, SIZE, LABEL, button -> request(screen),
-                (button, pose, mouseX, mouseY) -> screen.renderTooltip(pose, LABEL, mouseX, mouseY));
+            super(0, 0, SortButtonBounds.ORIGINAL_SIZE, SortButtonBounds.ORIGINAL_SIZE, LABEL, button -> request(screen));
+            this.screen = screen;
+            visible = false;
         }
 
-        void place(AbstractContainerScreen<?> screen) {
+        void place() {
             active = !pending && screen.getMenu().getCarried().isEmpty();
-            visible = SortConfig.SHOW_BUTTON.get() && !(screen instanceof InventoryScreen inventory
-                && inventory.getRecipeBookComponent().isVisible() && screen.width < 379);
-            if (!visible) {
+            visible = false;
+            var player = Minecraft.getInstance().player;
+            if (player == null || !SortConfig.SHOW_BUTTON.get() || screen instanceof InventoryScreen inventory
+                && inventory.getRecipeBookComponent().isVisible() && screen.width < 379) {
+                return;
+            }
+            Slot anchor = SortSlots.topRight(screen.getMenu(), player);
+            if (anchor == null) {
                 return;
             }
             int left = screen.getGuiLeft();
             int top = screen.getGuiTop();
-            for (int offset = 3; offset <= 35; offset += SIZE + 2) {
-                int right = left + screen.getXSize() - SIZE - offset;
-                if (fits(screen, right, top - SIZE - 2)) {
-                    return;
-                }
-            }
-
-            int right = left + screen.getXSize() - SIZE - 5;
-            int titleEnd = left + 8 + Minecraft.getInstance().font.width(screen.getTitle());
-            visible = right > titleEnd && fits(screen, right, top + 4);
-        }
-
-        private boolean fits(AbstractContainerScreen<?> screen, int left, int top) {
-            if (left < 0 || top < 0 || left + SIZE > screen.width || top + SIZE > screen.height) {
-                return false;
-            }
+            var obstacles = new ArrayList<SortButtonBounds.Area>();
             for (var child : screen.children()) {
-                if (child != this && child instanceof AbstractWidget widget && widget.visible
-                    && overlaps(left, top, widget.x, widget.y, widget.getWidth(), widget.getHeight())) {
-                    return false;
+                if (child != this && child instanceof AbstractWidget widget && widget.visible) {
+                    obstacles.add(new SortButtonBounds.Area(widget.x, widget.y, widget.getWidth(), widget.getHeight()));
                 }
             }
             for (Slot slot : screen.getMenu().slots) {
-                if (slot.isActive() && overlaps(left, top, screen.getGuiLeft() + slot.x - 1,
-                    screen.getGuiTop() + slot.y - 1, 18, 18)) {
-                    return false;
+                if (slot.isActive()) {
+                    obstacles.add(new SortButtonBounds.Area(left + slot.x - 1, top + slot.y - 1, 18, 18));
                 }
             }
-            x = left;
-            y = top;
-            return true;
+            var labels = (ContainerScreenLabels) screen;
+            var font = Minecraft.getInstance().font;
+            obstacles.add(new SortButtonBounds.Area(left + labels.stackpack$titleX(), top + labels.stackpack$titleY(),
+                font.width(screen.getTitle()), font.lineHeight));
+            if (!(screen instanceof InventoryScreen)) {
+                obstacles.add(new SortButtonBounds.Area(left + labels.stackpack$inventoryX(), top + labels.stackpack$inventoryY(),
+                    font.width(labels.stackpack$inventoryTitle()), font.lineHeight));
+            }
+            if (ModList.get().isLoaded("inventoryprofilesnext")) {
+                IpnWidgets.addBounds(screen, obstacles);
+            }
+            // Keep the button over the container's columns so it stays out of JEI's side panels.
+            bounds = SortButtonBounds.above(left + anchor.x, top + anchor.y, Math.max(0, left),
+                Math.min(screen.width, left + screen.getXSize()), screen.height, obstacles);
+            visible = bounds != null;
         }
 
-        private static boolean overlaps(int left, int top, int x, int y, int width, int height) {
-            return left < x + width && left + SIZE > x && top < y + height && top + SIZE > y;
+        @Override
+        protected boolean clicked(double mouseX, double mouseY) {
+            return isMouseOver(mouseX, mouseY);
+        }
+
+        @Override
+        public boolean isMouseOver(double mouseX, double mouseY) {
+            return visible && active && bounds.contains(mouseX, mouseY);
+        }
+
+        @Override
+        public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+            if (!visible) {
+                return;
+            }
+            isHovered = bounds.contains(mouseX, mouseY);
+            pose.pushPose();
+            pose.translate(bounds.x(), bounds.y(), 0);
+            pose.scale(SortButtonBounds.SCALE, SortButtonBounds.SCALE, 1);
+            renderButton(pose, mouseX, mouseY, partialTick);
+            pose.popPose();
+            if (isHoveredOrFocused()) {
+                screen.renderTooltip(pose, LABEL, mouseX, mouseY);
+            }
         }
 
         @Override
@@ -133,11 +159,64 @@ public final class SortButtonEvents {
             super.renderButton(pose, mouseX, mouseY, partialTick);
             setMessage(LABEL);
             int color = active ? 0xFFF0F0F0 : 0xFFAAAAAA;
-            fill(pose, x + 3, y + 3, x + 10, y + 4, color);
-            fill(pose, x + 3, y + 5, x + 8, y + 6, color);
-            fill(pose, x + 3, y + 7, x + 6, y + 8, color);
-            fill(pose, x + 9, y + 5, x + 10, y + 10, color);
-            fill(pose, x + 8, y + 8, x + 11, y + 9, color);
+            fill(pose, 3, 3, 10, 4, color);
+            fill(pose, 3, 5, 8, 6, color);
+            fill(pose, 3, 7, 6, 8, color);
+            fill(pose, 9, 5, 10, 10, color);
+            fill(pose, 8, 8, 11, 9, color);
+        }
+    }
+
+    /** Inventory Profiles Next renders its controls outside the vanilla Screen.children() list. */
+    private record IpnWidgets(Object handler, Method widgets, Method screen, Method children, Method visible,
+                              Method bounds, Class<?> button, Method x, Method y, Method width, Method height) {
+        private static final IpnWidgets ACCESS = find();
+
+        static void addBounds(AbstractContainerScreen<?> screen, List<SortButtonBounds.Area> areas) {
+            if (ACCESS == null) {
+                return;
+            }
+            try {
+                if (ACCESS.widgets.invoke(ACCESS.handler) instanceof Iterable<?> widgets) {
+                    for (Object widget : widgets) {
+                        if (ACCESS.screen.invoke(widget) == screen) {
+                            ACCESS.collect(widget, areas);
+                        }
+                    }
+                }
+            } catch (ReflectiveOperationException | LinkageError unsupportedVersion) {
+                // Other versions still use the ordinary screen collision checks.
+            }
+        }
+
+        private void collect(Object widget, List<SortButtonBounds.Area> areas) throws ReflectiveOperationException {
+            if (!(boolean) visible.invoke(widget)) {
+                return;
+            }
+            if (button.isInstance(widget)) {
+                Object rectangle = bounds.invoke(widget);
+                areas.add(new SortButtonBounds.Area((int) x.invoke(rectangle), (int) y.invoke(rectangle),
+                    (int) width.invoke(rectangle), (int) height.invoke(rectangle)));
+            }
+            for (Object child : (Iterable<?>) children.invoke(widget)) {
+                collect(child, areas);
+            }
+        }
+
+        private static IpnWidgets find() {
+            try {
+                var handler = Class.forName("org.anti_ad.mc.ipnext.gui.inject.ContainerScreenEventHandler");
+                var root = Class.forName("org.anti_ad.mc.ipnext.gui.inject.base.InsertableWidget");
+                var widget = Class.forName("org.anti_ad.mc.common.gui.widgets.Widget");
+                var button = Class.forName("org.anti_ad.mc.common.gui.widgets.IPNButtonWidget");
+                var rectangle = Class.forName("org.anti_ad.mc.common.math2d.Rectangle");
+                return new IpnWidgets(handler.getField("INSTANCE").get(null), handler.getMethod("getCurrentWidgets"),
+                    root.getMethod("getScreen"), widget.getMethod("getChildren"), widget.getMethod("getVisible"),
+                    widget.getMethod("getAbsoluteBounds"), button, rectangle.getMethod("getX"), rectangle.getMethod("getY"),
+                    rectangle.getMethod("getWidth"), rectangle.getMethod("getHeight"));
+            } catch (ReflectiveOperationException | LinkageError unsupportedVersion) {
+                return null;
+            }
         }
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.SlotItemHandler;
 
 import java.util.List;
 import java.util.UUID;
@@ -264,6 +267,57 @@ public final class InventorySortGameTests {
         check(helper, InventoryOrdering.sort(player, doubleMenu, false, 0)
             && doubleStorage.getItem(0).is(Items.APPLE), "A double chest is one sortable grid");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void physicalForgeGridSortsWhenLayoutIsDeferred(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer();
+        var handler = new ItemStackHandler(24) {};
+        handler.setStackInSlot(7, new ItemStack(Items.DIRT, 35));
+        handler.setStackInSlot(15, new ItemStack(Items.DIRT, 25));
+        handler.setStackInSlot(22, new ItemStack(Items.PAPER, 5));
+        handler.setStackInSlot(11, new ItemStack(Items.STONE, 3));
+        player.getInventory().setItem(9, new ItemStack(Items.APPLE, 4));
+
+        var serverMenu = new ForgeGridMenu(handler, true, false);
+        var screenMenu = new ForgeGridMenu(handler, false, false);
+        check(helper, SortSlots.topRight(player.inventoryMenu, player).getSlotIndex() == 17,
+            "The personal button uses the ninth main slot");
+        check(helper, SortSlots.topRight(serverMenu, player) == null && SortSlots.topRight(screenMenu, player).getSlotIndex() == 11,
+            "The physical grid anchors the button on the actual 12th column, even when that slot is protected");
+        player.containerMenu = serverMenu;
+        check(helper, InventoryOrdering.sort(player, serverMenu, false, 0), "A physical grid can sort before positions are assigned");
+        check(helper, handler.getStackInSlot(0).is(Items.DIRT) && handler.getStackInSlot(0).getCount() == 50
+            && handler.getStackInSlot(1).getCount() == 10 && handler.getStackInSlot(2).is(Items.PAPER)
+            && handler.getStackInSlot(2).getCount() == 5 && handler.getStackInSlot(11).is(Items.STONE)
+            && handler.getStackInSlot(11).getCount() == 3 && player.getInventory().getItem(9).is(Items.APPLE)
+            && player.getInventory().getItem(9).getCount() == 4, "Raw counts, the locked slot and the player inventory are conserved");
+        check(helper, SortSlots.select(new ForgeGridMenu(handler, false, true), player, false, 0).isEmpty(),
+            "A virtual slot sharing the backing makes the grid ambiguous");
+        helper.succeed();
+    }
+
+    private static final class ForgeGridMenu extends AbstractContainerMenu {
+        ForgeGridMenu(ItemStackHandler handler, boolean undisplayed, boolean virtual) {
+            super(null, 1);
+            for (int i = 0; i < handler.getSlots(); i++) {
+                int x = undisplayed ? 0 : (i % 12) * 18 + 8;
+                int y = undisplayed ? 0 : (i / 12) * 18 + 20;
+                int index = i;
+                if (virtual && i == 0) {
+                    addSlot(new SlotItemHandler(handler, i, x, y) {
+                        @Override public ItemStack getItem() { return new ItemStack(Items.BARRIER); }
+                    });
+                } else {
+                    addSlot(new SlotItemHandler(handler, i, x, y) {
+                        @Override public boolean mayPickup(Player player) { return index != 11; }
+                    });
+                }
+            }
+        }
+
+        @Override public boolean stillValid(Player player) { return true; }
+        @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
     }
 
     @GameTest(template = "empty")

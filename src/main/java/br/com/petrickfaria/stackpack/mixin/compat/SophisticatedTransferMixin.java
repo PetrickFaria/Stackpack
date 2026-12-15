@@ -40,19 +40,27 @@ abstract class SophisticatedTransferMixin implements StorageSortAccess {
     }
 
     @Override
-    public List<Slot> stackpack$storageSlots() {
+    public List<Slot> stackpack$storageGrid() {
         Object menu = this;
         if (!menu.getClass().getName().equals("net.p3pp3rf1y.sophisticatedstorage.common.gui.StorageContainerMenu")) {
             return List.of();
         }
         var storage = (AbstractContainerMenu) menu;
-        Set<Integer> locked = getNoSortSlotIndexes();
-        return IntStream.range(0, getNumberOfStorageInventorySlots()).filter(index -> !locked.contains(index))
+        return IntStream.range(0, Math.min(getNumberOfStorageInventorySlots(), storage.slots.size()))
             .mapToObj(storage::getSlot)
-            .filter(slot -> slot.getClass().getName().equals("net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase$1")
-                && slot instanceof SlotItemHandler forgeSlot && forgeSlot.getItemHandler() instanceof HandlerSlotLimits limits
-                && limits.stackpack$isSortable(slot.getSlotIndex())
-                && ContextualSlot.of(slot).stackpack$isExternalStorage() && slot.getMaxStackSize() == StackLimits.STORAGE)
+            .filter(slot -> slot.getClass().getName().equals("net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase$1"))
             .toList();
+    }
+
+    @Override
+    public List<Slot> stackpack$storageSlots() {
+        var grid = stackpack$storageGrid();
+        if (grid.isEmpty()) {
+            return grid;
+        }
+        Set<Integer> reserved = getNoSortSlotIndexes();
+        return grid.stream().filter(slot -> !reserved.contains(slot.index) && slot instanceof SlotItemHandler forgeSlot
+            && forgeSlot.getItemHandler() instanceof HandlerSlotLimits limits && limits.stackpack$isSortable(slot.getSlotIndex())
+            && ContextualSlot.of(slot).stackpack$isExternalStorage() && slot.getMaxStackSize() == StackLimits.STORAGE).toList();
     }
 }

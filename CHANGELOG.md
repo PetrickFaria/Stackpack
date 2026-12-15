@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.12
+
+- Botão de organização reduzido de 13 × 13 para 9,75 × 9,75 unidades da GUI, com a mesma área clicável e alinhamento ao último slot da primeira linha.
+- A grade é localizada a partir dos slots da tela e pode aparecer após a montagem do menu. A organização reconhece subclasses de slots físicos que preservam o acesso convencional ao inventário.
+- Removidos 67 pixels de fundo que ainda apareciam opacos nos sprites de 64 × 64. Os modelos 3D, o ícone do slot vazio e as cores dos pixels restantes foram preservados.
+
 ## 1.0.11
 
 - Shift + clique usa a capacidade do destino, inclusive em menus compatíveis do Sophisticated Storage e nos slots convencionais do Mekanism. Excedentes ficam disponíveis no inventário de origem quando o destino está cheio.

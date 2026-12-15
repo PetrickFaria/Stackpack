@@ -5,6 +5,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
@@ -17,42 +18,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpriteIntegrityTest {
     @Test
-    void emptySlotIconIsExactlyTheLeatherSpriteInGrayscale() throws IOException {
-        String textures = "/assets/stackpack/textures/";
-        try (var leatherResource = getClass().getResourceAsStream(textures + "item/leather_backpack.png");
-             var iconResource = getClass().getResourceAsStream(textures + "gui/backpack_slot_empty.png")) {
-            assertNotNull(leatherResource);
-            assertNotNull(iconResource);
-            var leather = ImageIO.read(leatherResource);
-            var icon = ImageIO.read(iconResource);
-            assertNotNull(leather);
+    void preservesTheEmptySlotIconFromThePreviousRelease() throws Exception {
+        try (var resource = getClass().getResourceAsStream("/assets/stackpack/textures/gui/backpack_slot_empty.png")) {
+            assertNotNull(resource);
+            var icon = ImageIO.read(resource);
             assertNotNull(icon);
-            assertTrue(icon.getColorModel().hasAlpha());
-            assertEquals(leather.getWidth() * 2, icon.getWidth());
-            assertEquals(leather.getHeight() * 2, icon.getHeight());
-
-            for (int y = 0; y < icon.getHeight(); y++) {
-                for (int x = 0; x < icon.getWidth(); x++) {
-                    int color = leather.getRGB(x / 2, y / 2);
-                    int red = color >>> 16 & 255;
-                    int green = color >>> 8 & 255;
-                    int blue = color & 255;
-                    int gray = (2126 * red + 7152 * green + 722 * blue + 5000) / 10000;
-                    int expected = (color & 0xff000000) | (gray << 16) | (gray << 8) | gray;
-                    assertEquals(expected, icon.getRGB(x, y), "Pixel at " + x + ", " + y);
-                }
-            }
+            assertEquals(128, icon.getWidth());
+            assertEquals(128, icon.getHeight());
+            assertEquals("850ec5984807e664e5e45c217e8eb8e2e7d080d0ccfbf9e49c8ed27e1e7459a2", argbDigest(icon));
         }
     }
 
     @ParameterizedTest
     @CsvSource({
-        "leather, c75d561bd4e8afc4be7f03032e3bdce36baac38496b9aa78fe86de11b6ce2f65",
-        "iron, b5a2dd528ea2442c2bb5ceb0c95494f938848b73c00a6873f233c3a114ae7d09",
-        "gold, 15a69fe257d3c8168cda0beb6377b07a392ebc51dda10be75bc6ce334897dc8a",
-        "emerald, 086a778596955786bc6af3cb261ff38cfa717eaf8ef3e23d51bc35d65f4a4a15",
-        "diamond, bc3414d2d1a884c4244f689e44d60a2d8a468ad613f584a3209ce22c201caab1",
-        "netherite, 2f1aed094d4d8b72aaa3f8578e04b88368430bc880bf9104a6630f3a18240829"
+        "leather, aa6f68af4c18b6495eda54d636d5904d97512381618b599c1680faca386ce6ef",
+        "iron, 30a6b6397776ea3517ce1df37624cf9324fab28c9226e2bceed673e8d5371022",
+        "gold, 179543204a3f23661f89384e3e12defd0bb4418230b2cbd26c46a44a926f1b4b",
+        "emerald, a7a900969ce8e38a4107d05671457e278b2c2bae30f133549b96fd6ae112d7d4",
+        "diamond, f20a5ba3f3d4ba1abea53ba4e4278dd96f493d736a75102f5a52f7feac149e57",
+        "netherite, 37786ba6054b9b586dbe097e0dec2675d4894c3ead69a89c2876e8a4a7665994"
     })
     void preservesApprovedPixelsAndCleanAlpha(String tier, String approvedArgbDigest)
         throws IOException, NoSuchAlgorithmException {
@@ -65,19 +49,38 @@ class SpriteIntegrityTest {
             assertEquals(64, sprite.getHeight());
             assertTrue(sprite.getColorModel().hasAlpha());
 
-            ByteBuffer originalPixels = ByteBuffer.allocate(64 * 64 * Integer.BYTES);
             for (int y = 0; y < sprite.getHeight(); y++) {
                 for (int x = 0; x < sprite.getWidth(); x++) {
                     int pixel = sprite.getRGB(x, y);
                     assertTrue(pixel == 0 || pixel >>> 24 == 255,
                         "Transparent pixels must have no residual RGB and visible pixels must be opaque");
-                    originalPixels.putInt(pixel);
                 }
             }
 
-            // Fingerprint of the 1.0.6 art after zeroing RGB where alpha was zero.
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(originalPixels.array());
-            assertEquals(approvedArgbDigest, HexFormat.of().formatHex(digest));
+            if (tier.equals("leather")) {
+                for (int y = 19; y <= 22; y++) {
+                    assertEquals(0, sprite.getRGB(8, y), "Outside the left edge");
+                }
+                assertEquals(0, sprite.getRGB(8, 57), "Below the left edge");
+                assertEquals(0, sprite.getRGB(50, 18), "Inside the strap opening");
+                assertEquals(0, sprite.getRGB(50, 19), "Inside the strap opening");
+            } else {
+                for (int y = 20; y <= 31; y++) {
+                    assertEquals(0, sprite.getRGB(50, y), "Inside the strap opening");
+                }
+            }
+
+            assertEquals(approvedArgbDigest, argbDigest(sprite));
         }
+    }
+
+    private static String argbDigest(BufferedImage image) throws NoSuchAlgorithmException {
+        var pixels = ByteBuffer.allocate(image.getWidth() * image.getHeight() * Integer.BYTES);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                pixels.putInt(image.getRGB(x, y));
+            }
+        }
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pixels.array()));
     }
 }
