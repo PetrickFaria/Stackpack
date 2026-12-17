@@ -8,4 +8,9 @@ import java.util.List;
 public interface StorageSortAccess {
     List<Slot> stackpack$storageSlots();
     List<Slot> stackpack$storageGrid();
+
+    /** Current server-authoritative selection for menus that can switch backing inventories. */
+    default int stackpack$storageSelection() {
+        return 0;
+    }
 }

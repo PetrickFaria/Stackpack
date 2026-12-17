@@ -18,6 +18,10 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         if (mods == null) {
             return false;
         }
+        if (mixinClassName.equals("br.com.petrickfaria.stackpack.mixin.compat.ArcaneMenuSortMixin")) {
+            return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("bausarcanos")
+                && mod.getVersion().toString().equals("1.0.6"));
+        }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Mekanism")) {
             return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
                 && mod.getVersion().toString().equals("10.3.9"));

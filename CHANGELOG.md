@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.14
+
+- O botão de organização funciona nos oito tipos de Baús Arcanos 1.0.6 e ordena todo o armazenamento por ID, inclusive os itens fora da área visível.
+- Nos baús do Ender arcanos, a organização aplica-se ao canal selecionado do jogador e respeita o limite de 50 unidades por pilha.
+
 ## 1.0.13
 
 - Corrigido o fechamento do Minecraft ao abrir interfaces de inventário em instalações sem o Sophisticated Storage ou com combinações diferentes de mods opcionais. O botão usa interfaces de acesso independentes das Mixins para detectar os rótulos e os controles da tela.

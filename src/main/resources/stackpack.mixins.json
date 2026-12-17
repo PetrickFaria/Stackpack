@@ -26,6 +26,7 @@
     "SlotLimitMixin",
     "StorageBackpackInsertionMixin",
     "StorageMixin",
+    "compat.ArcaneMenuSortMixin",
     "compat.MekanismSlotMixin",
     "compat.MekanismPlayerSlotMixin",
     "compat.MekanismTransferMixin",

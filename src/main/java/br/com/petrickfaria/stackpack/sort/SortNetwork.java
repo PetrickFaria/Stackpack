@@ -36,12 +36,17 @@ public final class SortNetwork {
     }
 
     public static void request(AbstractContainerMenu menu, boolean hotbar, long locked) {
-        CHANNEL.sendToServer(new Request(menu.containerId, menu.getStateId(), hotbar, locked));
+        CHANNEL.sendToServer(new Request(menu.containerId, menu.getStateId(), hotbar, locked, storageSelection(menu)));
     }
 
     public static boolean trySort(ServerPlayer player, int menuId, int stateId, boolean hotbar, long locked) {
+        return trySort(player, menuId, stateId, hotbar, locked, 0);
+    }
+
+    public static boolean trySort(ServerPlayer player, int menuId, int stateId, boolean hotbar, long locked,
+                                  int selection) {
         AbstractContainerMenu menu = player.containerMenu;
-        if (menu.containerId != menuId || menu.getStateId() != stateId) {
+        if (menu.containerId != menuId || menu.getStateId() != stateId || selection != storageSelection(menu)) {
             return false;
         }
         long tick = player.getLevel().getGameTime();
@@ -53,16 +58,28 @@ public final class SortNetwork {
         return InventoryOrdering.sort(player, menu, hotbar, locked);
     }
 
-    private record Request(int menuId, int stateId, boolean hotbar, long locked) {
+    private static int storageSelection(AbstractContainerMenu menu) {
+        return menu instanceof StorageSortAccess storage ? storage.stackpack$storageSelection() : 0;
+    }
+
+    private record Request(int menuId, int stateId, boolean hotbar, long locked, int selection) {
         void encode(FriendlyByteBuf buffer) {
             buffer.writeVarInt(menuId);
             buffer.writeVarInt(stateId);
             buffer.writeBoolean(hotbar);
             buffer.writeLong(locked);
+            // Keep the previous packet layout for inventories with a single backing store.
+            if (selection != 0) {
+                buffer.writeVarInt(selection);
+            }
         }
 
         static Request decode(FriendlyByteBuf buffer) {
-            return new Request(buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean(), buffer.readLong());
+            int menuId = buffer.readVarInt();
+            int stateId = buffer.readVarInt();
+            boolean hotbar = buffer.readBoolean();
+            long locked = buffer.readLong();
+            return new Request(menuId, stateId, hotbar, locked, buffer.isReadable() ? buffer.readVarInt() : 0);
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -71,7 +88,7 @@ public final class SortNetwork {
                 ServerPlayer player = network.getSender();
                 if (player != null) {
                     try {
-                        trySort(player, menuId, stateId, hotbar, locked);
+                        trySort(player, menuId, stateId, hotbar, locked, selection);
                     } finally {
                         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Response());
                     }
