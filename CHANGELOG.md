@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.15
+
+- A organização dos Baús Arcanos é ativada pela estrutura do mod. Atualizações de versão e de recursos visuais que preservam o armazenamento continuam compatíveis, incluindo Baús Arcanos 1.0.6 e 1.0.12.
+
 ## 1.0.14
 
 - O botão de organização funciona nos oito tipos de Baús Arcanos 1.0.6 e ordena todo o armazenamento por ID, inclusive os itens fora da área visível.

@@ -1,6 +1,7 @@
 package br.com.petrickfaria.stackpack.gametest;
 
 import br.com.petrickfaria.stackpack.Stackpack;
+import br.com.petrickfaria.stackpack.compat.ArcaneSortCompatibility;
 import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
@@ -18,8 +19,8 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -33,8 +34,7 @@ public final class ArcaneSortGameTests {
 
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
-        if (ModList.get().getModContainerById("bausarcanos")
-            .filter(mod -> mod.getModInfo().getVersion().toString().equals("1.0.6")).isPresent()) {
+        if (ArcaneSortCompatibility.supports(LoadingModList.get())) {
             event.register(ArcaneSortGameTests.class);
         }
     }
