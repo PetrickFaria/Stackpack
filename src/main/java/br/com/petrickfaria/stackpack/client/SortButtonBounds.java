@@ -3,26 +3,24 @@ package br.com.petrickfaria.stackpack.client;
 import java.util.ArrayList;
 import java.util.List;
 
-record SortButtonBounds(double x, double y) {
-    static final int ORIGINAL_SIZE = 13;
-    static final float SCALE = 0.75F;
-    static final double SIZE = ORIGINAL_SIZE * SCALE;
+record SortButtonBounds(int x, int y) {
+    static final int SIZE = 10;
     private static final int MAX_RISE = 18;
 
     static SortButtonBounds above(int slotX, int slotY, int left, int right, int height, List<Area> obstacles) {
-        double centered = slotX + 8 - SIZE / 2;
-        double top = slotY - 1 - 2 - SIZE;
-        double rightEdge = right - SIZE;
-        double highest = Math.max(0, top - MAX_RISE);
-        double lowest = Math.min(top, height - SIZE);
+        int centered = slotX + 8 - SIZE / 2;
+        int top = slotY - 1 - 2 - SIZE;
+        int rightEdge = right - SIZE;
+        int highest = Math.max(0, top - MAX_RISE);
+        int lowest = Math.min(top, height - SIZE);
         if (rightEdge < left || lowest < highest) {
             return null;
         }
 
         var blockers = obstacles.stream().filter(area -> area.width > 0 && area.height > 0
             && area.x < right && area.x + area.width > left && area.y < lowest + SIZE && area.y + area.height > highest).toList();
-        var columns = new ArrayList<Double>();
-        var rows = new ArrayList<Double>();
+        var columns = new ArrayList<Integer>();
+        var rows = new ArrayList<Integer>();
         columns.add(Math.max(left, Math.min(centered, rightEdge)));
         rows.add(lowest);
         // A closest free rectangle is either centered or touching the edge of a control or the viewport.
@@ -36,8 +34,8 @@ record SortButtonBounds(double x, double y) {
         SortButtonBounds best = null;
         double closest = Double.POSITIVE_INFINITY;
         double sideways = Double.POSITIVE_INFINITY;
-        for (double y : rows) {
-            for (double x : columns) {
+        for (int y : rows) {
+            for (int x : columns) {
                 double dx = Math.abs(x - centered);
                 double dy = y - top;
                 double distance = dx * dx + dy * dy;
@@ -55,7 +53,7 @@ record SortButtonBounds(double x, double y) {
         return best;
     }
 
-    private static void addWithin(List<Double> positions, double position, double min, double max) {
+    private static void addWithin(List<Integer> positions, int position, int min, int max) {
         if (position >= min && position <= max) {
             positions.add(position);
         }

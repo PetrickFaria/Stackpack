@@ -41,6 +41,7 @@
     "CreativeInventoryScreenMixin",
     "InventoryScreenMixin",
     "SlotPositionAccessor",
+    "compat.ArcaneScreenSlotsMixin",
     "compat.SophisticatedSettingsTabBoundsMixin",
     "compat.SophisticatedWidgetBoundsMixin",
     "compat.IpnAreaMixin",

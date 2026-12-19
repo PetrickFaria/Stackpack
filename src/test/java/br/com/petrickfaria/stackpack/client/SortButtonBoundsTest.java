@@ -11,15 +11,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SortButtonBoundsTest {
     @Test
-    void usesExactlyThreeQuartersOfTheOldSizeForDrawingAndClicks() {
+    void usesTheSameTenByTenSquareForDrawingAndClicks() {
         var bounds = SortButtonBounds.above(152, 84, 0, 176, 200, List.of());
-        assertEquals(9.75, SortButtonBounds.SIZE);
+        assertEquals(10, SortButtonBounds.SIZE);
         assertEquals(160, bounds.x() + SortButtonBounds.SIZE / 2);
         assertEquals(81, bounds.y() + SortButtonBounds.SIZE);
         assertTrue(bounds.contains(bounds.x(), bounds.y()));
-        assertTrue(bounds.contains(bounds.x() + 9.74, bounds.y() + 9.74));
-        assertFalse(bounds.contains(bounds.x() + 9.75, bounds.y()));
-        assertFalse(bounds.contains(bounds.x(), bounds.y() + 9.75));
+        assertTrue(bounds.contains(bounds.x() + 9.99, bounds.y() + 9.99));
+        assertFalse(bounds.contains(bounds.x() + 10, bounds.y()));
+        assertFalse(bounds.contains(bounds.x(), bounds.y() + 10));
     }
 
     @Test
@@ -39,7 +39,7 @@ class SortButtonBoundsTest {
         var storageControls = new SortButtonBounds.Area(146, 3, 28, 12);
         var clear = SortButtonBounds.above(158, 18, 0, 180, 240, List.of(title, ipnControls, storageControls));
         assertEquals(102 - SortButtonBounds.SIZE, clear.x());
-        assertEquals(5.25, clear.y());
+        assertEquals(5, clear.y());
     }
 
     @Test
@@ -52,6 +52,6 @@ class SortButtonBoundsTest {
         assertNull(SortButtonBounds.above(158, 18, 0, 180, 240, obstacles));
         var clear = SortButtonBounds.above(158, 18, 0, 275, 240, obstacles);
         assertEquals(201, clear.x());
-        assertEquals(5.25, clear.y());
+        assertEquals(5, clear.y());
     }
 }

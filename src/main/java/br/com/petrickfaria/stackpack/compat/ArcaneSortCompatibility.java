@@ -37,13 +37,34 @@ public final class ArcaneSortCompatibility {
         new Contract("EnderStorage", Set.of(), "8066673704d2900bc6447604bb3de1cef145465c662a27c1a499760cacc99a5d"),
         new Contract("Tier", Set.of("rows", "ENDER", "<init>", "<clinit>", "$values", "capacity"), "17223754851a00fcbabfe8a274e07634dbe354ce2e151bcfb3e2385fd79717ce")
     );
+    private static final List<Contract> SLOT_LAYOUT = List.of(
+        new Contract("ArcaneScreen", Set.of("geometry", "m_7286_", "TEX"),
+            "8b907a4b399220e5f6e298ccbb910f62994e1be719361c4f794a8666e42d5ef2"),
+        new Contract("ArcaneMenu", Set.of("layout", "inventoryY", "height"),
+            "0f3a59d6e459151b3992aa1991adb5ded66be8b458d99cb40b94b328aff09316")
+    );
 
     private ArcaneSortCompatibility() {}
 
     public static boolean supports(LoadingModList mods) {
+        var files = arcaneFiles(mods);
+        return files != null && supports(files);
+    }
+
+    static boolean needsSlotAlignment(LoadingModList mods) {
+        var files = arcaneFiles(mods);
+        try {
+            // Apply the offset only while the upstream screen still draws the affected layout.
+            return files != null && supports(files) && matches(files, SLOT_LAYOUT);
+        } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException invalidClass) {
+            return false;
+        }
+    }
+
+    private static ClassFiles arcaneFiles(LoadingModList mods) {
         var arcane = mods.getModFileById("bausarcanos");
-        return arcane != null && supports(name ->
-            Files.readAllBytes(arcane.getFile().findResource(PACKAGE + name + ".class")));
+        return arcane == null ? null : name ->
+            Files.readAllBytes(arcane.getFile().findResource(PACKAGE + name + ".class"));
     }
 
     static boolean supports(ClassFiles files) {
@@ -53,15 +74,19 @@ public final class ArcaneSortCompatibility {
                 method.name.equals("<init>") && method.desc.startsWith("(L" + PACKAGE + "ArcaneMenu;"))) {
                 return false;
             }
-            for (var contract : STORAGE) {
-                if (!contract.digest.equals(fingerprint(read(files, contract.name), contract.members))) {
-                    return false;
-                }
-            }
-            return true;
+            return matches(files, STORAGE);
         } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException invalidClass) {
             return false;
         }
+    }
+
+    private static boolean matches(ClassFiles files, List<Contract> contracts) throws IOException {
+        for (var contract : contracts) {
+            if (!contract.digest.equals(fingerprint(read(files, contract.name), contract.members))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static ClassNode read(ClassFiles files, String name) throws IOException {

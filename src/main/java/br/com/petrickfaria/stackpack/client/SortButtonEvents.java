@@ -78,11 +78,13 @@ public final class SortButtonEvents {
     }
 
     private static final class SortButton extends Button {
+        private static final float ICON_SCALE = 0.75F;
+        private static final float ICON_INSET = (SortButtonBounds.SIZE - 13 * ICON_SCALE) / 2;
         private final AbstractContainerScreen<?> screen;
         private SortButtonBounds bounds;
 
         SortButton(AbstractContainerScreen<?> screen) {
-            super(0, 0, SortButtonBounds.ORIGINAL_SIZE, SortButtonBounds.ORIGINAL_SIZE, LABEL, button -> request(screen));
+            super(0, 0, SortButtonBounds.SIZE, SortButtonBounds.SIZE, LABEL, button -> request(screen));
             this.screen = screen;
             visible = false;
         }
@@ -144,6 +146,10 @@ public final class SortButtonEvents {
                 bounds = SortButtonBounds.above(slotX, slotY, 0, screen.width, screen.height, obstacles);
             }
             visible = bounds != null;
+            if (visible) {
+                x = bounds.x();
+                y = bounds.y();
+            }
         }
 
         @Override
@@ -162,11 +168,7 @@ public final class SortButtonEvents {
                 return;
             }
             isHovered = bounds.contains(mouseX, mouseY);
-            pose.pushPose();
-            pose.translate(bounds.x(), bounds.y(), 0);
-            pose.scale(SortButtonBounds.SCALE, SortButtonBounds.SCALE, 1);
             renderButton(pose, mouseX, mouseY, partialTick);
-            pose.popPose();
             if (isHoveredOrFocused()) {
                 screen.renderTooltip(pose, LABEL, mouseX, mouseY);
             }
@@ -174,15 +176,28 @@ public final class SortButtonEvents {
 
         @Override
         public void renderButton(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-            setMessage(Component.empty());
-            super.renderButton(pose, mouseX, mouseY, partialTick);
-            setMessage(LABEL);
+            int right = x + SortButtonBounds.SIZE;
+            int bottom = y + SortButtonBounds.SIZE;
+            boolean highlighted = active && isHoveredOrFocused();
+            // Draw at native GUI resolution so the outline keeps all four edges.
+            fill(pose, x, y, right, bottom, highlighted ? 0xFFFFFFFF : 0xFF000000);
+            fill(pose, x + 1, y + 1, right - 1, bottom - 1, active ? 0xFF555555 : 0xFF282828);
+            int light = active ? 0xFFAAAAAA : 0xFF484848;
+            fill(pose, x + 1, y + 1, right - 2, y + 2, light);
+            fill(pose, x + 1, y + 2, x + 2, bottom - 2, light);
+            fill(pose, x + 2, y + 2, right - 2, bottom - 2, active ? 0xFF707070 : 0xFF303030);
+
+            // Keep the approved glyph's geometry, scale and colors.
+            pose.pushPose();
+            pose.translate(x + ICON_INSET, y + ICON_INSET, 0);
+            pose.scale(ICON_SCALE, ICON_SCALE, 1);
             int color = active ? 0xFFF0F0F0 : 0xFFAAAAAA;
             fill(pose, 3, 3, 10, 4, color);
             fill(pose, 3, 5, 8, 6, color);
             fill(pose, 3, 7, 6, 8, color);
             fill(pose, 9, 5, 10, 10, color);
             fill(pose, 8, 8, 11, 9, color);
+            pose.popPose();
         }
     }
 

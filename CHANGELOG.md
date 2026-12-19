@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.16
+
+- Alinhado o interior dos slots de armazenamento e do inventário nas telas dos Baús Arcanos reconhecidas.
+- O botão de organização tem uma moldura quadrada completa de 10 × 10 unidades da GUI com o ícone original.
+
 ## 1.0.15
 
 - A organização dos Baús Arcanos é ativada pela estrutura do mod. Atualizações de versão e de recursos visuais que preservam o armazenamento continuam compatíveis, incluindo Baús Arcanos 1.0.6 e 1.0.12.
