@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(Slot.class)
-interface SlotPositionAccessor {
+public interface SlotPositionAccessor {
     @Mutable @Accessor("x")
     void stackpack$setX(int x);
 
