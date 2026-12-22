@@ -1,60 +1,45 @@
-buildscript {
-    repositories {
-        maven { url = 'https://maven.minecraftforge.net/' }
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'org.spongepowered:mixingradle:0.7.38'
-    }
-}
-
 plugins {
     id 'java'
-    id 'net.minecraftforge.gradle' version '6.0.36'
+    id 'net.minecraftforge.gradle' version '7.0.42'
 }
-
-apply plugin: 'org.spongepowered.mixin'
 
 group = 'br.com.petrickfaria.stackpack'
 version = providers.gradleProperty('mod_version').get()
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+def minecraftVersion = providers.gradleProperty('minecraft_version').get()
+def forgeVersion = providers.gradleProperty('forge_version').get()
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 minecraft {
-    mappings channel: 'official', version: '1.19.2'
-    copyIdeResources = true
-
     runs {
         configureEach {
-            workingDirectory = project.file("run-${name}")
-            property 'forge.enabledGameTestNamespaces', 'stackpack'
-            mods {
-                stackpack {
-                    source sourceSets.main
-                }
-            }
+            workingDir = layout.projectDirectory.dir("run-${name}")
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            systemProperty 'forge.enabledGameTestNamespaces', 'stackpack'
+            args '--mixin.config=stackpack.mixins.json'
         }
-        client {}
-        server {
+
+        register('client')
+        register('server') {
             args '--nogui'
         }
-        gameTestServer {}
+        register('gameTestServer')
     }
 }
 
-mixin {
-    add sourceSets.main, 'stackpack.refmap.json'
-    config 'stackpack.mixins.json'
-}
-
 repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
     mavenCentral()
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.19.2-43.5.0'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -74,11 +59,11 @@ tasks.named('processResources', ProcessResources) {
 }
 
 tasks.named('jar', Jar) {
+    archiveClassifier = "mc${minecraftVersion}"
     manifest.attributes(
         'MixinConfigs': 'stackpack.mixins.json',
         'Implementation-Version': project.version.toString()
     )
     preserveFileTimestamps = false
     reproducibleFileOrder = true
-    finalizedBy 'reobfJar'
 }
