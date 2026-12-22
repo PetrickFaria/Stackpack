@@ -26,11 +26,13 @@ import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 public final class EmergencyStorage {
     private static final ThreadLocal<Container> DEFERRED_INSERTION = new ThreadLocal<>();
     private static final String RECOVERY = "StackpackRecovery";
+    private static final String LEGACY_RECOVERY = "StackpackLegacyRecovery";
     private static final int[] PLAYER_SLOTS = IntStream.concat(
         IntStream.range(0, Inventory.INVENTORY_SIZE), IntStream.of(Inventory.SLOT_OFFHAND)).toArray();
 
@@ -42,10 +44,13 @@ public final class EmergencyStorage {
         CompoundTag persisted = forgeData.getCompoundOrEmpty("PlayerPersisted");
         var ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var codec = ItemStack.CODEC.listOf();
-        List<ItemStack> pending = new ArrayList<>(persisted.read(RECOVERY, codec, ops).orElseGet(List::of));
-        if (persisted.contains(RECOVERY) && pending.isEmpty()) {
+        var current = Optional.ofNullable(persisted.get(RECOVERY)).flatMap(tag -> codec.parse(ops, tag).result());
+        if (persisted.contains(RECOVERY) && current.isEmpty()) {
             return;
         }
+        var legacy = Optional.ofNullable(persisted.get(LEGACY_RECOVERY)).flatMap(tag -> codec.parse(ops, tag).result());
+        List<ItemStack> pending = new ArrayList<>(current.orElseGet(List::of));
+        legacy.ifPresent(pending::addAll);
         int capacity = inventory.getMaxStackSize();
         if (normalize) {
             for (int slot : PLAYER_SLOTS) {
@@ -55,7 +60,7 @@ public final class EmergencyStorage {
                 }
             }
         }
-        if (pending.isEmpty()) {
+        if (pending.isEmpty() && legacy.isEmpty()) {
             return;
         }
 
@@ -67,6 +72,9 @@ public final class EmergencyStorage {
             persisted.remove(RECOVERY);
         } else {
             persisted.store(RECOVERY, codec, ops, pending);
+        }
+        if (legacy.isPresent()) {
+            persisted.remove(LEGACY_RECOVERY);
         }
         forgeData.put("PlayerPersisted", persisted);
         inventory.setChanged();

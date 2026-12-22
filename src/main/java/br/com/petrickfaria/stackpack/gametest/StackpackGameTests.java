@@ -20,7 +20,7 @@ public final class StackpackGameTests {
         for (Class<?> suite : List.of(BackpackEquipmentGameTests.class, BackpackRecipeGameTests.class,
             EmergencyStorageGameTests.class, ExternalInventoryGameTests.class, ForgeStorageGameTests.class,
             InventoryInteractionGameTests.class, InventoryProfilesGameTests.class, InventorySortGameTests.class,
-            PersistenceGameTests.class, StackingGameTests.class, VanillaCompatibilityGameTests.class,
+            PersistenceGameTests.class, LegacyWorldGameTests.class, StackingGameTests.class, VanillaCompatibilityGameTests.class,
             ArcaneSortGameTests.class)) {
             ForgeGameTestHooks.gatherTests(suite, null)
                 .forEach((id, test) -> FUNCTIONS.register(id.getPath(), test::consumer));

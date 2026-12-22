@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- A migração direta de Minecraft 1.19.2 para 26.4.1 preserva as contagens legadas de 128 a 150, inclusive quando o Minecraft otimiza as regiões antes de abrir o mundo.
+- O conteúdo emergencial das mochilas comuns e equipadas passa para os componentes atuais. O excedente legado salvo nos dados do jogador volta ao inventário conforme houver espaço. A lista original de uma mochila fica preservada quando um item exige um mod ausente.
+- **Migre a partir de uma cópia do mundo 1.19.2.** Se o Stackpack 2.0.0 já salvou o mundo, restaure uma cópia anterior à conversão para recuperar dados que foram descartados. [Relatório de migração](https://github.com/PetrickFaria/Stackpack/blob/v2.0.1-mc26.4.1/MIGRACAO-26.4.1.md#mundos-de-minecraft-1192)
+
 ## 2.0.0
 
 - Edição independente para Minecraft Java 26.4.1, Forge 68.0.1 e Java 25. Instale `stackpack-2.0.0-mc26.4.1.jar` na pasta `mods` do cliente e em cada servidor da partida.

@@ -22,7 +22,7 @@ A edição 2.0.0 em `port/26.4.1` parte da release 1.0.16 para Minecraft 1.19.2,
 | Cliente | `BackpackRenderLayer`, `StackpackClientEvents`, `InventoryScreenMixin`, `CreativeEquipmentScreen`, 6 sprites, 6 texturas das costas, geometria e ícone cinza. | Identidade dos PNGs, transparência, modelo com armadura, terceira pessoa, multiplayer e escalas da GUI. |
 | Organizador | `SortButtonEvents`, `SortButtonBounds`, `SortConfig`, `SortSlots`, `StorageSortAccess`, `InventoryOrdering` e `SortNetwork`. | Moldura 10 × 10, ícone original, posição, clique, ordem por ID, pilhas, hotbar, proteção de slots e concorrência. |
 | Terceiros | Adaptadores e verificações via `CompatibilityMixins`, `ArcaneSortCompatibility`, `InventoryProfilesSort`, Mixins específicos e detecção das sobreposições do JEI. | Verificar cada assinatura contra uma versão Forge do alvo. O fallback do organizador depende de uma grade física e um armazenamento reconhecível. |
-| Arquivos antigos | Equipamento, saco de excedentes, marcador `StackpackCount` e dados dentro de NBT legado. | Compatibilidade reprovada no teste de conversão de uma cópia. Veja os resultados abaixo. |
+| Arquivos antigos | Equipamento, saco de excedentes, marcador `StackpackCount` e dados dentro de NBT legado. | Conversão adicionada na edição 2.0.1. |
 | Testes | Seis classes JUnit e 12 classes de GameTests na origem, incluindo cenários condicionais a mods externos. | Portar os casos à API nova e manter os testes condicionais com dependências compatíveis. Validar também JAR de produção no cliente e servidor dedicado. |
 
 ## Dependências opcionais
@@ -46,7 +46,17 @@ A primeira execução aprovada da porta inclui os relatórios JUnit e GameTest n
 
 ## Mundos de Minecraft 1.19.2
 
-**Use a edição 2.0.0 somente em mundos novos.** O Stackpack foi executado em uma cópia de um mundo de teste 1.19.2 com um jogador preparado com uma pilha de 150 terras e duas mochilas com excedentes legados. Após entrar e salvar, a pilha passou a 127. Uma mochila no inventário conservou 140 pérolas nos campos legados dentro de `minecraft:custom_data`, inacessíveis pelo armazenamento desta edição. A mochila equipada perdeu o conteúdo legado no carregamento. O teste confirma que a migração dos dados de 1.19.2 ainda não é segura. Os arquivos originais do mundo ficaram fora da conversão.
+### Como migrar com a edição 2.0.1
+
+1. Feche o jogo ou pare o servidor 1.19.2 e guarde uma cópia integral da pasta do mundo.
+2. Com Minecraft 26.4.1, Forge 68.0.1 e Stackpack 2.0.1 instalados, abra uma cópia desse mundo. Em multiplayer, use o JAR 2.0.1 no cliente e no servidor.
+3. Confira o inventário, a mochila equipada e os baús antes de adotar a cópia como seu mundo principal. O Stackpack recupera o excedente pendente quando houver espaço. Os limites de pilha continuam valendo após a conversão.
+
+Se a cópia já foi gravada com o Stackpack 2.0.0, volte ao backup do 1.19.2 para recuperar pilhas truncadas ou conteúdo emergencial descartado naquela gravação. A versão 2.0.1 ainda converte cargas que permaneceram no campo legado `minecraft:custom_data`. Quando um item da carga depende de um mod ausente, a mochila preserva a lista antiga para tentar de novo quando os itens voltarem a ser reconhecidos.
+
+A conversão usa o DataFixer do Minecraft para nomes personalizados, encantamentos, durabilidade e metadados dos itens. O Stackpack restaura a contagem exata durante a conversão de itens do jogo e usa o mesmo DataFixer para os itens que a versão 1.19.2 guardava em campos próprios, incluindo mochila equipada, conteúdo emergencial e excedentes pendentes do Forge.
+
+Os GameTests da 2.0.1 exercitam a leitura dos dados de jogador de 1.19.2, a redistribuição no baú do Ender, a conversão de uma mochila salva como entidade, o tratamento de itens de mods ausentes e a recuperação única dos excedentes do Forge. O relatório XML fica no artefato `validation-reports` da execução vinculada na release.
 
 ## Progresso
 
