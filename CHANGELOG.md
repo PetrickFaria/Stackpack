@@ -2,7 +2,10 @@
 
 ## 2.0.0
 
-- Edição independente para Minecraft 26.4.1, Forge 68.0.1 e Java 25 em desenvolvimento. A validação e a compatibilidade de mundos estão registradas no [relatório da migração](MIGRACAO-26.4.1.md).
+- Edição independente para Minecraft Java 26.4.1, Forge 68.0.1 e Java 25. Instale `stackpack-2.0.0-mc26.4.1.jar` na pasta `mods` do cliente e em cada servidor da partida.
+- Mantidos os limites por mochila, as seis receitas e seus aprimoramentos, o slot exclusivo, o armazenamento emergencial e o organizador por ID. O formato de persistência desta edição guarda pilhas até 150 e usa componentes do Minecraft para o conteúdo emergencial.
+- Sprites, ícone cinza, modelos e texturas preservados. Os testes incluíram o cliente conectado a um servidor dedicado, com transferência de 150 itens por Shift + clique e despejo de 140 itens após reconexão.
+- **Use um mundo novo.** A conversão de mundos 1.19.2 pode truncar pilhas e perder acesso a itens emergenciais. As integrações com mods opcionais continuam pendentes para esta edição. [Relatório de validação e compatibilidade](https://github.com/PetrickFaria/Stackpack/blob/port/26.4.1/MIGRACAO-26.4.1.md)
 
 ## 1.0.16
 

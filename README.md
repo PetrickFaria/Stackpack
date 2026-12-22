@@ -1,10 +1,20 @@
 # Stackpack
 
-Mod por Petrick Faria. A branch `port/26.4.1` contém a [edição em desenvolvimento para Minecraft 26.4.1](MIGRACAO-26.4.1.md). A documentação histórica abaixo descreve a edição [1.19.2 na branch work](https://github.com/PetrickFaria/Stackpack/tree/work).
+Mod por Petrick Faria. A branch `port/26.4.1` mantém o Stackpack para Minecraft 26.4.1. A edição 1.19.2 e seu histórico ficam na [branch `work`](https://github.com/PetrickFaria/Stackpack/tree/work).
+
+### Instalar a edição 26.4.1
+
+Use Minecraft Java 26.4.1, Forge 68.0.1 e Java 25. Coloque o JAR na pasta `mods` do cliente e, para multiplayer, também na do servidor. Use um mundo novo com o Stackpack 2.0.0. Em uma cópia de teste de 1.19.2, a conversão truncou uma pilha de 150 para 127 e deixou inacessível o armazenamento emergencial legado. Guarde seus mundos de 1.19.2 para uso com a edição 1.x.
+
+[Baixar o JAR](https://github.com/PetrickFaria/Stackpack/releases/download/v2.0.0-mc26.4.1/stackpack-2.0.0-mc26.4.1.jar) · [Relatório de migração e compatibilidade](MIGRACAO-26.4.1.md)
 
 ### Compilar a edição 26.4.1
 
-Use Java 25 com acesso aos repositórios oficiais e execute `./gradlew build runGameTestServer`. O Wrapper usa Gradle 9.7.1 e o build usa o Forge 68.0.1. O JAR de produção esperado é `build/libs/stackpack-2.0.0-mc26.4.1.jar`. A publicação usa a tag `v2.0.0-mc26.4.1` e o artefato validado pelo workflow da branch `port/26.4.1`. Acompanhe as [validações da edição](MIGRACAO-26.4.1.md) antes de instalar em um mundo existente.
+Use Java 25 com acesso aos repositórios oficiais e execute `./gradlew build runGameTestServer`. O Wrapper usa Gradle 9.7.1 e o build usa Forge 68.0.1. O JAR de produção esperado é `build/libs/stackpack-2.0.0-mc26.4.1.jar`. A publicação usa a tag `v2.0.0-mc26.4.1` e o artefato validado pelo workflow da branch `port/26.4.1`.
+
+Nas próximas atualizações da edição 26.4.1, incremente `mod_version` uma vez por lançamento e crie a tag `v<versão>-mc26.4.1` no commit aprovado. Na branch `port/26.4.1`, dispare **Build and validate Stackpack** com o ID da execução aprovada no campo `publish_run_id`. O workflow confere o commit e publica seu artefato com o SHA-256. Consulte [AGENTS.md](AGENTS.md).
+
+## Documentação histórica da edição 1.19.2
 
 ## Desenvolvimento
 
