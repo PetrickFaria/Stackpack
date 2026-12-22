@@ -4,32 +4,33 @@ import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
-final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(
-        new ResourceLocation(Stackpack.ID, "backpack"), "body");
+        Identifier.fromNamespaceAndPath(Stackpack.ID, "backpack"), "body");
 
     private final ModelPart backpack;
     private final ModelPart straps;
 
-    BackpackRenderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
+    BackpackRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent,
                         ModelPart bakedModel) {
         super(parent);
         backpack = bakedModel.getChild("backpack");
@@ -63,33 +64,36 @@ final class BackpackRenderLayer extends RenderLayer<AbstractClientPlayer, Player
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
-                       float limbSwing, float limbSwingAmount, float partialTick, float age,
-                       float headYaw, float headPitch) {
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state,
+                       float bodyYaw, float headPitch) {
+        var world = Minecraft.getInstance().level;
+        if (state.isInvisible || world == null || !(world.getEntity(state.id) instanceof Player player)) {
+            return;
+        }
         var equipped = BackpackWearer.equipment(player).getItem(0);
-        if (!(equipped.getItem() instanceof BackpackItem) || player.isInvisible()) {
+        if (!(equipped.getItem() instanceof BackpackItem)) {
             return;
         }
 
         String name = ForgeRegistries.ITEMS.getKey(equipped.getItem()).getPath();
-        ResourceLocation texture = new ResourceLocation(Stackpack.ID, "textures/entity/backpack/" + name + ".png");
+        Identifier texture = Identifier.fromNamespaceAndPath(Stackpack.ID, "textures/entity/backpack/" + name + ".png");
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        var vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
+        var chest = state.chestEquipment;
+        var renderType = RenderTypes.entityCutout(texture);
 
         pose.pushPose();
         if (!chest.isEmpty()) {
             pose.translate(0, -0.35F / 16, 0);
             pose.scale(1, 1, 1.24F);
         }
-        straps.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        collector.submitModelPart(straps, pose, renderType, light, OverlayTexture.NO_OVERLAY, null);
         pose.popPose();
 
         if (!chest.isEmpty()) {
             pose.translate(0, 0, chest.is(Items.ELYTRA) ? 2F / 16 : 0.75F / 16);
         }
-        backpack.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        collector.submitModelPart(backpack, pose, renderType, light, OverlayTexture.NO_OVERLAY, null);
         pose.popPose();
     }
 }

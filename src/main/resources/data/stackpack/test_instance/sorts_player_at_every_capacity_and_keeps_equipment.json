@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:sorts_player_at_every_capacity_and_keeps_equipment",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

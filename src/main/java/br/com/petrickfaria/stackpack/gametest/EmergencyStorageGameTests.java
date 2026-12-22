@@ -6,7 +6,7 @@ import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,25 +15,25 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
-@GameTestHolder(Stackpack.ID)
-@PrefixGameTestTemplate(false)
+@GameTestNamespace(Stackpack.ID)
+@GameTestDontPrefix
 public final class EmergencyStorageGameTests {
     private EmergencyStorageGameTests() {}
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void goldRemovalAndReequip(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
         BackpackEquipment equipment = BackpackWearer.equipment(player);
         equipment.setItem(0, new ItemStack(Backpacks.GOLD.get()));
@@ -50,46 +50,46 @@ public final class EmergencyStorageGameTests {
             "Removing Gold must distribute 130 seeds and retain the other 95");
         require(helper, inventory.getItem(0).getCount() == 10, "Original stacks must be capped at 10");
 
-        ItemStack loaded = ItemStack.of(removed.save(new CompoundTag()));
+        ItemStack loaded = GameTestSupport.loadStack(helper, GameTestSupport.saveStack(helper, removed));
         equipment.setItem(0, loaded);
         require(helper, sum(inventory) == 225 && EmergencyStorage.count(loaded) == 0,
             "Reequipping must restore the exact total and clear the stored items");
-        require(helper, ItemStack.isSameItemSameTags(seeds(1), inventory.getItem(0)),
+        require(helper, ItemStack.isSameItemSameComponents(seeds(1), inventory.getItem(0)),
             "The redistributed stack must retain its tags");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void fullInventoryDirectSwap(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
         BackpackEquipment equipment = BackpackWearer.equipment(player);
         equipment.setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         fill(inventory);
         inventory.setItem(0, seeds(150));
         player.inventoryMenu.setCarried(new ItemStack(Backpacks.LEATHER.get()));
-        player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
+        player.inventoryMenu.clicked(46, 0, ContainerInput.PICKUP, player);
 
         ItemStack previous = player.inventoryMenu.getCarried();
         require(helper, sum(inventory) == 25 && EmergencyStorage.count(previous) == 125,
             "A direct swap must use the destination capacity and preserve the remainder");
         require(helper, previous.is(Backpacks.NETHERITE.get()), "Surplus must follow the removed backpack");
-        player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
+        player.inventoryMenu.clicked(46, 0, ContainerInput.PICKUP, player);
         require(helper, sum(inventory) == 150 && EmergencyStorage.count(equipment.getItem(0)) == 0,
             "The second swap must restore the 150-stack exactly once");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void reequippingDropsOnlyTheRemainder(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos location = helper.absolutePos(new BlockPos(1, 1, 1));
         player.setPos(location.getX() + 0.5, location.getY(), location.getZ() + 0.5);
         ItemStack cached = backpackWithSurplus(player, 150);
         fill(player.getInventory());
         BackpackWearer.equipment(player).setItem(0, cached);
         var dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(location).inflate(1.0),
-            entity -> ItemStack.isSameItemSameTags(entity.getItem(), seeds(1)));
+            entity -> ItemStack.isSameItemSameComponents(entity.getItem(), seeds(1)));
 
         int total = dropped.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
         require(helper, total == 140 && EmergencyStorage.count(cached) == 0, "Only the 140 unplaced seeds must drop");
@@ -99,12 +99,12 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void insertionIntoStoragePreservesRemainder(GameTestHelper helper) {
-        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 150);
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 150);
         BlockPos occupied = new BlockPos(0, 1, 1);
         helper.setBlock(occupied, Blocks.CHEST);
-        Container chest = (Container) helper.getBlockEntity(occupied);
+        Container chest = (Container) helper.getBlockEntity(occupied, net.minecraft.world.level.block.entity.BlockEntity.class);
         chest.setItem(0, seeds(40));
         for (int slot = 2; slot < chest.getContainerSize(); slot++) {
             chest.setItem(slot, new ItemStack(Items.STONE, 50));
@@ -120,82 +120,82 @@ public final class EmergencyStorageGameTests {
 
         BlockPos empty = new BlockPos(2, 1, 1);
         helper.setBlock(empty, Blocks.CHEST);
-        Container second = (Container) helper.getBlockEntity(empty);
+        Container second = (Container) helper.getBlockEntity(empty, net.minecraft.world.level.block.entity.BlockEntity.class);
         second.setItem(0, chest.removeItem(1, 1));
         require(helper, sum(second) == 130 && EmergencyStorage.count(second.getItem(0)) == 0,
             "An empty chest must receive all remaining seeds and keep the backpack");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void shiftRemovalReservesBackpackSlot(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         fill(inventory);
         inventory.setItem(0, seeds(150));
         inventory.setItem(1, ItemStack.EMPTY);
 
-        player.inventoryMenu.clicked(46, 0, ClickType.QUICK_MOVE, player);
+        player.inventoryMenu.clicked(46, 0, ContainerInput.QUICK_MOVE, player);
         ItemStack removed = inventory.getItem(1);
         require(helper, removed.is(Backpacks.NETHERITE.get()) && sum(inventory) == 10
             && EmergencyStorage.count(removed) == 140, "Shift must reserve the backpack destination before resizing");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void smallPayloadEmptiesIntoTrappedChest(GameTestHelper helper) {
         Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.TRAPPED_CHEST);
-        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 18);
-        backpack.getOrCreateTag().putString("Marker", "preserve backpack metadata");
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 18);
+        GameTestSupport.putMarker(backpack, "Marker", "preserve backpack metadata");
         chest.setItem(0, backpack);
         require(helper, sum(chest) == 8 && EmergencyStorage.count(backpack) == 0
-            && !backpack.getTag().contains("StackpackEmergencyItems")
-            && backpack.getTag().getString("Marker").equals("preserve backpack metadata"),
+            && GameTestSupport.payload(backpack).isEmpty()
+            && GameTestSupport.marker(backpack, "Marker").equals("preserve backpack metadata"),
             "An empty trapped chest must take all eight seeds and clear only the payload");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void fullChestKeepsEveryUnplacedItem(GameTestHelper helper) {
         Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.CHEST);
         for (int slot = 1; slot < chest.getContainerSize(); slot++) {
             chest.setItem(slot, new ItemStack(Items.STONE, 50));
         }
-        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 150);
-        CompoundTag original = backpack.save(new CompoundTag());
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 150);
+        CompoundTag original = GameTestSupport.saveStack(helper, backpack);
         int entities = nearbyItemEntities(helper);
         chest.setItem(0, backpack);
-        require(helper, sum(chest) == 0 && original.equals(backpack.save(new CompoundTag()))
+        require(helper, sum(chest) == 0 && original.equals(GameTestSupport.saveStack(helper, backpack))
             && nearbyItemEntities(helper) == entities, "A full chest must preserve the stored payload without drops");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void doubleChestPrefersCompatibleStacksInEitherHalf(GameTestHelper helper) {
         Container first = container(helper, new BlockPos(0, 1, 1), Blocks.CHEST);
         Container second = container(helper, new BlockPos(2, 1, 1), Blocks.CHEST);
         second.setItem(0, seeds(48));
         ItemStack differentlyTagged = seeds(12);
-        differentlyTagged.getOrCreateTag().putString("Variety", "different");
+        GameTestSupport.putMarker(differentlyTagged, "Variety", "different");
         second.setItem(1, differentlyTagged);
         CompoundContainer chest = new CompoundContainer(first, second);
-        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(), 18);
+        ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 18);
 
         chest.setItem(0, backpack);
 
         require(helper, second.getItem(0).getCount() == 50 && first.getItem(1).getCount() == 6,
             "A matching stack in the other half must be filled before the first empty slot");
         require(helper, second.getItem(1).getCount() == 12 && sum(chest) == 68 && EmergencyStorage.count(backpack) == 0
-            && ItemStack.isSameItemSameTags(first.getItem(1), seeds(1)),
+            && ItemStack.isSameItemSameComponents(first.getItem(1), seeds(1)),
             "An incompatible NBT stack must stay separate and all items must be conserved");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void mixedLegacyPayloadEmptiesIntoEnderChest(GameTestHelper helper) {
         ItemStack moss = new ItemStack(Items.MOSS_BLOCK, 120);
-        moss.getOrCreateTag().putString("Origin", "test");
+        GameTestSupport.putMarker(moss, "Origin", "test");
         ItemStack backpack = backpackWithPayload(seeds(67), moss);
         Container chest = new PlayerEnderChestContainer();
 
@@ -206,7 +206,7 @@ public final class EmergencyStorageGameTests {
             ItemStack inserted = chest.getItem(slot);
             require(helper, inserted.getCount() <= 50, "All deposited stacks must honor the 50-item limit");
             if (inserted.is(Items.MOSS_BLOCK)) {
-                require(helper, ItemStack.isSameItemSameTags(inserted, moss), "Moss must retain its tag");
+                require(helper, ItemStack.isSameItemSameComponents(inserted, moss), "Moss must retain its tag");
                 mossCount += inserted.getCount();
             }
         }
@@ -215,7 +215,7 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void specializedStorageKeepsRejectedPayload(GameTestHelper helper) {
         ItemStack backpack = backpackWithPayload(new ItemStack(Items.SHULKER_BOX), seeds(5));
         Container shulker = container(helper, new BlockPos(1, 1, 1), Blocks.SHULKER_BOX);
@@ -225,27 +225,20 @@ public final class EmergencyStorageGameTests {
         Container furnace = container(helper, new BlockPos(2, 1, 1), Blocks.FURNACE);
         furnace.setItem(0, shulker.removeItem(0, 1));
         require(helper, furnace.getItem(1).isEmpty() && furnace.getItem(2).isEmpty()
-            && EmergencyStorage.count(backpack) == 1,
+            && EmergencyStorage.count(furnace.getItem(0)) == 1,
             "A specialized furnace must preserve the payload without inserting it into fuel or output");
         helper.succeed();
     }
 
     static ItemStack backpackWithPayload(ItemStack... contents) {
         ItemStack backpack = new ItemStack(Backpacks.NETHERITE.get());
-        ListTag tag = new ListTag();
-        long count = 0;
-        for (ItemStack stack : contents) {
-            tag.add(stack.save(new CompoundTag()));
-            count += stack.getCount();
-        }
-        backpack.getOrCreateTag().put("StackpackEmergencyItems", tag);
-        backpack.getOrCreateTag().putLong("StackpackEmergencyCount", count);
+        GameTestSupport.setPayload(backpack, contents);
         return backpack;
     }
 
     private static Container container(GameTestHelper helper, BlockPos position, Block block) {
         helper.setBlock(position, block);
-        return (Container) helper.getBlockEntity(position);
+        return (Container) helper.getBlockEntity(position, net.minecraft.world.level.block.entity.BlockEntity.class);
     }
 
     private static int nearbyItemEntities(GameTestHelper helper) {
@@ -270,7 +263,7 @@ public final class EmergencyStorageGameTests {
 
     private static ItemStack seeds(int count) {
         ItemStack stack = new ItemStack(Items.WHEAT_SEEDS, count);
-        stack.getOrCreateTag().putString("Variety", "test");
+        GameTestSupport.putMarker(stack, "Variety", "test");
         return stack;
     }
 

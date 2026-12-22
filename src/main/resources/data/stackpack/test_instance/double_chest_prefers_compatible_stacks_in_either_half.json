@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:double_chest_prefers_compatible_stacks_in_either_half",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

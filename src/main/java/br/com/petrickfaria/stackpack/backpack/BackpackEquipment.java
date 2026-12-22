@@ -67,7 +67,7 @@ public final class BackpackEquipment implements Container {
             ItemStack removed = equipped;
             int previousCapacity = capacity();
             equipped = replacement;
-            if (!owner.level.isClientSide) {
+            if (!owner.level().isClientSide()) {
                 int newCapacity = capacity();
                 if (newCapacity < previousCapacity) {
                     EmergencyStorage.resize(owner.getInventory(), removed, newCapacity);

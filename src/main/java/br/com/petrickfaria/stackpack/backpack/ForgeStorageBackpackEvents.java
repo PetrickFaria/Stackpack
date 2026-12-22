@@ -2,8 +2,8 @@ package br.com.petrickfaria.stackpack.backpack;
 
 import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.Stackpack;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
@@ -17,7 +17,7 @@ import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.LevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
@@ -31,10 +31,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Mod.EventBusSubscriber(modid = Stackpack.ID)
 public final class ForgeStorageBackpackEvents {
-    private static final TagKey<Block> BARRELS = TagKey.create(Registry.BLOCK_REGISTRY,
-        new ResourceLocation("forge", "barrels"));
-    private static final TagKey<Block> STORAGE = TagKey.create(Registry.BLOCK_REGISTRY,
-        new ResourceLocation(Stackpack.ID, "emergency_storage"));
+    private static final TagKey<Block> BARRELS = TagKey.create(Registries.BLOCK,
+        Identifier.fromNamespaceAndPath("forge", "barrels"));
+    private static final TagKey<Block> STORAGE = TagKey.create(Registries.BLOCK,
+        Identifier.fromNamespaceAndPath(Stackpack.ID, "emergency_storage"));
     private static final Map<ServerLevel, Set<BlockEntity>> CHANGED = new ConcurrentHashMap<>();
     private static final ThreadLocal<BlockEntity> UNPACKING = new ThreadLocal<>();
 
@@ -59,8 +59,8 @@ public final class ForgeStorageBackpackEvents {
     }
 
     @SubscribeEvent
-    public static void afterLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) {
+    public static void afterLevelTick(TickEvent.LevelTickEvent.Post event) {
+        if (!(event.level() instanceof ServerLevel level)) {
             return;
         }
         // Coalesce inventory callbacks, then inspect the committed slots once the insertion has returned.

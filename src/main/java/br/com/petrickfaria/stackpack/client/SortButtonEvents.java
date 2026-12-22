@@ -7,10 +7,13 @@ import br.com.petrickfaria.stackpack.client.access.SophisticatedWidgetBounds;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -18,9 +21,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import br.com.petrickfaria.stackpack.client.access.RecipeBookVisibility;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.fml.common.Mod;
 
 import java.lang.reflect.Method;
@@ -42,7 +46,7 @@ public final class SortButtonEvents {
         event.addListener(new SortButton(screen));
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent(priority = Priority.LOWEST)
     public static void position(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             for (var child : screen.children()) {
@@ -77,14 +81,15 @@ public final class SortButtonEvents {
         SortNetwork.request(menu, SortConfig.INCLUDE_HOTBAR.get(), locked);
     }
 
-    private static final class SortButton extends Button {
+    private static final class SortButton extends AbstractButton {
         private static final float ICON_SCALE = 0.75F;
         private static final float ICON_INSET = (SortButtonBounds.SIZE - 13 * ICON_SCALE) / 2;
         private final AbstractContainerScreen<?> screen;
         private SortButtonBounds bounds;
 
         SortButton(AbstractContainerScreen<?> screen) {
-            super(0, 0, SortButtonBounds.SIZE, SortButtonBounds.SIZE, LABEL, button -> request(screen));
+            super(0, 0, SortButtonBounds.SIZE, SortButtonBounds.SIZE, LABEL);
+            setTooltip(Tooltip.create(LABEL));
             this.screen = screen;
             visible = false;
         }
@@ -93,8 +98,8 @@ public final class SortButtonEvents {
             active = !pending && screen.getMenu().getCarried().isEmpty();
             visible = false;
             var player = Minecraft.getInstance().player;
-            if (player == null || !SortConfig.SHOW_BUTTON.get() || screen instanceof InventoryScreen inventory
-                && inventory.getRecipeBookComponent().isVisible() && screen.width < 379) {
+            if (player == null || !SortConfig.SHOW_BUTTON.get() || screen instanceof InventoryScreen
+                && ((RecipeBookVisibility) screen).stackpack$recipeBook().isVisible() && screen.width < 379) {
                 return;
             }
             Slot anchor = SortSlots.topRight(screen.getMenu(), player);
@@ -105,8 +110,8 @@ public final class SortButtonEvents {
             int top = screen.getGuiTop();
             var obstacles = new ArrayList<SortButtonBounds.Area>();
             for (var child : screen.children()) {
-                if (child != this && child instanceof AbstractWidget widget && widget.visible) {
-                    obstacles.add(new SortButtonBounds.Area(widget.x, widget.y, widget.getWidth(), widget.getHeight()));
+                if (child != this && child instanceof AbstractWidget widget && widget.isVisible()) {
+                    obstacles.add(new SortButtonBounds.Area(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight()));
                 } else if (child instanceof SophisticatedWidgetBounds widget && widget.stackpack$isVisible()) {
                     if (widget instanceof SophisticatedSettingsTabBounds tabs) {
                         for (var tab : tabs.stackpack$getTabRectangles()) {
@@ -134,70 +139,60 @@ public final class SortButtonEvents {
                 obstacles.add(new SortButtonBounds.Area(left + labels.stackpack$inventoryX(), top + labels.stackpack$inventoryY(),
                     font.width(labels.stackpack$inventoryTitle()), font.lineHeight));
             }
-            if (ModList.get().isLoaded("inventoryprofilesnext")) {
+            if ((LoadingModList.getModFileById("inventoryprofilesnext") != null)) {
                 IpnWidgets.addBounds(screen, obstacles);
             }
             int slotX = left + anchor.x;
             int slotY = top + anchor.y;
             bounds = SortButtonBounds.above(slotX, slotY, Math.max(0, left),
                 Math.min(screen.width, left + screen.getXSize()), screen.height, obstacles);
-            if (bounds == null && (!ModList.get().isLoaded("jei") || JeiOverlayBounds.addTo(obstacles))) {
+            if (bounds == null && (LoadingModList.getModFileById("jei") == null || JeiOverlayBounds.addTo(obstacles))) {
                 // A tall storage grid can fill the viewport and use its entire header for controls and its title.
                 bounds = SortButtonBounds.above(slotX, slotY, 0, screen.width, screen.height, obstacles);
             }
             visible = bounds != null;
             if (visible) {
-                x = bounds.x();
-                y = bounds.y();
+                setPosition(bounds.x(), bounds.y());
             }
         }
 
         @Override
-        protected boolean clicked(double mouseX, double mouseY) {
-            return isMouseOver(mouseX, mouseY);
+        public void onPress(InputWithModifiers input) {
+            request(screen);
         }
 
         @Override
-        public boolean isMouseOver(double mouseX, double mouseY) {
-            return visible && active && bounds.contains(mouseX, mouseY);
+        public void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
         }
 
         @Override
-        public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
-            if (!visible) {
-                return;
-            }
-            isHovered = bounds.contains(mouseX, mouseY);
-            renderButton(pose, mouseX, mouseY, partialTick);
-            if (isHoveredOrFocused()) {
-                screen.renderTooltip(pose, LABEL, mouseX, mouseY);
-            }
-        }
-
-        @Override
-        public void renderButton(PoseStack pose, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
+            int x = getX();
+            int y = getY();
             int right = x + SortButtonBounds.SIZE;
             int bottom = y + SortButtonBounds.SIZE;
-            boolean highlighted = active && isHoveredOrFocused();
+            boolean highlighted = active && isHighlighted();
             // Draw at native GUI resolution so the outline keeps all four edges.
-            fill(pose, x, y, right, bottom, highlighted ? 0xFFFFFFFF : 0xFF000000);
-            fill(pose, x + 1, y + 1, right - 1, bottom - 1, active ? 0xFF555555 : 0xFF282828);
+            graphics.fill(x, y, right, bottom, highlighted ? 0xFFFFFFFF : 0xFF000000);
+            graphics.fill(x + 1, y + 1, right - 1, bottom - 1, active ? 0xFF555555 : 0xFF282828);
             int light = active ? 0xFFAAAAAA : 0xFF484848;
-            fill(pose, x + 1, y + 1, right - 2, y + 2, light);
-            fill(pose, x + 1, y + 2, x + 2, bottom - 2, light);
-            fill(pose, x + 2, y + 2, right - 2, bottom - 2, active ? 0xFF707070 : 0xFF303030);
+            graphics.fill(x + 1, y + 1, right - 2, y + 2, light);
+            graphics.fill(x + 1, y + 2, x + 2, bottom - 2, light);
+            graphics.fill(x + 2, y + 2, right - 2, bottom - 2, active ? 0xFF707070 : 0xFF303030);
 
             // Keep the approved glyph's geometry, scale and colors.
-            pose.pushPose();
-            pose.translate(x + ICON_INSET, y + ICON_INSET, 0);
-            pose.scale(ICON_SCALE, ICON_SCALE, 1);
+            var pose = graphics.pose();
+            pose.pushMatrix();
+            pose.translate(x + ICON_INSET, y + ICON_INSET);
+            pose.scale(ICON_SCALE, ICON_SCALE);
             int color = active ? 0xFFF0F0F0 : 0xFFAAAAAA;
-            fill(pose, 3, 3, 10, 4, color);
-            fill(pose, 3, 5, 8, 6, color);
-            fill(pose, 3, 7, 6, 8, color);
-            fill(pose, 9, 5, 10, 10, color);
-            fill(pose, 8, 8, 11, 9, color);
-            pose.popPose();
+            graphics.fill(3, 3, 10, 4, color);
+            graphics.fill(3, 5, 8, 6, color);
+            graphics.fill(3, 7, 6, 8, color);
+            graphics.fill(9, 5, 10, 10, color);
+            graphics.fill(8, 8, 11, 9, color);
+            pose.popMatrix();
         }
     }
 
@@ -256,7 +251,7 @@ public final class SortButtonEvents {
 
     private static final class IpnLocks {
         private static long read() {
-            if (!ModList.get().isLoaded("inventoryprofilesnext")) {
+            if (LoadingModList.getModFileById("inventoryprofilesnext") == null) {
                 return 0;
             }
             try {

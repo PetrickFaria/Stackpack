@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:all_shift_counts_use_fifty_and_keep_remainder",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

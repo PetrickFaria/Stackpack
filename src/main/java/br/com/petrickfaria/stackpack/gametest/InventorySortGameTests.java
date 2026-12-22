@@ -10,7 +10,7 @@ import br.com.petrickfaria.stackpack.sort.SortSlots;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,35 +22,34 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 import java.util.List;
 import java.util.UUID;
 
-@GameTestHolder(Stackpack.ID)
-@PrefixGameTestTemplate(false)
+@GameTestNamespace(Stackpack.ID)
+@GameTestDontPrefix
 public final class InventorySortGameTests {
     private InventorySortGameTests() {}
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void allShiftCountsUseFiftyAndKeepRemainder(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).restore(new ItemStack(Backpacks.NETHERITE.get()));
         var storage = new SimpleContainer(27);
         var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
         for (int count : List.of(64, 75, 100, 125, 128, 150)) {
             storage.clearContent();
             player.getInventory().setItem(9, new ItemStack(Items.DIRT, count));
-            menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
+            menu.clicked(27, 0, ContainerInput.QUICK_MOVE, player);
             for (int index = 0; index < 3; index++) {
                 check(helper, storage.getItem(index).getCount() == Math.max(0, Math.min(50, count - index * 50)),
                     "Transfer must split " + count + " dirt at slot " + index);
@@ -62,25 +61,25 @@ public final class InventorySortGameTests {
             storage.setItem(index, new ItemStack(Items.STONE, 50));
         }
         player.getInventory().setItem(9, new ItemStack(Items.DIRT, 150));
-        menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
+        menu.clicked(27, 0, ContainerInput.QUICK_MOVE, player);
         check(helper, storage.getItem(0).getCount() == 50 && player.getInventory().getItem(9).getCount() == 100,
             "The remainder must stay in its original slot");
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void shiftFromStorageUsesBackpackAndFuelFilters(GameTestHelper helper) {
         var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
             new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
             new ItemStack(Backpacks.DIAMOND.get()), new ItemStack(Backpacks.NETHERITE.get()));
         int[] expectedStacks = {5, 2, 1, 1, 1, 1, 1};
         for (int tier = 0; tier < tiers.size(); tier++) {
-            Player player = helper.makeMockPlayer();
+            Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             BackpackWearer.equipment(player).restore(tiers.get(tier));
             var storage = new SimpleContainer(27);
             var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
             storage.setItem(0, new ItemStack(Items.DIRT, 50));
-            menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+            menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
             int stackCount = 0;
             int total = 0;
             for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
@@ -98,12 +97,12 @@ public final class InventorySortGameTests {
         BlockPos pos = new BlockPos(1, 1, 1);
         for (var block : List.of(Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER)) {
             helper.setBlock(pos, block);
-            var entity = helper.getBlockEntity(pos);
-            Player player = helper.makeMockPlayer();
+            var entity = helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class);
+            Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             BackpackWearer.equipment(player).restore(new ItemStack(Backpacks.DIAMOND.get()));
             var menu = ((MenuProvider) entity).createMenu(1, player.getInventory(), player);
             player.getInventory().setItem(9, new ItemStack(Items.COAL, 125));
-            menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
+            menu.clicked(3, 0, ContainerInput.QUICK_MOVE, player);
             check(helper, menu.getSlot(0).getItem().isEmpty() && menu.getSlot(1).getItem().is(Items.COAL)
                 && menu.getSlot(1).getItem().getCount() == 50 && menu.getSlot(2).getItem().isEmpty()
                 && player.getInventory().getItem(9).getCount() == 75, "Only the fuel slot accepts coal");
@@ -111,14 +110,14 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void sortsPlayerAtEveryCapacityAndKeepsEquipment(GameTestHelper helper) {
         var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
             new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
             new ItemStack(Backpacks.DIAMOND.get()), new ItemStack(Backpacks.NETHERITE.get()));
         int[] limits = {10, 25, 50, 75, 100, 125, 150};
         for (int tier = 0; tier < limits.length; tier++) {
-            Player player = helper.makeMockPlayer();
+            Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             ItemStack equipped = tiers.get(tier);
             if (!equipped.isEmpty()) {
                 addEmergencyPayload(equipped);
@@ -142,9 +141,9 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void sortsHotbarOnlyWhenRequestedAndHonorsLocks(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
         inventory.setItem(0, new ItemStack(Items.DIRT, 4));
         inventory.setItem(1, new ItemStack(Items.DIAMOND_SWORD));
@@ -158,21 +157,22 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void ordersDifferentDataStablyAndKeepsOtherInventory(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var storage = new SimpleContainer(27);
         var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
         player.containerMenu = menu;
         ItemStack foreign = new ItemStack(Backpacks.LEATHER.get());
         ItemStack first = new ItemStack(Items.DIRT, 35);
-        first.setHoverName(Component.literal("Z"));
+        first.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Z"));
         ItemStack second = new ItemStack(Items.DIRT, 25);
-        second.setHoverName(Component.literal("A"));
+        second.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("A"));
         var tool = new ItemStack(Items.IRON_PICKAXE);
         tool.setDamageValue(91);
-        tool.enchant(Enchantments.BLOCK_EFFICIENCY, 2);
-        tool.setHoverName(Component.literal("Zulu"));
+        tool.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 2);
+        tool.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Zulu"));
         storage.setItem(4, new ItemStack(Items.PAPER, 5));
         storage.setItem(6, first.copy());
         storage.setItem(7, second.copy());
@@ -185,8 +185,8 @@ public final class InventorySortGameTests {
 
         check(helper, InventoryOrdering.sort(player, menu, false, 0), "Chest sort must succeed");
         check(helper, storage.getItem(0).getCount() == 50 && storage.getItem(1).getCount() == 10
-            && ItemStack.isSameItemSameTags(storage.getItem(0), first)
-            && ItemStack.isSameItemSameTags(storage.getItem(1), first) && ItemStack.matches(storage.getItem(2), second),
+            && ItemStack.isSameItemSameComponents(storage.getItem(0), first)
+            && ItemStack.isSameItemSameComponents(storage.getItem(1), first) && ItemStack.matches(storage.getItem(2), second),
             "Together only when the NBT matches, and full stacks first");
         check(helper, ItemStack.matches(storage.getItem(3), tool) && storage.getItem(4).is(Items.PAPER)
             && ItemStack.matches(storage.getItem(5), foreign) && storage.getItem(6).isEmpty()
@@ -195,29 +195,30 @@ public final class InventorySortGameTests {
         var saved = new ListTag();
         for (int i = 0; i < storage.getContainerSize(); i++) {
             if (!storage.getItem(i).isEmpty()) {
-                var tag = storage.getItem(i).save(new CompoundTag());
+                var tag = GameTestSupport.saveStack(helper, storage.getItem(i));
                 tag.putInt("Slot", i);
                 saved.add(tag);
             }
         }
         for (int i = 0; i < saved.size(); i++) {
-            var tag = saved.getCompound(i);
-            check(helper, ItemStack.matches(storage.getItem(tag.getInt("Slot")), ItemStack.of(tag)),
+            var tag = saved.getCompoundOrEmpty(i);
+            check(helper, ItemStack.matches(storage.getItem(tag.getIntOr("Slot", -1)), GameTestSupport.loadStack(helper, tag)),
                 "NBT round-trip must preserve the organized contents");
         }
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void safelyAbortsWhenFullAndIgnoresInvalidMenus(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var storage = new SimpleContainer(27);
         var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
         player.containerMenu = menu;
         for (int index = 0; index < 27; index++) {
             storage.setItem(index, new ItemStack(Items.STONE, 50));
         }
-        storage.setItem(12, new ItemStack(Items.DIRT, 64));
+        storage.setItem(12, new ItemStack(Items.DIRT, 50));
+        storage.getItem(12).setCount(64);
         check(helper, !InventoryOrdering.sort(player, menu, false, 0) && storage.getItem(12).getCount() == 64
             && storage.getItem(11).getCount() == 50, "An oversized legacy stack must remain if the replan cannot fit");
         storage.clearContent();
@@ -229,15 +230,15 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void realStorageMenusSortAndMachineMenusStayExcluded(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
-        Player player = helper.makeMockPlayer();
-        player.moveTo(helper.absolutePos(pos), 0, 0);
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.snapTo(helper.absolutePos(pos), 0, 0);
         for (var block : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.SHULKER_BOX,
             Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER, Blocks.HOPPER, Blocks.DISPENSER, Blocks.DROPPER)) {
             helper.setBlock(pos, block);
-            var entity = helper.getBlockEntity(pos);
+            var entity = helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class);
             var menu = ((MenuProvider) entity).createMenu(1, player.getInventory(), player);
             boolean storage = block == Blocks.CHEST || block == Blocks.TRAPPED_CHEST
                 || block == Blocks.BARREL || block == Blocks.SHULKER_BOX;
@@ -269,9 +270,9 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void physicalForgeGridSortsWhenLayoutIsDeferred(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var handler = new ItemStackHandler(24) {};
         handler.setStackInSlot(7, new ItemStack(Items.DIRT, 35));
         handler.setStackInSlot(15, new ItemStack(Items.DIRT, 25));
@@ -320,10 +321,10 @@ public final class InventorySortGameTests {
         @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void validatesCurrentMenuAndSerializesTwoPlayersAndAutomation(GameTestHelper helper) {
-        var a = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortOne"));
-        var b = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortTwo"));
+        var a = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortOne"));
+        var b = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortTwo"));
         var chest = new SimpleContainer(27);
         var first = ChestMenu.threeRows(3, a.getInventory(), chest);
         var second = ChestMenu.threeRows(7, b.getInventory(), chest);
@@ -344,10 +345,7 @@ public final class InventorySortGameTests {
     }
 
     private static void addEmergencyPayload(ItemStack equipped) {
-        var stored = new ListTag();
-        stored.add(new ItemStack(Items.IRON_INGOT, 123).save(new CompoundTag()));
-        equipped.getOrCreateTag().put("StackpackEmergencyItems", stored);
-        equipped.getOrCreateTag().putLong("StackpackEmergencyCount", 123);
+        GameTestSupport.setPayload(equipped, new ItemStack(Items.IRON_INGOT, 123));
     }
 
     private static void check(GameTestHelper helper, boolean condition, String message) {

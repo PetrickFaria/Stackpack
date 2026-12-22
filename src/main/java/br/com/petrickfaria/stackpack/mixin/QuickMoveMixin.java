@@ -50,7 +50,7 @@ abstract class QuickMoveMixin {
             Slot destination = slots.get(index);
             ItemStack current = destination.getItem();
             if (destination.isActive() && StackLimits.mayPlace(destination, source) && !current.isEmpty() && current != source
-                && ItemStack.isSameItemSameTags(source, current)) {
+                && ItemStack.isSameItemSameComponents(source, current)) {
                 int room = StackLimits.forSlot(destination, source) - current.getCount();
                 int moved = Math.min(room, source.getCount());
                 if (moved > 0) {

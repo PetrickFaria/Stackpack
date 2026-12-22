@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:sorts_hotbar_only_when_requested_and_honors_locks",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:mixed_legacy_payload_empties_into_ender_chest",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

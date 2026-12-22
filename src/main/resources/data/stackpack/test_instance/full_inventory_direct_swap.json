@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:full_inventory_direct_swap",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

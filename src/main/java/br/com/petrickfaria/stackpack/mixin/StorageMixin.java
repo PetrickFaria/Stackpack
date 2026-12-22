@@ -4,22 +4,26 @@ import br.com.petrickfaria.stackpack.stack.StackLimits;
 import br.com.petrickfaria.stackpack.stack.StackpackStorage;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin({
-    AbstractFurnaceBlockEntity.class,
+    BaseContainerBlockEntity.class,
     AbstractMinecartContainer.class,
     CompoundContainer.class,
-    PlayerEnderChestContainer.class,
-    RandomizableContainerBlockEntity.class
+    PlayerEnderChestContainer.class
 })
 abstract class StorageMixin implements Container, StackpackStorage {
     @Override
     public int getMaxStackSize() {
         return StackLimits.STORAGE;
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return StackLimits.forItem(stack.getMaxStackSize(), getMaxStackSize());
     }
 }

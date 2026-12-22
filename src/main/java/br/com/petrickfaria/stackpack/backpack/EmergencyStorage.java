@@ -3,8 +3,7 @@ package br.com.petrickfaria.stackpack.backpack;
 import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
 import net.minecraftforge.items.IItemHandlerModifiable;
@@ -31,9 +30,7 @@ import java.util.stream.IntStream;
 
 public final class EmergencyStorage {
     private static final ThreadLocal<Container> DEFERRED_INSERTION = new ThreadLocal<>();
-    private static final String LEGACY_RECOVERY = "StackpackLegacyRecovery";
-    private static final String CONTENTS = "StackpackEmergencyItems";
-    private static final String DISPLAY_COUNT = "StackpackEmergencyCount";
+    private static final String RECOVERY = "StackpackRecovery";
     private static final int[] PLAYER_SLOTS = IntStream.concat(
         IntStream.range(0, Inventory.INVENTORY_SIZE), IntStream.of(Inventory.SLOT_OFFHAND)).toArray();
 
@@ -42,8 +39,13 @@ public final class EmergencyStorage {
     public static void recoverLegacy(Player player, boolean normalize) {
         Inventory inventory = player.getInventory();
         CompoundTag forgeData = player.getPersistentData();
-        CompoundTag persisted = forgeData.getCompound(Player.PERSISTED_NBT_TAG);
-        List<ItemStack> pending = decode(persisted.getList(LEGACY_RECOVERY, Tag.TAG_COMPOUND));
+        CompoundTag persisted = forgeData.getCompoundOrEmpty("PlayerPersisted");
+        var ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        var codec = ItemStack.CODEC.listOf();
+        List<ItemStack> pending = new ArrayList<>(persisted.read(RECOVERY, codec, ops).orElseGet(List::of));
+        if (persisted.contains(RECOVERY) && pending.isEmpty()) {
+            return;
+        }
         int capacity = inventory.getMaxStackSize();
         if (normalize) {
             for (int slot : PLAYER_SLOTS) {
@@ -60,13 +62,13 @@ public final class EmergencyStorage {
         for (ItemStack stack : pending) {
             distribute(inventory, PLAYER_SLOTS, stack, capacity);
         }
-        ListTag recovery = encode(pending);
-        if (recovery.isEmpty()) {
-            persisted.remove(LEGACY_RECOVERY);
+        pending.removeIf(ItemStack::isEmpty);
+        if (pending.isEmpty()) {
+            persisted.remove(RECOVERY);
         } else {
-            persisted.put(LEGACY_RECOVERY, recovery);
+            persisted.store(RECOVERY, codec, ops, pending);
         }
-        forgeData.put(Player.PERSISTED_NBT_TAG, persisted);
+        forgeData.put("PlayerPersisted", persisted);
         inventory.setChanged();
     }
 
@@ -145,9 +147,9 @@ public final class EmergencyStorage {
             while (!stack.isEmpty()) {
                 ItemStack dropped = stack.copy();
                 dropped.setCount(Math.min(stack.getCount(), Math.min(64, stack.getMaxStackSize())));
-                ItemEntity entity = new ItemEntity(player.level, player.getX(), player.getY() + 0.25, player.getZ(), dropped);
+                ItemEntity entity = new ItemEntity(player.level(), player.getX(), player.getY() + 0.25, player.getZ(), dropped);
                 entity.setDefaultPickUpDelay();
-                if (!player.level.addFreshEntity(entity)) {
+                if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level) || !level.addFreshEntity(entity)) {
                     break;
                 }
                 stack.shrink(dropped.getCount());
@@ -267,7 +269,7 @@ public final class EmergencyStorage {
             int capacity = Math.min(StackLimits.STORAGE, destination.getSlotLimit(slot));
             int room = StackLimits.forItem(source.getMaxStackSize(), capacity) - current.getCount();
             if (room <= 0 || current.isEmpty() != emptySlots
-                || (!emptySlots && !ItemStack.isSameItemSameTags(current, source))
+                || (!emptySlots && !ItemStack.isSameItemSameComponents(current, source))
                 || !destination.isItemValid(slot, source)) {
                 continue;
             }
@@ -284,7 +286,7 @@ public final class EmergencyStorage {
                 int previous = current.getCount();
                 ItemStack remainder = destination.insertItem(slot, offer.copy(), false);
                 ItemStack placed = destination.getStackInSlot(slot);
-                int deposited = ItemStack.isSameItemSameTags(placed, source) ? placed.getCount() - previous : 0;
+                int deposited = ItemStack.isSameItemSameComponents(placed, source) ? placed.getCount() - previous : 0;
                 source.shrink(Math.max(0, Math.min(deposited, simulated - remainder.getCount())));
             }
         }
@@ -304,7 +306,7 @@ public final class EmergencyStorage {
             }
             ItemStack current = destination.getItem(slot);
             if (current.getCount() < limit && !current.isEmpty()
-                && ItemStack.isSameItemSameTags(current, source) && canStoreInSlot(destination, slot, source)) {
+                && ItemStack.isSameItemSameComponents(current, source) && canStoreInSlot(destination, slot, source)) {
                 int count = Math.min(limit - current.getCount(), source.getCount());
                 source.shrink(count);
                 current.grow(count);
@@ -340,60 +342,43 @@ public final class EmergencyStorage {
     }
 
     private static List<ItemStack> read(ItemStack backpack) {
-        CompoundTag tag = backpack.getTag();
-        return tag == null ? new ArrayList<>() : decode(tag.getList(CONTENTS, Tag.TAG_COMPOUND));
-    }
-
-    private static List<ItemStack> decode(ListTag tag) {
         List<ItemStack> stacks = new ArrayList<>();
-        for (int slot = 0; slot < tag.size(); slot++) {
-            ItemStack stack = ItemStack.of(tag.getCompound(slot));
-            if (isStorable(stack)) {
-                stacks.add(stack);
+        // Combine serialized chunks before offering items so each destination sees the whole batch.
+        for (ItemStack chunk : backpack.getOrDefault(Backpacks.EMERGENCY_ITEMS.get(), List.<ItemStack>of())) {
+            var same = stacks.stream().filter(stack -> ItemStack.isSameItemSameComponents(stack, chunk)
+                && stack.getCount() <= Integer.MAX_VALUE - chunk.getCount()).findFirst();
+            if (same.isPresent()) {
+                same.get().grow(chunk.getCount());
+            } else {
+                stacks.add(chunk.copy());
             }
         }
         return stacks;
     }
 
-    private static ListTag encode(List<ItemStack> stacks) {
-        ListTag encoded = new ListTag();
+    private static void write(ItemStack backpack, List<ItemStack> stacks) {
+        List<ItemStack> contents = new ArrayList<>();
         for (ItemStack stack : stacks) {
             if (isStorable(stack)) {
-                encoded.add(stack.save(new CompoundTag()));
+                for (int remaining = stack.getCount(); remaining > 0; remaining -= StackLimits.MAXIMUM) {
+                    contents.add(stack.copyWithCount(Math.min(remaining, StackLimits.MAXIMUM)));
+                }
             }
         }
-        return encoded;
-    }
-
-    private static void write(ItemStack backpack, List<ItemStack> stacks) {
-        ListTag encoded = encode(stacks);
-        if (encoded.isEmpty()) {
+        if (contents.isEmpty()) {
             clearPayload(backpack);
         } else {
-            CompoundTag tag = backpack.getOrCreateTag();
-            tag.put(CONTENTS, encoded);
-            tag.putLong(DISPLAY_COUNT, stacks.stream().filter(EmergencyStorage::isStorable)
-                .mapToLong(ItemStack::getCount).sum());
+            backpack.set(Backpacks.EMERGENCY_ITEMS.get(), List.copyOf(contents));
+            backpack.set(Backpacks.EMERGENCY_COUNT.get(), contents.stream().mapToLong(ItemStack::getCount).sum());
         }
     }
 
     public static void clearPayload(ItemStack backpack) {
-        backpack.removeTagKey(CONTENTS);
-        backpack.removeTagKey(DISPLAY_COUNT);
+        backpack.remove(Backpacks.EMERGENCY_ITEMS.get());
+        backpack.remove(Backpacks.EMERGENCY_COUNT.get());
     }
 
     public static long count(ItemStack backpack) {
-        CompoundTag tag = backpack.getTag();
-        return tag == null ? 0 : tag.getLong(DISPLAY_COUNT);
-    }
-
-    static CompoundTag shareTag(ItemStack backpack) {
-        CompoundTag tag = backpack.getTag();
-        if (tag == null || !tag.contains(CONTENTS, Tag.TAG_LIST)) {
-            return tag;
-        }
-        CompoundTag shared = tag.copy();
-        shared.remove(CONTENTS);
-        return shared;
+        return backpack.getOrDefault(Backpacks.EMERGENCY_COUNT.get(), 0L);
     }
 }

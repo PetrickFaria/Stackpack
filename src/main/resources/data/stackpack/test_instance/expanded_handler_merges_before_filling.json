@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:expanded_handler_merges_before_filling",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

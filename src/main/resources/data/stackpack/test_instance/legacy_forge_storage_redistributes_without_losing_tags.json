@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:legacy_forge_storage_redistributes_without_losing_tags",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

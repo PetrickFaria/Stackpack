@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:sort_planning_uses_each_player_tier_and_protects_special_slots",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

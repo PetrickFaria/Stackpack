@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:chest_quick_move_honors_count_and_tags",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

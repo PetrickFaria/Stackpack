@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:generic_container_respects_filters_and_legacy_overfill",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -162,8 +162,8 @@ public final class SortSlots {
     }
 
     private static boolean movable(Slot slot, Player player, boolean protectedByAdapter) {
-        if (backing(slot) instanceof BlockEntity block && (block.isRemoved() || !player.level.hasChunkAt(block.getBlockPos())
-            || player.level.getBlockEntity(block.getBlockPos()) != block)) {
+        if (backing(slot) instanceof BlockEntity block && (block.isRemoved() || !player.level().hasChunkAt(block.getBlockPos())
+            || player.level().getBlockEntity(block.getBlockPos()) != block)) {
             return false;
         }
         if (!slot.isActive()) {

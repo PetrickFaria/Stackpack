@@ -7,7 +7,7 @@ A migração parte da release 1.0.16 para Minecraft 1.19.2, commit `fb4fa06d6ed8
 - O manifesto oficial da Mojang identifica Minecraft Java Edition 26.4.1 como release, com Java 25. O servidor e o cliente oficiais não exigem remapeamento de nomes.
 - O MDK oficial do Forge 68.0.1 compilou com Temurin 25, Gradle 9.7.1 e ForgeGradle 7.0.42. O SHA-256 do Gradle Wrapper e o SHA-1 do ZIP do MDK foram conferidos contra as distribuições oficiais.
 - No Cloud, o processo filho Minecraft Mavenizer precisou receber o proxy da sessão. O Mavenizer usa Java 8 num passo interno e recebeu uma instalação Temurin 8 verificada após detectar um arquivo truncado na provisão automática. O Stackpack tem Java 25 como toolchain de compilação e execução.
-- O MDK passou em `build`. A aprovação do MDK é uma verificação do ambiente. A aprovação do Stackpack requer compilar, executar os testes de regressão e iniciar cliente e servidor com o JAR de produção.
+- O MDK passou em `build`. O Stackpack também compilou e passou nos 58 testes unitários e 61 GameTests locais com Forge 68.0.1. Os dois GameTests para Baús Arcanos aguardam uma versão do mod para o novo ambiente.
 
 ## Inventário de funcionalidades e verificações
 
@@ -34,9 +34,9 @@ A consulta inicial à API do Modrinth para Minecraft 26.4.1 e Forge encontrou In
 - [x] Identificar release, commit, branch e ambientes oficiais.
 - [x] Criar uma branch isolada e compilar o módulo de referência do MDK.
 - [x] Auditar os subsistemas e a cobertura de regressão da origem.
-- [ ] Concluir integração dos limites e transferências.
-- [ ] Concluir integração de equipamento, receitas e armazenamento.
-- [ ] Concluir renderização, organização e compatibilidade.
+- [x] Portar os limites e as transferências. Os GameTests cobrem disco, rede, pilhas até 150, Shift, cliques, automação e recipientes.
+- [x] Portar equipamento, receitas e armazenamento. Os GameTests de ingredientes, componentes, morte, recuperação e despejo passaram.
+- [ ] Validar a renderização e a organização no cliente. Os testes automatizados de organização passaram. As integrações com mods opcionais dependem de validação específica.
 - [ ] Aprovar testes, validar mundos e clientes e publicar o JAR de produção.
 
 Fontes oficiais: [manifesto do Minecraft](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json) · [MDK do Forge 68.0.1](https://maven.minecraftforge.net/net/minecraftforge/forge/26.4.1-68.0.1/forge-26.4.1-68.0.1-mdk.zip) · [build dos Baús Arcanos](https://github.com/PetrickFaria/Baus-Arcanos/actions/runs/51157574481)

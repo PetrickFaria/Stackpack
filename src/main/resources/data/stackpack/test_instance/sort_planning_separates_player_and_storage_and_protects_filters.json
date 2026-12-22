@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:sort_planning_separates_player_and_storage_and_protects_filters",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

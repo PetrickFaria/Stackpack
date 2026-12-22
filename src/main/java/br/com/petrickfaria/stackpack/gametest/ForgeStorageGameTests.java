@@ -7,15 +7,23 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.inventory.RemoteSlot;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -23,27 +31,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
 import java.util.stream.IntStream;
 
-@GameTestHolder(Stackpack.ID)
-@PrefixGameTestTemplate(false)
+@GameTestNamespace(Stackpack.ID)
+@GameTestDontPrefix
 public final class ForgeStorageGameTests {
     private ForgeStorageGameTests() {}
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void expandedHandlerMergesBeforeFilling(GameTestHelper helper) {
-        TestChest chest = new TestChest(position(helper), 81);
+        TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 81);
         IItemHandler handler = install(helper, chest);
         ItemStack seeds = taggedSeeds(225);
         ItemStack old = seeds.copy();
@@ -59,14 +67,14 @@ public final class ForgeStorageGameTests {
                 "The existing stack must be filled before the five newly occupied slots");
             check(helper, sum(handler, Items.WHEAT_SEEDS) == 268 && EmergencyStorage.count(handler.getStackInSlot(0)) == 0,
                 "The 81-slot handler must retain exactly the original and transferred items");
-            check(helper, ItemStack.isSameItemSameTags(handler.getStackInSlot(5), seeds), "Seed NBT must survive");
+            check(helper, ItemStack.isSameItemSameComponents(handler.getStackInSlot(5), seeds), "Seed NBT must survive");
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void handlerRespectsFiltersAndActualRemainder(GameTestHelper helper) {
-        TestChest chest = new TestChest(position(helper), 5) {
+        TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 5) {
             @Override
             boolean accepts(int slot, ItemStack stack) {
                 return switch (slot) {
@@ -89,23 +97,23 @@ public final class ForgeStorageGameTests {
         };
         IItemHandler handler = install(helper, chest);
         ItemStack backpack = EmergencyStorageGameTests.backpackWithPayload(taggedSeeds(225), new ItemStack(Items.MOSS_BLOCK, 20));
-        backpack.getOrCreateTag().putString("NameMarker", "keep");
+        GameTestSupport.putMarker(backpack, "NameMarker", "keep");
         chest.contents.setStackInSlot(0, backpack);
         helper.runAfterDelay(2, () -> {
             ItemStack remaining = handler.getStackInSlot(0);
             check(helper, handler.getStackInSlot(1).isEmpty() && handler.getStackInSlot(4).isEmpty(), "Locked slots must stay empty");
             check(helper, handler.getStackInSlot(2).getCount() == 12 && handler.getStackInSlot(3).getCount() == 7,
                 "The filter, slot limit and acceptance of the actual insertion must all apply");
-            check(helper, EmergencyStorage.count(remaining) == 226 && remaining.getTag().getString("NameMarker").equals("keep"),
+            check(helper, EmergencyStorage.count(remaining) == 226 && GameTestSupport.marker(remaining, "NameMarker").equals("keep"),
                 "Only the 19 accepted items may leave the backpack and other NBT must be retained");
             check(helper, EmergencyStorage.count(backpack) == 245, "The handler input must never be modified by reference");
             helper.succeed();
         });
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void simultaneousInsertionsPersistWithoutRepeatedTransfers(GameTestHelper helper) {
-        TestChest chest = new TestChest(position(helper), 5);
+        TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 5);
         IItemHandler handler = install(helper, chest);
         ItemStack first = EmergencyStorageGameTests.backpackWithPayload(taggedSeeds(225));
         ItemStack second = EmergencyStorageGameTests.backpackWithPayload(new ItemStack(Items.MOSS_BLOCK, 25));
@@ -115,8 +123,10 @@ public final class ForgeStorageGameTests {
         helper.runAfterDelay(3, () -> {
             chest.setChanged();
             helper.runAfterDelay(2, () -> {
-                TestChest restored = new TestChest(chest.getBlockPos(), 5);
-                restored.load(chest.saveWithoutMetadata());
+                TestChest restored = new TestChest(helper.getLevel().registryAccess(), chest.getBlockPos(), 5);
+                var registries = helper.getLevel().registryAccess();
+                restored.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries,
+                    chest.saveWithoutMetadata(registries)));
                 check(helper, sum(restored.contents, Items.WHEAT_SEEDS) == 150
                     && EmergencyStorage.count(restored.contents.getStackInSlot(0)) == 75,
                     "Three free slots must receive 150 seeds and persist the 75 remaining seeds");
@@ -130,17 +140,17 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void unsafeRoutingAndDiscardKeepThePayload(GameTestHelper helper) {
         BlockPos firstPos = new BlockPos(0, 1, 1);
-        TestChest routing = new TestChest(helper.absolutePos(firstPos), 6) {
+        TestChest routing = new TestChest(helper.getLevel().registryAccess(), helper.absolutePos(firstPos), 6) {
             @Override
             int destination(int slot, ItemStack stack) {
                 return stack.is(Items.WHEAT_SEEDS) ? 1 : slot;
             }
         };
         BlockPos secondPos = new BlockPos(2, 1, 1);
-        TestChest discarding = new TestChest(helper.absolutePos(secondPos), 6) {
+        TestChest discarding = new TestChest(helper.getLevel().registryAccess(), helper.absolutePos(secondPos), 6) {
             @Override
             boolean discards(ItemStack stack, boolean simulate) {
                 return !simulate && stack.is(Items.WHEAT_SEEDS);
@@ -159,19 +169,19 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void shiftClickIntoForgeSlots(GameTestHelper helper) {
-        TestChest chest = new TestChest(position(helper), 6);
+        TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 6);
         IItemHandler handler = install(helper, chest);
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.getInventory().setItem(0, EmergencyStorageGameTests.backpackWithPayload(taggedSeeds(51)));
         AbstractContainerMenu menu = forgeMenu(handler, player);
-        AbstractContainerMenu observer = forgeMenu(handler, helper.makeMockPlayer());
-        var firstView = new WireSlots(handler.getSlots() + 1);
-        var secondView = new WireSlots(handler.getSlots() + 1);
+        AbstractContainerMenu observer = forgeMenu(handler, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
+        var firstView = new WireSlots(handler.getSlots() + 1, helper.getLevel().registryAccess());
+        var secondView = new WireSlots(handler.getSlots() + 1, helper.getLevel().registryAccess());
         menu.setSynchronizer(firstView);
         observer.setSynchronizer(secondView);
-        menu.clicked(handler.getSlots(), 0, ClickType.QUICK_MOVE, player);
+        menu.clicked(handler.getSlots(), 0, ContainerInput.QUICK_MOVE, player);
         menu.broadcastChanges();
         observer.broadcastChanges();
         check(helper, EmergencyStorage.count(firstView.contents.get(0)) == 51
@@ -198,7 +208,7 @@ public final class ForgeStorageGameTests {
                 for (int slot = 0; slot < handler.getSlots(); slot++) {
                     addSlot(new SlotItemHandler(handler, slot, 0, 0));
                 }
-                addSlot(new Slot(player.getInventory(), 0, 0, 0));
+                addSlot(new Slot(player.getInventory(), 0, 0, 0, Slot.Section.CONTAINER));
             }
 
             @Override
@@ -239,7 +249,7 @@ public final class ForgeStorageGameTests {
 
     private static ItemStack taggedSeeds(int count) {
         ItemStack result = new ItemStack(Items.WHEAT_SEEDS, count);
-        result.getOrCreateTag().putString("Variety", "forge_test");
+        GameTestSupport.putMarker(result, "Variety", "forge_test");
         return result;
     }
 
@@ -257,13 +267,15 @@ public final class ForgeStorageGameTests {
     private static final class WireSlots implements ContainerSynchronizer {
         private final NonNullList<ItemStack> contents;
         private boolean leakedPayload;
+        private final RegistryAccess registries;
 
-        WireSlots(int size) {
+        WireSlots(int size, RegistryAccess registries) {
+            this.registries = registries;
             contents = NonNullList.withSize(size, ItemStack.EMPTY);
         }
 
         @Override
-        public void sendInitialData(AbstractContainerMenu menu, NonNullList<ItemStack> slots, ItemStack carried, int[] data) {
+        public void sendInitialData(AbstractContainerMenu menu, List<ItemStack> slots, ItemStack carried, int[] data) {
             for (int slot = 0; slot < slots.size(); slot++) {
                 sendSlotChange(menu, slot, slots.get(slot));
             }
@@ -271,11 +283,12 @@ public final class ForgeStorageGameTests {
 
         @Override
         public void sendSlotChange(AbstractContainerMenu menu, int slot, ItemStack stack) {
-            FriendlyByteBuf packet = new FriendlyByteBuf(Unpooled.buffer());
+            RegistryFriendlyByteBuf packet = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
             try {
-                new ClientboundContainerSetSlotPacket(menu.containerId, 0, slot, stack).write(packet);
-                ItemStack received = new ClientboundContainerSetSlotPacket(packet).getItem();
-                leakedPayload |= received.hasTag() && received.getTag().contains("StackpackEmergencyItems");
+                ClientboundContainerSetSlotPacket.STREAM_CODEC.encode(packet,
+                    new ClientboundContainerSetSlotPacket(menu.containerId, 0, slot, stack));
+                ItemStack received = ClientboundContainerSetSlotPacket.STREAM_CODEC.decode(packet).getItem();
+                leakedPayload |= !GameTestSupport.payload(received).isEmpty();
                 contents.set(slot, received);
             } finally {
                 packet.release();
@@ -287,14 +300,21 @@ public final class ForgeStorageGameTests {
 
         @Override
         public void sendDataChange(AbstractContainerMenu menu, int slot, int value) {}
+
+        @Override
+        public RemoteSlot createSlot() {
+            return new RemoteSlot.Synchronized(component -> component.hashCode());
+        }
     }
 
     private static class TestChest extends BlockEntity {
         final ItemStackHandler contents;
         private final LazyOptional<IItemHandler> capability;
+        private final RegistryAccess registries;
 
-        TestChest(BlockPos pos, int slots) {
-            super(BlockEntityType.CHEST, pos, Blocks.CHEST.defaultBlockState());
+        TestChest(RegistryAccess registries, BlockPos pos, int slots) {
+            super(BlockEntityTypes.CHEST, pos, Blocks.CHEST.defaultBlockState());
+            this.registries = registries;
             contents = new ItemStackHandler(slots) {
                 @Override
                 protected void onContentsChanged(int slot) {
@@ -361,15 +381,15 @@ public final class ForgeStorageGameTests {
         }
 
         @Override
-        protected void saveAdditional(CompoundTag tag) {
-            super.saveAdditional(tag);
-            tag.put("TestItems", contents.serializeNBT());
+        protected void saveAdditional(ValueOutput output) {
+            super.saveAdditional(output);
+            output.store("TestItems", CompoundTag.CODEC, contents.serializeNBT(registries));
         }
 
         @Override
-        public void load(CompoundTag tag) {
-            super.load(tag);
-            contents.deserializeNBT(tag.getCompound("TestItems"));
+        protected void loadAdditional(ValueInput input) {
+            super.loadAdditional(input);
+            input.read("TestItems", CompoundTag.CODEC).ifPresent(tag -> contents.deserializeNBT(registries, tag));
         }
     }
 }

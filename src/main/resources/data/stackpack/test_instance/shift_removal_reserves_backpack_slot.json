@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:shift_removal_reserves_backpack_slot",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

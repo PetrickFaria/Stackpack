@@ -10,9 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerGamePacketListenerImpl.class)
@@ -22,11 +21,11 @@ abstract class CreativeSlotValidationMixin {
     @Inject(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
         target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V"), cancellable = true)
     private void stackpack$sanitizeCreativeInput(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo callback) {
-        if (!player.gameMode.isCreative()) {
+        if (!player.hasInfiniteMaterials()) {
             return;
         }
-        ItemStack incoming = packet.getItem();
-        int index = packet.getSlotNum();
+        ItemStack incoming = packet.itemStack();
+        int index = packet.slotNum();
         if (incoming.isEmpty()) {
             return;
         }
@@ -50,10 +49,11 @@ abstract class CreativeSlotValidationMixin {
         }
     }
 
-    @ModifyConstant(method = "handleSetCreativeModeSlot", constant = @Constant(intValue = 64))
-    private int stackpack$creativePacketLimit(int vanilla, ServerboundSetCreativeModeSlotPacket packet) {
-        int index = packet.getSlotNum();
+    @Redirect(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
+    private int stackpack$creativePacketLimit(ItemStack stack, ServerboundSetCreativeModeSlotPacket packet) {
+        int index = packet.slotNum();
         return index >= 1 && index <= 45
-            ? player.inventoryMenu.getSlot(index).getMaxStackSize(packet.getItem()) : vanilla;
+            ? player.inventoryMenu.getSlot(index).getMaxStackSize(stack) : stack.getMaxStackSize();
     }
 }

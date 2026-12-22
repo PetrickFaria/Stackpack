@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:merchant_trade_consumes_the_recipe_price",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

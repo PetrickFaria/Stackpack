@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:swap_and_reject_other_items",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

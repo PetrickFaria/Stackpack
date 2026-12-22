@@ -21,6 +21,7 @@ public final class StackLimits {
     public static final int PLAYER = 10;
     public static final int STORAGE = 50;
     public static final int MAXIMUM = 150;
+    private static final int VANILLA_CONTAINER_LIMIT = 99;
     private static final ClassValue<Boolean> STANDARD_INSERTION = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
@@ -64,7 +65,7 @@ public final class StackLimits {
     public static boolean isConventionalContainer(Container container) {
         return !(container instanceof Inventory || container instanceof BackpackEquipment
             || container instanceof CraftingContainer || container instanceof ResultContainer
-            || container instanceof MerchantContainer) && container.getMaxStackSize() <= 64;
+            || container instanceof MerchantContainer) && (container.getMaxStackSize() <= 64 || container.getMaxStackSize() == VANILLA_CONTAINER_LIMIT);
     }
 
     public static int forSlot(Slot slot, ItemStack stack) {

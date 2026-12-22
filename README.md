@@ -1,6 +1,10 @@
 # Stackpack
 
-Mod em desenvolvimento para Minecraft Java Edition 1.19.2, Forge 43.5.0 e Java 17, por Petrick Faria.
+Mod por Petrick Faria. A branch `port/26.4.1` contém a [edição em desenvolvimento para Minecraft 26.4.1](MIGRACAO-26.4.1.md). A documentação histórica abaixo descreve a edição [1.19.2 na branch work](https://github.com/PetrickFaria/Stackpack/tree/work).
+
+### Compilar a edição 26.4.1
+
+Use Java 25 com acesso aos repositórios oficiais e execute `./gradlew build runGameTestServer`. O Wrapper usa Gradle 9.7.1 e o build usa o Forge 68.0.1. O JAR de produção esperado é `build/libs/stackpack-2.0.0-mc26.4.1.jar`. A publicação usa a tag `v2.0.0-mc26.4.1` e o artefato validado pelo workflow da branch `port/26.4.1`. Acompanhe as [validações da edição](MIGRACAO-26.4.1.md) antes de instalar em um mundo existente.
 
 ## Desenvolvimento
 

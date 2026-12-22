@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:keep_inventory_retains_equipped_backpack_on_clone",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "stackpack:diamond_backpack",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "stackpack:netherite_backpack"
+  }
+}

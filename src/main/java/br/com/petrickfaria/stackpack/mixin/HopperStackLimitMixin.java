@@ -75,7 +75,7 @@ abstract class HopperStackLimitMixin {
         }
 
         ItemStack current = destination.getItem(slot);
-        if (!current.isEmpty() && !ItemStack.isSameItemSameTags(current, incoming)) {
+        if (!current.isEmpty() && !ItemStack.isSameItemSameComponents(current, incoming)) {
             return;
         }
         int capacity = StackLimits.forContainer(incoming, destination, slot);

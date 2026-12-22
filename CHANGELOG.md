@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+- Edição independente para Minecraft 26.4.1, Forge 68.0.1 e Java 25 em desenvolvimento. A validação e a compatibilidade de mundos estão registradas no [relatório da migração](MIGRACAO-26.4.1.md).
+
 ## 1.0.16
 
 - Alinhado o interior dos slots de armazenamento e do inventário nas telas dos Baús Arcanos reconhecidas.

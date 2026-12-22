@@ -1,0 +1,16 @@
+{
+  "type": "stackpack:backpack_upgrade",
+  "pattern": [
+    "LML",
+    "MBM",
+    "LML"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "M": "minecraft:iron_ingot",
+    "B": "stackpack:leather_backpack"
+  },
+  "result": {
+    "id": "stackpack:iron_backpack"
+  }
+}

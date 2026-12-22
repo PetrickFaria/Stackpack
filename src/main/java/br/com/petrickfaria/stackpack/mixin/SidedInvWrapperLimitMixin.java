@@ -32,6 +32,12 @@ abstract class SidedInvWrapperLimitMixin implements HandlerSlotLimits {
         return StackLimits.forContainer(stack, inv, SidedInvWrapper.getSlot(inv, slot, side));
     }
 
+    @Redirect(method = {"lambda$new$2", "lambda$new$3"}, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
+    private int stackpack$emptySidedSlotLimit(ItemStack stack, int wrapperSlot, int inventorySlot, ItemStack incoming) {
+        return StackLimits.forContainer(stack, inv, inventorySlot);
+    }
+
     @Inject(method = "getSlotLimit", at = @At("HEAD"), cancellable = true)
     private void stackpack$sidedSlotLimit(int slot, CallbackInfoReturnable<Integer> result) {
         int targetSlot = slot >= 0 ? SidedInvWrapper.getSlot(inv, slot, side) : -1;

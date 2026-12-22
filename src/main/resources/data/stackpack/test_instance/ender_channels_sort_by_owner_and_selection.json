@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:ender_channels_sort_by_owner_and_selection",
+  "max_ticks": 100,
+  "structure": "stackpack:empty",
+  "manual_only": true
+}

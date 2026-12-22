@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:orders_different_data_stably_and_keeps_other_inventory",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

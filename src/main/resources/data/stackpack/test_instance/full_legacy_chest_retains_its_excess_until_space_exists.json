@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:full_legacy_chest_retains_its_excess_until_space_exists",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:real_storage_menus_sort_and_machine_menus_stay_excluded",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

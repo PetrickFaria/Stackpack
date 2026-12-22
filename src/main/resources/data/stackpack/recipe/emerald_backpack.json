@@ -1,0 +1,16 @@
+{
+  "type": "stackpack:backpack_upgrade",
+  "pattern": [
+    "LML",
+    "MBM",
+    "LML"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "M": "minecraft:emerald",
+    "B": "stackpack:gold_backpack"
+  },
+  "result": {
+    "id": "stackpack:emerald_backpack"
+  }
+}

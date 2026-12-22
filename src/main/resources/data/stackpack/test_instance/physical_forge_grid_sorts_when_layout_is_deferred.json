@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:physical_forge_grid_sorts_when_layout_is_deferred",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

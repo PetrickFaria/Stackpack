@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:validates_current_menu_and_serializes_two_players_and_automation",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

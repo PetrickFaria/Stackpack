@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:double_click_uses_wearer_capacity",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:simultaneous_insertions_persist_without_repeated_transfers",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

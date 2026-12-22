@@ -24,7 +24,9 @@ minecraft {
         register('server') {
             args '--nogui'
         }
-        register('gameTestServer')
+        register('gameTestServer') {
+            args '--tests', 'stackpack:*', '--report', 'gametests.xml'
+        }
     }
 }
 

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:equipment_persists_in_player_data",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

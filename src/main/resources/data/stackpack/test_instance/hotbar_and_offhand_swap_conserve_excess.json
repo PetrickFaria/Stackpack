@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:hotbar_and_offhand_swap_conserve_excess",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:reequipping_drops_only_the_remainder",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

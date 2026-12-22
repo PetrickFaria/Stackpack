@@ -1,39 +1,36 @@
 package br.com.petrickfaria.stackpack.backpack;
 
 import br.com.petrickfaria.stackpack.Stackpack;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
-
-import java.util.Optional;
-import java.util.function.Supplier;
+import net.minecraftforge.network.SimpleChannel;
 
 public final class BackpackNetwork {
-    private static final String PROTOCOL = "1";
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation(Stackpack.ID, "equipment"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(
+        Identifier.fromNamespaceAndPath(Stackpack.ID, "equipment")).networkProtocolVersion(2).simpleChannel();
 
     private BackpackNetwork() {}
 
     public static void register() {
-        CHANNEL.registerMessage(0, EquipmentMessage.class, EquipmentMessage::encode, EquipmentMessage::decode,
-            EquipmentMessage::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.messageBuilder(EquipmentMessage.class, 0, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(EquipmentMessage::encode)
+            .decoder(EquipmentMessage::decode)
+            .consumerMainThread(EquipmentMessage::handle)
+            .add().build();
     }
 
     static void broadcast(ServerPlayer player) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), message(player));
+        CHANNEL.send(message(player), PacketDistributor.TRACKING_ENTITY_AND_SELF.with(player));
     }
 
     static void sendTo(ServerPlayer observer, ServerPlayer wearer) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> observer), message(wearer));
+        CHANNEL.send(message(wearer), PacketDistributor.PLAYER.with(observer));
     }
 
     private static EquipmentMessage message(ServerPlayer player) {
@@ -41,20 +38,19 @@ public final class BackpackNetwork {
     }
 
     record EquipmentMessage(int entityId, ItemStack stack) {
-        private void encode(FriendlyByteBuf buffer) {
+        private void encode(RegistryFriendlyByteBuf buffer) {
             buffer.writeVarInt(entityId);
-            buffer.writeItem(stack);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, stack);
         }
 
-        private static EquipmentMessage decode(FriendlyByteBuf buffer) {
-            return new EquipmentMessage(buffer.readVarInt(), buffer.readItem());
+        private static EquipmentMessage decode(RegistryFriendlyByteBuf buffer) {
+            return new EquipmentMessage(buffer.readVarInt(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer));
         }
 
-        private void handle(Supplier<NetworkEvent.Context> context) {
-            NetworkEvent.Context network = context.get();
-            network.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> BackpackClient.apply(this)));
-            network.setPacketHandled(true);
+        private void handle(CustomPayloadEvent.Context context) {
+            if (context.isClientSide()) {
+                BackpackClient.apply(this);
+            }
         }
     }
 }

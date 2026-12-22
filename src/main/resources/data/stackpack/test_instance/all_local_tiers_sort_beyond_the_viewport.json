@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:all_local_tiers_sort_beyond_the_viewport",
+  "max_ticks": 100,
+  "structure": "stackpack:empty",
+  "manual_only": true
+}

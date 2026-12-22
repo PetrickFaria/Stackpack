@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:hopper_insertion_preserves_remainder",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

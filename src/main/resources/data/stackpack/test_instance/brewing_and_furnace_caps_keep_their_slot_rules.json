@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:brewing_and_furnace_caps_keep_their_slot_rules",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

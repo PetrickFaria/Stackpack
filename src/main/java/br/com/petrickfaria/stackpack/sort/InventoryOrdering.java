@@ -24,7 +24,7 @@ public final class InventoryOrdering {
     }
 
     public static boolean sort(Player player, AbstractContainerMenu menu, boolean hotbar, long locked) {
-        if (isApplying() || player.level.isClientSide || !player.isAlive() || player.isSpectator()
+        if (isApplying() || player.level().isClientSide() || !player.isAlive() || player.isSpectator()
             || player.containerMenu != menu || !menu.stillValid(player) || !menu.getCarried().isEmpty()) {
             return false;
         }
@@ -110,7 +110,7 @@ public final class InventoryOrdering {
                 groups.add(new Group(stack, 1));
                 continue;
             }
-            var compatible = groups.stream().filter(group -> ItemStack.isSameItemSameTags(group.item, stack)).findFirst();
+            var compatible = groups.stream().filter(group -> ItemStack.isSameItemSameComponents(group.item, stack)).findFirst();
             if (compatible.isPresent()) {
                 compatible.get().count += stack.getCount();
             } else {

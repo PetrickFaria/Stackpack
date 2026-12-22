@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:cooking_machines_respect_their_output_limits",
+  "max_ticks": 500,
+  "structure": "stackpack:empty"
+}

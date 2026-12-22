@@ -7,40 +7,30 @@ import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.event.RegisterGameTestsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.LoadingModList;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.items.wrapper.InvWrapper;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = Stackpack.ID, bus = Mod.EventBusSubscriber.Bus.MOD)
-@PrefixGameTestTemplate(false)
+@GameTestNamespace(Stackpack.ID)
+@GameTestDontPrefix
 public final class ArcaneSortGameTests {
     private ArcaneSortGameTests() {}
 
-    @SubscribeEvent
-    public static void register(RegisterGameTestsEvent event) {
-        if (ArcaneSortCompatibility.supports(LoadingModList.get())) {
-            event.register(ArcaneSortGameTests.class);
-        }
-    }
-
-    @GameTest(templateNamespace = Stackpack.ID, template = "empty")
+    @GameTest(structure = "empty", manualOnly = true)
     public static void allLocalTiersSortBeyondTheViewport(GameTestHelper helper) {
+        require(helper, ArcaneSortCompatibility.supportsInstalled(), "Requires compatible Baús Arcanos");
         var player = player(helper, "ArcaneSorter");
         var tiers = new String[] {"vazio", "base", "ferro", "ouro", "esmeralda", "diamante", "netherita"};
         for (int tier = 0; tier < tiers.length; tier++) {
@@ -59,7 +49,8 @@ public final class ArcaneSortGameTests {
             contents.setItem(capacity - 3, new ItemStack(Items.DIRT, 40));
             var tool = new ItemStack(Items.IRON_PICKAXE);
             tool.setDamageValue(17);
-            tool.enchant(net.minecraft.world.item.enchantment.Enchantments.BLOCK_EFFICIENCY, 2);
+            tool.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 2);
             contents.setItem(capacity - 4, tool);
             require(helper, menu.clickMenuButton(player, 201) && menu.clickMenuButton(player, 100 + tier),
                 "Could not set a one-row scrolling viewport");
@@ -79,8 +70,9 @@ public final class ArcaneSortGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = Stackpack.ID, template = "empty")
+    @GameTest(structure = "empty", manualOnly = true)
     public static void enderChannelsSortByOwnerAndSelection(GameTestHelper helper) {
+        require(helper, ArcaneSortCompatibility.supportsInstalled(), "Requires compatible Baús Arcanos");
         var owner = player(helper, "ArcaneOwner");
         var other = player(helper, "ArcaneOther");
         var first = place(helper, "ender", 1);
@@ -114,18 +106,18 @@ public final class ArcaneSortGameTests {
         helper.succeed();
     }
 
-    private static FakePlayer player(GameTestHelper helper, String name) {
-        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
+    private static TestPlayer player(GameTestHelper helper, String name) {
+        return new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
     }
 
     private static BlockEntity place(GameTestHelper helper, String tier, int x) {
         var position = helper.absolutePos(new BlockPos(x, 1, 1));
-        var block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("bausarcanos", "bau_" + tier));
+        var block = ForgeRegistries.BLOCKS.getValue(Identifier.fromNamespaceAndPath("bausarcanos", "bau_" + tier));
         helper.getLevel().setBlock(position, block.defaultBlockState(), 3);
         return helper.getLevel().getBlockEntity(position);
     }
 
-    private static AbstractContainerMenu open(FakePlayer player, BlockEntity chest) {
+    private static AbstractContainerMenu open(TestPlayer player, BlockEntity chest) {
         var pos = chest.getBlockPos();
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         var menu = ((MenuProvider) chest).createMenu(1, player.getInventory(), player);

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:player_pickup_splits_into_ten",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

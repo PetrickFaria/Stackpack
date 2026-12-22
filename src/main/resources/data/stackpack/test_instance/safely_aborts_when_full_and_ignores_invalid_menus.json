@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:safely_aborts_when_full_and_ignores_invalid_menus",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

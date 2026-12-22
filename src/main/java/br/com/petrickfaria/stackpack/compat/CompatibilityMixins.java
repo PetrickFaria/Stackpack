@@ -14,29 +14,25 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         if (!mixinClassName.contains(".mixin.compat.")) {
             return true;
         }
-        LoadingModList mods = LoadingModList.get();
-        if (mods == null) {
-            return false;
-        }
         if (mixinClassName.equals("br.com.petrickfaria.stackpack.mixin.compat.ArcaneMenuSortMixin")) {
-            return ArcaneSortCompatibility.supports(mods);
+            return ArcaneSortCompatibility.supportsInstalled();
         }
         if (mixinClassName.equals("br.com.petrickfaria.stackpack.mixin.compat.ArcaneScreenSlotsMixin")) {
-            return ArcaneSortCompatibility.needsSlotAlignment(mods);
+            return ArcaneSortCompatibility.needsSlotAlignment();
         }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Mekanism")) {
-            return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
+            return LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
                 && mod.getVersion().toString().equals("10.3.9"));
         }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Sophisticated")) {
-            boolean coreSupported = mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedcore")
+            boolean coreSupported = LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedcore")
                 && mod.getVersion().toString().equals("1.19.2-0.6.4.730"));
             return coreSupported && (targetClassName.startsWith("net.p3pp3rf1y.sophisticatedcore.client.gui.")
-                || mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedstorage")
+                || LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedstorage")
                     && mod.getVersion().toString().equals("1.19.2-0.9.8.1573")));
         }
         // The planner uses internal Kotlin methods. Enable the adapter for the release they were verified against.
-        return mods.getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
+        return LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
             && mod.getVersion().toString().equals("1.10.20"));
     }
 

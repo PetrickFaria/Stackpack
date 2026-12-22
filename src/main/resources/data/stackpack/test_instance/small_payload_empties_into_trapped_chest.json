@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:small_payload_empties_into_trapped_chest",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

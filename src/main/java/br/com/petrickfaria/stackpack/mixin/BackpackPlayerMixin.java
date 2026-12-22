@@ -2,11 +2,13 @@ package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.backpack.BackpackEquipment;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,27 +29,32 @@ abstract class BackpackPlayerMixin implements BackpackWearer {
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void stackpack$save(CompoundTag playerTag, CallbackInfo callback) {
+    private void stackpack$save(ValueOutput output, CallbackInfo callback) {
         ItemStack backpack = stackpack$getBackpack().getItem(0);
         if (!backpack.isEmpty()) {
-            playerTag.put(STACKPACK_BACKPACK, backpack.save(new CompoundTag()));
+            output.store(STACKPACK_BACKPACK, ItemStack.CODEC, backpack);
         }
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void stackpack$load(CompoundTag playerTag, CallbackInfo callback) {
-        ItemStack backpack = playerTag.contains(STACKPACK_BACKPACK, Tag.TAG_COMPOUND)
-            ? ItemStack.of(playerTag.getCompound(STACKPACK_BACKPACK)) : ItemStack.EMPTY;
-        stackpack$getBackpack().restore(backpack);
+    private void stackpack$load(ValueInput input, CallbackInfo callback) {
+        stackpack$getBackpack().restore(input.read(STACKPACK_BACKPACK, ItemStack.CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Inject(method = "dropEquipment", at = @At("TAIL"))
-    private void stackpack$drop(CallbackInfo callback) {
-        Player player = (Player) (Object) this;
-        if (!player.level.isClientSide && !player.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+    private void stackpack$drop(ServerLevel level, CallbackInfo callback) {
+        if ((Object) this instanceof ServerPlayer player && !level.getGameRules().get(GameRules.KEEP_INVENTORY)) {
             ItemStack backpack = stackpack$getBackpack().getItem(0);
-            if (!backpack.isEmpty() && player.drop(backpack, true, false) != null) {
-                stackpack$getBackpack().clearContent();
+            if (backpack.isEmpty()) {
+                return;
+            }
+            var drop = player.createItemStackToDrop(backpack, true, false);
+            if (drop != null) {
+                var captured = player.captureDrops();
+                boolean accepted = captured != null ? captured.add(drop) : level.addFreshEntity(drop);
+                if (accepted) {
+                    stackpack$getBackpack().clearContent();
+                }
             }
         }
     }

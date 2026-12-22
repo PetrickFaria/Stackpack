@@ -23,23 +23,23 @@ abstract class PlayerInventoryMixin implements Container {
         return BackpackWearer.equipment(player).capacity();
     }
 
-    @Redirect(method = "hasRemainingSpaceForItem",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
-    private int stackpack$pickupLimit(ItemStack stack) {
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
         return StackLimits.forItem(stack.getMaxStackSize(), getMaxStackSize());
     }
 
     @Redirect(method = "addResource(ILnet/minecraft/world/item/ItemStack;)I",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
-    private int stackpack$insertionLimit(ItemStack current, int slot, ItemStack incoming) {
-        return stackpack$pickupLimit(incoming);
+        at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Inventory;getMaxStackSize(Lnet/minecraft/world/item/ItemStack;)I"))
+    private int stackpack$insertionLimit(Inventory inventory, ItemStack current, int slot, ItemStack incoming) {
+        return getMaxStackSize(incoming);
     }
 
     @Inject(method = "addResource(ILnet/minecraft/world/item/ItemStack;)I", at = @At("HEAD"), cancellable = true)
     private void stackpack$protectOccupiedSlot(int slot, ItemStack incoming, CallbackInfoReturnable<Integer> result) {
         ItemStack current = getItem(slot);
-        if (!current.isEmpty() && (current.getCount() >= stackpack$pickupLimit(incoming)
-            || !ItemStack.isSameItemSameTags(current, incoming))) {
+        if (!current.isEmpty() && (current.getCount() >= getMaxStackSize(incoming)
+            || !ItemStack.isSameItemSameComponents(current, incoming))) {
             result.setReturnValue(incoming.getCount());
         }
     }

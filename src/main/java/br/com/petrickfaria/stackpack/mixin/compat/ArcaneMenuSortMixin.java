@@ -46,8 +46,8 @@ abstract class ArcaneMenuSortMixin implements StorageSortAccess {
 
     @Override
     public List<Slot> stackpack$storageSlots() {
-        var level = playerInv.player.level;
-        if (level.isClientSide || !level.hasChunkAt(pos)) {
+        var level = playerInv.player.level();
+        if (level.isClientSide() || !level.hasChunkAt(pos)) {
             return List.of();
         }
         var chest = level.getBlockEntity(pos);
@@ -69,7 +69,7 @@ abstract class ArcaneMenuSortMixin implements StorageSortAccess {
         }
         var slots = new ArrayList<Slot>(capacity);
         for (int index = 0; index < capacity; index++) {
-            Slot slot = new Slot(contents, index, 0, 0);
+            Slot slot = new Slot(contents, index, 0, 0, Slot.Section.CONTAINER);
             ContextualSlot.of(slot).stackpack$markStorageView();
             slots.add(slot);
         }

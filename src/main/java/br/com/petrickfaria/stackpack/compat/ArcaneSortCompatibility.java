@@ -46,13 +46,13 @@ public final class ArcaneSortCompatibility {
 
     private ArcaneSortCompatibility() {}
 
-    public static boolean supports(LoadingModList mods) {
-        var files = arcaneFiles(mods);
+    public static boolean supportsInstalled() {
+        var files = arcaneFiles();
         return files != null && supports(files);
     }
 
-    static boolean needsSlotAlignment(LoadingModList mods) {
-        var files = arcaneFiles(mods);
+    static boolean needsSlotAlignment() {
+        var files = arcaneFiles();
         try {
             // Apply the offset only while the upstream screen still draws the affected layout.
             return files != null && supports(files) && matches(files, SLOT_LAYOUT);
@@ -61,8 +61,8 @@ public final class ArcaneSortCompatibility {
         }
     }
 
-    private static ClassFiles arcaneFiles(LoadingModList mods) {
-        var arcane = mods.getModFileById("bausarcanos");
+    private static ClassFiles arcaneFiles() {
+        var arcane = LoadingModList.getModFileById("bausarcanos");
         return arcane == null ? null : name ->
             Files.readAllBytes(arcane.getFile().findResource(PACKAGE + name + ".class"));
     }

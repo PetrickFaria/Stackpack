@@ -6,14 +6,14 @@ import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
+import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +21,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestNamespace;
+import net.minecraftforge.gametest.GameTestDontPrefix;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
@@ -30,12 +30,12 @@ import net.minecraftforge.items.wrapper.InvWrapper;
 
 import java.util.List;
 
-@GameTestHolder(Stackpack.ID)
-@PrefixGameTestTemplate(false)
+@GameTestNamespace(Stackpack.ID)
+@GameTestDontPrefix
 public final class ExternalInventoryGameTests {
     private ExternalInventoryGameTests() {}
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void vanillaStorageUsesFiftyThroughForge(GameTestHelper helper) {
         for (var block : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.SHULKER_BOX,
             Blocks.HOPPER, Blocks.DISPENSER, Blocks.DROPPER)) {
@@ -44,15 +44,15 @@ public final class ExternalInventoryGameTests {
             checkInsertLimit(helper, itemHandler(helper, pos, null), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
 
-        var chestCart = helper.spawn(EntityType.CHEST_MINECART, new BlockPos(1, 2, 1));
-        var hopperCart = helper.spawn(EntityType.HOPPER_MINECART, new BlockPos(2, 2, 1));
-        for (Container container : List.<Container>of(chestCart, hopperCart, helper.makeMockPlayer().getEnderChestInventory())) {
+        var chestCart = helper.spawn(EntityTypes.CHEST_MINECART, new BlockPos(1, 2, 1));
+        var hopperCart = helper.spawn(EntityTypes.HOPPER_MINECART, new BlockPos(2, 2, 1));
+        for (Container container : List.<Container>of(chestCart, hopperCart, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getEnderChestInventory())) {
             checkInsertLimit(helper, new InvWrapper(container), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void brewingAndFurnaceCapsKeepTheirSlotRules(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.BREWING_STAND);
@@ -65,12 +65,12 @@ public final class ExternalInventoryGameTests {
 
         for (var block : List.of(Blocks.FURNACE, Blocks.BLAST_FURNACE, Blocks.SMOKER)) {
             helper.setBlock(pos, block);
-            Container furnace = (Container) helper.getBlockEntity(pos);
-            Player player = helper.makeMockPlayer();
+            Container furnace = (Container) helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class);
+            Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
             var menu = ((net.minecraft.world.MenuProvider) furnace).createMenu(1, player.getInventory(), player);
             player.getInventory().setItem(9, new ItemStack(Items.COAL, 150));
-            menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
+            menu.clicked(3, 0, ContainerInput.QUICK_MOVE, player);
             require(helper, furnace.getItem(1).getCount() == 50 && player.getInventory().getItem(9).getCount() == 100,
                 "Shift-click into fuel must move 50 and preserve the other 100");
             IItemHandler top = itemHandler(helper, pos, Direction.UP);
@@ -84,7 +84,7 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void genericContainerRespectsFiltersAndLegacyOverfill(GameTestHelper helper) {
         SimpleContainer storage = new SimpleContainer(2) {
             @Override
@@ -92,17 +92,17 @@ public final class ExternalInventoryGameTests {
                 return slot == 0 && stack.is(Items.ENDER_PEARL);
             }
         };
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
-        TestMenu menu = new TestMenu(player, new Slot(storage, 0, 0, 0), new Slot(storage, 1, 0, 0));
+        TestMenu menu = new TestMenu(player, new Slot(storage, 0, 0, 0, Slot.Section.CONTAINER), new Slot(storage, 1, 0, 0, Slot.Section.CONTAINER));
         menu.setCarried(new ItemStack(Items.ENDER_PEARL, 100));
-        menu.clicked(1, 0, ClickType.PICKUP, player);
+        menu.clicked(1, 0, ContainerInput.PICKUP, player);
         require(helper, storage.getItem(1).isEmpty(), "Normal click must preserve the container's filter");
-        menu.clicked(0, 0, ClickType.PICKUP, player);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
         require(helper, storage.getItem(0).getCount() == 50 && menu.getCarried().getCount() == 50,
             "Generic slot cap must apply even with a Netherite backpack");
 
-        storage.setItem(0, new ItemStack(Items.ENDER_PEARL, 60));
+        storage.getItem(0).setCount(60);
         ItemStack offered = new ItemStack(Items.ENDER_PEARL, 6);
         require(helper, new InvWrapper(storage).insertItem(0, offered, false).getCount() == 6,
             "Forge must not grow the overfilled stack");
@@ -113,7 +113,7 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void genericForgeMenuAndAutomationShareLimits(GameTestHelper helper) {
         ItemStackHandler handler = new ItemStackHandler(4) {
             @Override
@@ -131,19 +131,19 @@ public final class ExternalInventoryGameTests {
                 return slot != 0 || stack.is(Items.ENDER_PEARL);
             }
         };
-        Player player = helper.makeMockPlayer();
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         TestMenu menu = new TestMenu(player, new SlotItemHandler(handler, 0, 0, 0));
         ItemStack pearls = new ItemStack(Items.ENDER_PEARL, 150);
-        pearls.getOrCreateTag().putString("source", "fixture");
+        GameTestSupport.putMarker(pearls, "source", "fixture");
         player.getInventory().setItem(0, pearls);
-        menu.clicked(1, 0, ClickType.QUICK_MOVE, player);
+        menu.clicked(1, 0, ContainerInput.QUICK_MOVE, player);
         require(helper, handler.getStackInSlot(0).getCount() == 50 && player.getInventory().getItem(0).getCount() == 100
-            && ItemStack.isSameItemSameTags(pearls, handler.getStackInSlot(0)),
+            && ItemStack.isSameItemSameComponents(pearls, handler.getStackInSlot(0)),
             "Shift-click into a Forge-backed GUI must conserve tagged items and use the destination limit");
         require(helper, handler.extractItem(0, 1, false).getCount() == 1, "Automation must extract from a full slot");
         menu.setCarried(pearls.copy());
-        menu.clicked(0, 0, ClickType.PICKUP, player);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
         require(helper, handler.getStackInSlot(0).getCount() == 50 && menu.getCarried().getCount() == 99,
             "Normal click must merge exactly one beyond the native limit of 16");
 
@@ -155,7 +155,7 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void standardHandlerProductionWaitsAndTransportConservesItems(GameTestHelper helper) {
         ItemStackHandler machine = new ItemStackHandler(3) {
             @Override
@@ -189,11 +189,11 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(structure = "empty")
     public static void legacyForgeStorageRedistributesWithoutLosingTags(GameTestHelper helper) {
         ItemStackHandler storage = new ItemStackHandler(3);
         ItemStack original = new ItemStack(Items.ENDER_PEARL, 110);
-        original.getOrCreateTag().putString("source", "legacy");
+        GameTestSupport.putMarker(original, "source", "legacy");
         storage.setStackInSlot(0, original.copy());
         ItemStack partial = original.copy();
         partial.setCount(45);
@@ -207,17 +207,18 @@ public final class ExternalInventoryGameTests {
         EmergencyStorage.normalizeLegacyHandler(storage);
         require(helper, storage.getStackInSlot(0).getCount() == 55 && storage.getStackInSlot(2).getCount() == 50,
             "A free slot must take 50 without deleting the final surplus");
-        ItemStackHandler reloaded = new ItemStackHandler();
-        reloaded.deserializeNBT(storage.serializeNBT());
+        ItemStackHandler reloaded = new ItemStackHandler(storage.getSlots());
+        var registries = helper.getLevel().registryAccess();
+        reloaded.deserializeNBT(registries, storage.serializeNBT(registries));
         for (int slot = 0; slot < storage.getSlots(); slot++) {
             require(helper, ItemStack.matches(storage.getStackInSlot(slot), reloaded.getStackInSlot(slot))
-                && ItemStack.isSameItemSameTags(original, reloaded.getStackInSlot(slot)), "Save/load must keep counts and tags");
+                && ItemStack.isSameItemSameComponents(original, reloaded.getStackInSlot(slot)), "Save/load must keep counts and tags");
         }
         helper.succeed();
     }
 
     private static IItemHandler itemHandler(GameTestHelper helper, BlockPos pos, Direction side) {
-        return helper.getBlockEntity(pos).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+        return helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
             .orElseThrow(() -> new IllegalStateException("Missing item capability"));
     }
 
@@ -245,7 +246,7 @@ public final class ExternalInventoryGameTests {
                 addSlot(destination);
             }
             destinationCount = destinations.length;
-            addSlot(new Slot(player.getInventory(), 0, 0, 0));
+            addSlot(new Slot(player.getInventory(), 0, 0, 0, Slot.Section.CONTAINER));
         }
 
         @Override

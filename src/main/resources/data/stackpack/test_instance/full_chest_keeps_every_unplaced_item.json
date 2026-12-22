@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:full_chest_keeps_every_unplaced_item",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

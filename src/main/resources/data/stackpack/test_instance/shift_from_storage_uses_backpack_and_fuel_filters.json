@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:shift_from_storage_uses_backpack_and_fuel_filters",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

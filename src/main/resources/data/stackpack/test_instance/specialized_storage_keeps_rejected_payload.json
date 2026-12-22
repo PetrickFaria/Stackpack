@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:specialized_storage_keeps_rejected_payload",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

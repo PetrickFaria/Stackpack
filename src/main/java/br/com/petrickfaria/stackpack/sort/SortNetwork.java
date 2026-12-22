@@ -3,40 +3,42 @@ package br.com.petrickfaria.stackpack.sort;
 import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.client.SortButtonEvents;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.SimpleChannel;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.WeakHashMap;
-import java.util.function.Supplier;
 
 public final class SortNetwork {
-    private static final String VERSION = "1";
     private static final int COOLDOWN_TICKS = 5;
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        new ResourceLocation(Stackpack.ID, "inventory_sort"), () -> VERSION, VERSION::equals, VERSION::equals);
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(
+        Identifier.fromNamespaceAndPath(Stackpack.ID, "inventory_sort")).networkProtocolVersion(2).simpleChannel();
     private static final Map<ServerPlayer, Long> LAST_SORT = new WeakHashMap<>();
 
     private SortNetwork() {}
 
     public static void register() {
-        CHANNEL.registerMessage(0, Request.class, Request::encode, Request::decode, Request::handle,
-            Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(1, Response.class, (message, buffer) -> {}, buffer -> new Response(), Response::handle,
-            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.messageBuilder(Request.class, 0, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(Request::encode)
+            .decoder(Request::decode)
+            .consumerMainThread(Request::handle)
+            .add();
+        CHANNEL.messageBuilder(Response.class, 1, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder((message, buffer) -> {})
+            .decoder(buffer -> new Response())
+            .consumerMainThread(Response::handle)
+            .add().build();
     }
 
     public static void request(AbstractContainerMenu menu, boolean hotbar, long locked) {
-        CHANNEL.sendToServer(new Request(menu.containerId, menu.getStateId(), hotbar, locked, storageSelection(menu)));
+        CHANNEL.send(new Request(menu.containerId, menu.getStateId(), hotbar, locked, storageSelection(menu)),
+            PacketDistributor.SERVER.noArg());
     }
 
     public static boolean trySort(ServerPlayer player, int menuId, int stateId, boolean hotbar, long locked) {
@@ -49,7 +51,7 @@ public final class SortNetwork {
         if (menu.containerId != menuId || menu.getStateId() != stateId || selection != storageSelection(menu)) {
             return false;
         }
-        long tick = player.getLevel().getGameTime();
+        long tick = player.level().getGameTime();
         Long last = LAST_SORT.get(player);
         if (last != null && tick >= last && tick - last < COOLDOWN_TICKS) {
             return false;
@@ -82,28 +84,23 @@ public final class SortNetwork {
             return new Request(menuId, stateId, hotbar, locked, buffer.isReadable() ? buffer.readVarInt() : 0);
         }
 
-        void handle(Supplier<NetworkEvent.Context> context) {
-            NetworkEvent.Context network = context.get();
-            network.enqueueWork(() -> {
-                ServerPlayer player = network.getSender();
-                if (player != null) {
-                    try {
-                        trySort(player, menuId, stateId, hotbar, locked, selection);
-                    } finally {
-                        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Response());
-                    }
+        void handle(CustomPayloadEvent.Context context) {
+            ServerPlayer player = context.getSender();
+            if (player != null) {
+                try {
+                    trySort(player, menuId, stateId, hotbar, locked, selection);
+                } finally {
+                    CHANNEL.send(new Response(), PacketDistributor.PLAYER.with(player));
                 }
-            });
-            network.setPacketHandled(true);
+            }
         }
     }
 
     private record Response() {
-        void handle(Supplier<NetworkEvent.Context> context) {
-            NetworkEvent.Context network = context.get();
-            network.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> SortButtonEvents::complete));
-            network.setPacketHandled(true);
+        void handle(CustomPayloadEvent.Context context) {
+            if (context.isClientSide()) {
+                SortButtonEvents.complete();
+            }
         }
     }
 }

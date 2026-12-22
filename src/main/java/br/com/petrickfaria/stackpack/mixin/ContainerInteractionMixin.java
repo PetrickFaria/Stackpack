@@ -3,12 +3,13 @@ package br.com.petrickfaria.stackpack.mixin;
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
+import br.com.petrickfaria.stackpack.stack.StorageView;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +17,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -32,8 +32,10 @@ abstract class ContainerInteractionMixin {
         if (menuType != null && menuType != MenuType.ANVIL && menuType != MenuType.SMITHING
             && menuType != MenuType.GRINDSTONE && menuType != MenuType.LOOM && menuType != MenuType.CARTOGRAPHY_TABLE
             && menuType != MenuType.ENCHANTMENT && menuType != MenuType.BEACON && menuType != MenuType.STONECUTTER
-            && slot.container.getClass() == SimpleContainer.class) {
+            && slot.getSection() == Slot.Section.CONTAINER && slot.container instanceof SimpleContainer
+            && StackLimits.isConventionalContainer(slot.container)) {
             ContextualSlot.of(slot).stackpack$markStorageView();
+            ((StorageView) slot.container).stackpack$markPhysical();
         }
     }
 
@@ -51,9 +53,9 @@ abstract class ContainerInteractionMixin {
     }
 
     @Inject(method = "doClick", at = @At("HEAD"), cancellable = true)
-    private void stackpack$limitSwap(int index, int button, ClickType type, Player player, CallbackInfo callback) {
+    private void stackpack$limitSwap(int index, int button, ContainerInput type, Player player, CallbackInfo callback) {
         AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
-        if (type != ClickType.SWAP || index < 0 || index >= menu.slots.size()
+        if (type != ContainerInput.SWAP || index < 0 || index >= menu.slots.size()
             || !(Inventory.isHotbarSlot(button) || button == Inventory.SLOT_OFFHAND)) {
             return;
         }
@@ -68,7 +70,7 @@ abstract class ContainerInteractionMixin {
 
         callback.cancel();
         ItemStack destination = inventory.getItem(button);
-        if (destination == stored || (!destination.isEmpty() && !ItemStack.isSameItemSameTags(destination, stored))) {
+        if (destination == stored || (!destination.isEmpty() && !ItemStack.isSameItemSameComponents(destination, stored))) {
             return;
         }
         int room = capacity - destination.getCount();
@@ -84,10 +86,10 @@ abstract class ContainerInteractionMixin {
         inventory.setChanged();
     }
 
-    @Redirect(method = "doClick", at = @At(value = "INVOKE", ordinal = 2,
-        target = "Lnet/minecraft/world/item/ItemStack;copy()Lnet/minecraft/world/item/ItemStack;"))
-    private ItemStack stackpack$cloneWithoutEmergencyContents(ItemStack original) {
-        ItemStack copy = original.copy();
+    @Redirect(method = "doClick", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/inventory/Slot;safeClone(Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/item/ItemStack;"))
+    private ItemStack stackpack$cloneWithoutEmergencyContents(Slot slot, Player player) {
+        ItemStack copy = slot.safeClone(player);
         if (copy.getItem() instanceof BackpackItem) {
             EmergencyStorage.clearPayload(copy);
         }
@@ -100,21 +102,15 @@ abstract class ContainerInteractionMixin {
         return StackLimits.forItem(stack.getMaxStackSize(), StackLimits.MAXIMUM);
     }
 
-    @ModifyArg(method = "doClick", index = 0, at = @At(value = "INVOKE", ordinal = 1,
-        target = "Lnet/minecraft/world/item/ItemStack;setCount(I)V"))
-    private int stackpack$nonnegativeCarriedRemainder(int remainder) {
-        return Math.max(0, remainder);
-    }
-
-    @Redirect(method = "doClick", at = @At(value = "INVOKE", ordinal = 3,
+    @Redirect(method = "doClick", at = @At(value = "INVOKE", ordinal = 2,
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
-    private int stackpack$doubleClickLimit(ItemStack stack, int slot, int button, ClickType type, Player player) {
+    private int stackpack$doubleClickLimit(ItemStack stack, int slot, int button, ContainerInput type, Player player) {
         return StackLimits.forItem(stack.getMaxStackSize(), player.getInventory().getMaxStackSize());
     }
 
-    @Redirect(method = "doClick", at = @At(value = "INVOKE", ordinal = 5,
+    @Redirect(method = "doClick", at = @At(value = "INVOKE", ordinal = 4,
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
-    private int stackpack$doubleClickRemainder(ItemStack stack, int slot, int button, ClickType type, Player player) {
+    private int stackpack$doubleClickRemainder(ItemStack stack, int slot, int button, ContainerInput type, Player player) {
         return stackpack$doubleClickLimit(stack, slot, button, type, player);
     }
 }

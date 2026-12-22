@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:legacy_player_remainder_survives_save",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

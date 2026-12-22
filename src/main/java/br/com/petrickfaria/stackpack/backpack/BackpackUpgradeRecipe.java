@@ -1,50 +1,65 @@
 package br.com.petrickfaria.stackpack.backpack;
 
-import com.google.gson.JsonObject;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.level.Level;
 
-final class BackpackUpgradeRecipe extends ShapedRecipe {
-    private BackpackUpgradeRecipe(ShapedRecipe shaped) {
-        super(shaped.getId(), shaped.getGroup(), shaped.getWidth(), shaped.getHeight(),
-            shaped.getIngredients(), shaped.getResultItem());
+import java.util.List;
+
+record BackpackUpgradeRecipe(ShapedRecipe shaped) implements CraftingRecipe {
+    static final RecipeSerializer<BackpackUpgradeRecipe> SERIALIZER = new RecipeSerializer<>(
+        ShapedRecipe.MAP_CODEC.xmap(BackpackUpgradeRecipe::new, BackpackUpgradeRecipe::shaped),
+        ShapedRecipe.STREAM_CODEC.map(BackpackUpgradeRecipe::new, BackpackUpgradeRecipe::shaped));
+
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        return shaped.matches(input, level);
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer grid) {
-        ItemStack result = super.assemble(grid);
-        for (int slot = 0; slot < grid.getContainerSize(); slot++) {
-            ItemStack ingredient = grid.getItem(slot);
+    public ItemStack assemble(CraftingInput input) {
+        ItemStack result = shaped.assemble(input);
+        for (ItemStack ingredient : input.items()) {
             if (ingredient.getItem() instanceof BackpackItem) {
-                CompoundTag data = ingredient.save(new CompoundTag());
-                data.putString("id", ForgeRegistries.ITEMS.getKey(result.getItem()).toString());
-                data.putByte("Count", (byte) 1);
-                return ItemStack.of(data);
+                return ingredient.transmuteCopy(result.getItem(), 1);
             }
         }
         return result;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return Backpacks.UPGRADE.get();
+    public RecipeSerializer<BackpackUpgradeRecipe> getSerializer() {
+        return SERIALIZER;
     }
 
-    static final class Serializer extends ShapedRecipe.Serializer {
-        @Override
-        public ShapedRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return new BackpackUpgradeRecipe(super.fromJson(id, json));
-        }
+    @Override
+    public String group() {
+        return shaped.group();
+    }
 
-        @Override
-        public ShapedRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-            return new BackpackUpgradeRecipe(super.fromNetwork(id, buffer));
-        }
+    @Override
+    public boolean showNotification() {
+        return shaped.showNotification();
+    }
+
+    @Override
+    public CraftingBookCategory category() {
+        return shaped.category();
+    }
+
+    @Override
+    public PlacementInfo placementInfo() {
+        return shaped.placementInfo();
+    }
+
+    @Override
+    public List<RecipeDisplay> display() {
+        return shaped.display();
     }
 }
