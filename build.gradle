@@ -9,9 +9,11 @@ version = providers.gradleProperty('mod_version').get()
 def minecraftVersion = providers.gradleProperty('minecraft_version').get()
 def forgeVersion = providers.gradleProperty('forge_version').get()
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 minecraft {
+    mappings channel: 'official', version: minecraftVersion
+
     runs {
         configureEach {
             workingDir = layout.projectDirectory.dir("run-${name}")
@@ -39,7 +41,7 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.5'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
