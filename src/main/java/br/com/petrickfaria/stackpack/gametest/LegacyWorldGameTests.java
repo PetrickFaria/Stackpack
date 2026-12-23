@@ -1,6 +1,5 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
@@ -18,18 +17,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraftforge.gametest.GameTest;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.gametest.GameTestNamespace;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class LegacyWorldGameTests {
     private static final int LEGACY_VERSION = 3120;
 
     private LegacyWorldGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void migratesLegacyPlayer(GameTestHelper helper) {
         CompoundTag savedPlayer = new CompoundTag();
         var dirt = legacyStack("minecraft:dirt", 150);
@@ -65,7 +58,6 @@ public final class LegacyWorldGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void migratesLegacyBackpackOnDisk(GameTestHelper helper) {
         var sword = legacyStack("minecraft:diamond_sword", 1);
         var enchantment = new CompoundTag();
@@ -104,7 +96,6 @@ public final class LegacyWorldGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void keepsUnreadableLegacyPayload(GameTestHelper helper) {
         var raw = legacyBackpack(legacyStack("minecraft:dirt", 150), legacyStack("unavailable_mod:lost_item", 1));
         ItemStack first = GameTestSupport.loadStack(helper, raw);
@@ -127,17 +118,25 @@ public final class LegacyWorldGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void migratesLegacyForgeRecoveryOnce(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
+        var saved = new CompoundTag();
+        saved.put("StackpackBackpack", GameTestSupport.saveStack(helper, new ItemStack(Backpacks.NETHERITE.get())));
         var persisted = new CompoundTag();
         persisted.put("StackpackLegacyRecovery", list(legacyStack("minecraft:dirt", 150)));
-        player.getPersistentData().put("PlayerPersisted", persisted);
+        var forgeData = new CompoundTag();
+        forgeData.put("PlayerPersisted", persisted);
+        saved.put("ForgeData", forgeData);
+        player.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), saved));
+        persisted = player.getPersistentData().getCompoundOrEmpty("PlayerPersisted");
+        helper.assertTrue(persisted.contains("StackpackLegacyRecovery"), "NeoForge must read Stackpack's pending Forge recovery");
         EmergencyStorage.recoverLegacy(player, true);
-        EmergencyStorage.recoverLegacy(player, false);
-        helper.assertTrue(!persisted.contains("StackpackLegacyRecovery") && player.getInventory().getItem(0).getCount() == 150
-            && player.getInventory().getItem(1).isEmpty(), "Forge's old overflow must be granted exactly once");
+        Player reloaded = helper.makeMockPlayer(GameType.SURVIVAL);
+        GameTestSupport.copyPlayerData(player, reloaded);
+        EmergencyStorage.recoverLegacy(reloaded, false);
+        helper.assertTrue(!reloaded.getPersistentData().getCompoundOrEmpty("PlayerPersisted").contains("StackpackLegacyRecovery")
+            && reloaded.getInventory().getItem(0).getCount() == 150 && reloaded.getInventory().getItem(1).isEmpty(),
+            "Forge's old overflow must be granted exactly once, including after a save and reload");
 
         var unavailable = list(legacyStack("minecraft:stone", 128), legacyStack("unavailable_mod:lost_item", 1));
         persisted.put("StackpackLegacyRecovery", unavailable);

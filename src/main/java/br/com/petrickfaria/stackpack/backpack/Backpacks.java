@@ -11,17 +11,18 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.List;
 
 public final class Backpacks {
-    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Stackpack.ID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Stackpack.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPES =
-        DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, Stackpack.ID);
+        DeferredRegister.create(Registries.RECIPE_SERIALIZER, Stackpack.ID);
 
     private static final DeferredRegister<CreativeModeTab> TABS =
         DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Stackpack.ID);
@@ -29,27 +30,27 @@ public final class Backpacks {
     private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
         DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, Stackpack.ID);
 
-    public static final RegistryObject<DataComponentType<List<ItemStack>>> EMERGENCY_ITEMS =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> EMERGENCY_ITEMS =
         COMPONENTS.register("emergency_items", () -> DataComponentType.<List<ItemStack>>builder()
             .persistent(Codec.lazyInitialized(() -> ItemStack.CODEC.listOf()))
             .networkSynchronized(StreamCodec.of((buffer, contents) -> {}, buffer -> List.of()))
             .build());
 
-    public static final RegistryObject<DataComponentType<Long>> EMERGENCY_COUNT =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> EMERGENCY_COUNT =
         COMPONENTS.register("emergency_count", () -> DataComponentType.<Long>builder()
             .persistent(Codec.LONG)
             .networkSynchronized(ByteBufCodecs.VAR_LONG)
             .build());
 
-    public static final RegistryObject<BackpackItem> LEATHER = register("leather_backpack", 25, new Item.Properties());
-    public static final RegistryObject<BackpackItem> IRON = register("iron_backpack", 50, new Item.Properties());
-    public static final RegistryObject<BackpackItem> GOLD = register("gold_backpack", 75, new Item.Properties());
-    public static final RegistryObject<BackpackItem> EMERALD = register("emerald_backpack", 100, new Item.Properties());
-    public static final RegistryObject<BackpackItem> DIAMOND = register("diamond_backpack", 125, new Item.Properties());
-    public static final RegistryObject<BackpackItem> NETHERITE =
+    public static final DeferredHolder<Item, BackpackItem> LEATHER = register("leather_backpack", 25, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> IRON = register("iron_backpack", 50, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> GOLD = register("gold_backpack", 75, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> EMERALD = register("emerald_backpack", 100, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> DIAMOND = register("diamond_backpack", 125, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> NETHERITE =
         register("netherite_backpack", 150, new Item.Properties().fireResistant());
 
-    public static final RegistryObject<CreativeModeTab> TAB = TABS.register(Stackpack.ID, () ->
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register(Stackpack.ID, () ->
         CreativeModeTab.builder()
             .title(Component.translatable("itemGroup." + Stackpack.ID))
             .icon(() -> new ItemStack(LEATHER.get()))
@@ -63,19 +64,19 @@ public final class Backpacks {
             })
             .build());
 
-    static final RegistryObject<RecipeSerializer<BackpackUpgradeRecipe>> UPGRADE =
+    static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BackpackUpgradeRecipe>> UPGRADE =
         RECIPES.register("backpack_upgrade", () -> BackpackUpgradeRecipe.SERIALIZER);
 
     private Backpacks() {}
 
-    public static void register(BusGroup bus) {
+    public static void register(IEventBus bus) {
         ITEMS.register(bus);
         RECIPES.register(bus);
         TABS.register(bus);
         COMPONENTS.register(bus);
     }
 
-    private static RegistryObject<BackpackItem> register(String id, int capacity, Item.Properties properties) {
-        return ITEMS.register(id, () -> new BackpackItem(capacity, properties.setId(ITEMS.key(id))));
+    private static DeferredHolder<Item, BackpackItem> register(String id, int capacity, Item.Properties properties) {
+        return ITEMS.register(id, () -> new BackpackItem(capacity, properties.setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Stackpack.ID, id)))));
     }
 }

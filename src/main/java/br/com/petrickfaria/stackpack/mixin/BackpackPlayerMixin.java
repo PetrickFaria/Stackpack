@@ -2,6 +2,8 @@ package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.backpack.BackpackEquipment;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
+import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -39,6 +41,8 @@ abstract class BackpackPlayerMixin implements BackpackWearer {
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void stackpack$load(ValueInput input, CallbackInfo callback) {
         stackpack$getBackpack().restore(input.read(STACKPACK_BACKPACK, ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        input.read("ForgeData", CompoundTag.CODEC)
+            .ifPresent(data -> EmergencyStorage.importForgeRecovery((Player) (Object) this, data));
     }
 
     @Inject(method = "dropEquipment", at = @At("TAIL"))

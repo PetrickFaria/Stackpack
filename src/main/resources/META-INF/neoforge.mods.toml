@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[61,62)"
+loaderVersion = "[4,)"
 license = "All Rights Reserved"
 
 [[mods]]
@@ -9,16 +9,19 @@ displayName = "Stackpack"
 authors = "Petrick Faria"
 description = "Expande o limite de empilhamento do inventário com mochilas equipáveis."
 
+[[mixins]]
+config = "stackpack.mixins.json"
+
 [[dependencies.stackpack]]
-modId = "forge"
-mandatory = true
-versionRange = "[61.2.6,62)"
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},21.12)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.stackpack]]
 modId = "minecraft"
-mandatory = true
-versionRange = "[1.21.11]"
+type = "required"
+versionRange = "[${minecraft_version}]"
 ordering = "NONE"
 side = "BOTH"

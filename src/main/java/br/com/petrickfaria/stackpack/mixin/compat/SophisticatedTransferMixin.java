@@ -4,7 +4,7 @@ import br.com.petrickfaria.stackpack.sort.StorageSortAccess;
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
 import br.com.petrickfaria.stackpack.stack.HandlerSlotLimits;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;

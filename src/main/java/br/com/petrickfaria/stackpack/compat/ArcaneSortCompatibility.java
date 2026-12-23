@@ -1,6 +1,6 @@
 package br.com.petrickfaria.stackpack.compat;
 
-import net.minecraftforge.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
@@ -9,7 +9,6 @@ import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Comparator;
@@ -62,9 +61,16 @@ public final class ArcaneSortCompatibility {
     }
 
     private static ClassFiles arcaneFiles() {
-        var arcane = LoadingModList.get().getModFileById("bausarcanos");
-        return arcane == null ? null : name ->
-            Files.readAllBytes(arcane.getFile().findResource(PACKAGE + name + ".class"));
+        var arcane = FMLLoader.getCurrent().getLoadingModList().getModFileById("bausarcanos");
+        return arcane == null ? null : name -> {
+            var resource = arcane.getFile().getContents().get(PACKAGE + name + ".class");
+            if (resource == null) {
+                throw new IOException("Missing Arcane Chests class: " + name);
+            }
+            try (var input = resource.open()) {
+                return input.readAllBytes();
+            }
+        };
     }
 
     static boolean supports(ClassFiles files) {

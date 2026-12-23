@@ -6,39 +6,35 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.network.ChannelBuilder;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.SimpleChannel;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class SortNetwork {
     private static final int COOLDOWN_TICKS = 5;
-    private static final SimpleChannel CHANNEL = ChannelBuilder.named(
-        Identifier.fromNamespaceAndPath(Stackpack.ID, "inventory_sort")).networkProtocolVersion(2).simpleChannel();
     private static final Map<ServerPlayer, Long> LAST_SORT = new WeakHashMap<>();
 
     private SortNetwork() {}
 
-    public static void register() {
-        CHANNEL.messageBuilder(Request.class, 0, NetworkDirection.PLAY_TO_SERVER)
-            .encoder(Request::encode)
-            .decoder(Request::decode)
-            .consumerMainThread(Request::handle)
-            .add();
-        CHANNEL.messageBuilder(Response.class, 1, NetworkDirection.PLAY_TO_CLIENT)
-            .encoder((message, buffer) -> {})
-            .decoder(buffer -> new Response())
-            .consumerMainThread(Response::handle)
-            .add().build();
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("4")
+            .playToServer(Request.TYPE, Request.CODEC, Request::handle)
+            .playToClient(Response.TYPE, Response.CODEC);
+    }
+
+    public static void registerClient(RegisterClientPayloadHandlersEvent event) {
+        event.register(Response.TYPE, (message, context) -> SortButtonEvents.complete());
     }
 
     public static void request(AbstractContainerMenu menu, boolean hotbar, long locked) {
-        CHANNEL.send(new Request(menu.containerId, menu.getStateId(), hotbar, locked, storageSelection(menu)),
-            PacketDistributor.SERVER.noArg());
+        ClientPacketDistributor.sendToServer(new Request(menu.containerId, menu.getStateId(), hotbar, locked,
+            storageSelection(menu)));
     }
 
     public static boolean trySort(ServerPlayer player, int menuId, int stateId, boolean hotbar, long locked) {
@@ -64,7 +60,15 @@ public final class SortNetwork {
         return menu instanceof StorageSortAccess storage ? storage.stackpack$storageSelection() : 0;
     }
 
-    private record Request(int menuId, int stateId, boolean hotbar, long locked, int selection) {
+    private record Request(int menuId, int stateId, boolean hotbar, long locked, int selection) implements CustomPacketPayload {
+        private static final Type<Request> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Stackpack.ID, "inventory_sort"));
+        private static final StreamCodec<FriendlyByteBuf, Request> CODEC = StreamCodec.ofMember(Request::encode, Request::decode);
+
+        @Override
+        public Type<Request> type() {
+            return TYPE;
+        }
+
         void encode(FriendlyByteBuf buffer) {
             buffer.writeVarInt(menuId);
             buffer.writeVarInt(stateId);
@@ -84,23 +88,25 @@ public final class SortNetwork {
             return new Request(menuId, stateId, hotbar, locked, buffer.isReadable() ? buffer.readVarInt() : 0);
         }
 
-        void handle(CustomPayloadEvent.Context context) {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
+        void handle(IPayloadContext context) {
+            if (context.player() instanceof ServerPlayer player) {
                 try {
                     trySort(player, menuId, stateId, hotbar, locked, selection);
                 } finally {
-                    CHANNEL.send(new Response(), PacketDistributor.PLAYER.with(player));
+                    context.reply(Response.INSTANCE);
                 }
             }
         }
     }
 
-    private record Response() {
-        void handle(CustomPayloadEvent.Context context) {
-            if (context.isClientSide()) {
-                SortButtonEvents.complete();
-            }
+    private record Response() implements CustomPacketPayload {
+        private static final Type<Response> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Stackpack.ID, "inventory_sort_result"));
+        private static final Response INSTANCE = new Response();
+        private static final StreamCodec<FriendlyByteBuf, Response> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<Response> type() {
+            return TYPE;
         }
     }
 }

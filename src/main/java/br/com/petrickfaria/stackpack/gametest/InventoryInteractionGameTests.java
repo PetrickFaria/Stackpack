@@ -1,10 +1,8 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,16 +13,11 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class InventoryInteractionGameTests {
     private InventoryInteractionGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void dragUsesChestCapacity(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ChestMenu menu = ChestMenu.threeRows(0, player.getInventory());
@@ -42,7 +35,6 @@ public final class InventoryInteractionGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void doubleClickUsesWearerCapacity(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
@@ -58,7 +50,6 @@ public final class InventoryInteractionGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void overfullSlotDoesNotMoveItemsOutOnInsert(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ChestMenu menu = ChestMenu.threeRows(0, player.getInventory());
@@ -72,7 +63,6 @@ public final class InventoryInteractionGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void automationWrapperConservesPearls(GameTestHelper helper) {
         BlockPos position = new BlockPos(1, 1, 1);
         helper.setBlock(position, Blocks.CHEST);
@@ -90,7 +80,6 @@ public final class InventoryInteractionGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void hopperTickTransfersBeyondVanillaSixteen(GameTestHelper helper) {
         BlockPos hopperPosition = new BlockPos(1, 1, 1);
         BlockPos chestPosition = hopperPosition.above();
@@ -113,7 +102,6 @@ public final class InventoryInteractionGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void hotbarAndOffhandSwapConserveExcess(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ChestMenu menu = ChestMenu.threeRows(0, player.getInventory());
@@ -132,7 +120,6 @@ public final class InventoryInteractionGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void rightClickSplitsAndLeftClickPreservesRemainder(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ChestMenu menu = ChestMenu.threeRows(0, player.getInventory());

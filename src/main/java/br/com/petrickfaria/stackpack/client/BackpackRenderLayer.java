@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(
@@ -75,7 +75,7 @@ final class BackpackRenderLayer extends RenderLayer<AvatarRenderState, PlayerMod
             return;
         }
 
-        String name = ForgeRegistries.ITEMS.getKey(equipped.getItem()).getPath();
+        String name = BuiltInRegistries.ITEM.getKey(equipped.getItem()).getPath();
         Identifier texture = Identifier.fromNamespaceAndPath(Stackpack.ID, "textures/entity/backpack/" + name + ".png");
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);

@@ -1,0 +1,160 @@
+name: Build and publish Stackpack for NeoForge
+
+on:
+  push:
+    branches: ['port/neoforge-1.21.11']
+    tags: ['v4.*-mc1.21.11-neoforge']
+  pull_request:
+    branches: ['port/neoforge-1.21.11']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Validate resources
+        run: |
+          python3 - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+
+          resources = Path('src/main/resources')
+          for path in sorted([*resources.rglob('*.json'), *resources.rglob('*.mcmeta')]):
+              print(path)
+              json.loads(path.read_text(encoding='utf-8'))
+          mods = resources / 'META-INF' / 'neoforge.mods.toml'
+          tomllib.loads(mods.read_text(encoding='utf-8'))
+          PY
+      - name: Build and run unit and NeoForge GameTests
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain build runGameTestServer 2>&1 | tee gametests.log
+          python3 - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          definitions = Path('src/main/resources/data/stackpack/test_instance')
+          expected = {f'stackpack:{path.stem}' for path in definitions.glob('*.json')
+                      if not json.loads(path.read_text(encoding='utf-8')).get('manual_only')}
+          report = ET.parse('run-gameTestServer/gametests.xml')
+          cases = list(report.iter('testcase'))
+          assert expected and {case.get('name') for case in cases} == expected
+          assert all(case.find(status) is None for case in cases for status in ('failure', 'error', 'skipped'))
+          print(f'{len(expected)} Stackpack GameTests passed.')
+          PY
+      - name: Save test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: validation-reports
+          path: |
+            build/test-results/test/
+            gametests.log
+            run-gameTestServer/gametests.xml
+          if-no-files-found: ignore
+      - name: Verify JAR version and calculate SHA-256
+        id: jar
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          properties = Path('gradle.properties').read_text(encoding='utf-8')
+          versions = re.findall(r'^mod_version[ \t]*=[ \t]*(\S+)[ \t]*$', properties, re.MULTILINE)
+          if len(versions) != 1 or not re.fullmatch(r'(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}', versions[0]):
+              raise SystemExit('gradle.properties must define one mod_version in MAJOR.MINOR.PATCH format.')
+          version = versions[0]
+          minecraft, = re.findall(r'^minecraft_version=(\S+)$', properties, re.MULTILINE)
+          neoforge, = re.findall(r'^neoforge_version=(\S+)$', properties, re.MULTILINE)
+          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != f'v{version}-mc{minecraft}-neoforge':
+              raise SystemExit(f'The tag must be v{version}-mc{minecraft}-neoforge to match the Gradle properties.')
+
+          jar = Path('build/libs') / f'stackpack-{version}-mc{minecraft}-neoforge.jar'
+          with ZipFile(jar) as archive:
+              metadata = tomllib.loads(archive.read('META-INF/neoforge.mods.toml').decode('utf-8'))
+              mod = next(entry for entry in metadata['mods'] if entry['modId'] == 'stackpack')
+              dependencies = {entry['modId']: entry for entry in metadata['dependencies']['stackpack']}
+              assert dependencies['minecraft']['versionRange'] == f'[{minecraft}]'
+              assert dependencies['neoforge']['versionRange'].startswith(f'[{neoforge},')
+              manifest = archive.read('META-INF/MANIFEST.MF').decode('utf-8').splitlines()
+              if mod['version'] != version or f'Implementation-Version: {version}' not in manifest:
+                  raise SystemExit(f'The NeoForge metadata and manifest must both declare {version}.')
+
+          checksum = jar.with_suffix('.jar.sha256')
+          checksum.write_text(f'{hashlib.sha256(jar.read_bytes()).hexdigest()}  {jar.name}\n', encoding='utf-8')
+          print(checksum.read_text(encoding='utf-8'), end='')
+          with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as output:
+              print(f'version={version}\nminecraft={minecraft}\npath={jar}\nchecksum={checksum}', file=output)
+          PY
+      - name: Save validation JAR
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stackpack-${{ steps.jar.outputs.version }}-mc${{ steps.jar.outputs.minecraft }}-neoforge-validation-${{ github.sha }}
+          path: |
+            ${{ steps.jar.outputs.path }}
+            ${{ steps.jar.outputs.checksum }}
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish the approved NeoForge JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_BRANCH: port/neoforge-1.21.11
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          validation=$(gh api --method GET "repos/$GH_REPO/actions/runs" \
+            -f branch="$RELEASE_BRANCH" -f head_sha="$commit" -f status=success -f event=push |
+            jq -er --arg commit "$commit" --arg repo "$GH_REPO" '
+              first(.workflow_runs[] | select(.path == ".github/workflows/neoforge.yml"
+                and .head_sha == $commit and .head_repository.full_name == $repo)) | .id
+            ')
+          gh api "repos/$GH_REPO/actions/runs/$validation/jobs" | jq -e '
+            any(.jobs[]; .name == "validate" and .conclusion == "success")
+          ' >/dev/null
+
+          contents="repos/$GH_REPO/contents"
+          properties=$(gh api "$contents/gradle.properties?ref=$commit" --jq .content | base64 --decode)
+          version=$(sed -n 's/^mod_version=//p' <<<"$properties")
+          minecraft=$(sed -n 's/^minecraft_version=//p' <<<"$properties")
+          neoforge=$(sed -n 's/^neoforge_version=//p' <<<"$properties")
+          [[ "$version" =~ ^4\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$minecraft" == "1.21.11" && "$neoforge" == "21.11.48" ]]
+          [[ "$tag" == "v$version-mc$minecraft-neoforge" ]]
+          jar="stackpack-$version-mc$minecraft-neoforge.jar"
+          gh run download "$validation" --name "stackpack-$version-mc$minecraft-neoforge-validation-$commit" --dir release-assets
+          (cd release-assets && sha256sum --check "$jar.sha256")
+
+          gh api "$contents/CHANGELOG.md?ref=$commit" --jq .content | base64 --decode |
+            awk -v heading="## $version" '$0 == heading { selected = 1; next } /^## / { selected = 0 } selected' > release-notes.md
+          test -s release-notes.md
+          printf '\n[GitHub Actions](https://github.com/%s/actions/runs/%s)\n' "$GH_REPO" "$validation" >> release-notes.md
+          gh release create "$tag" "release-assets/$jar" "release-assets/$jar.sha256" \
+            --verify-tag --latest=false --title "Stackpack $version — Minecraft $minecraft / NeoForge $neoforge" --notes-file release-notes.md

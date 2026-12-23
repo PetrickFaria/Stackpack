@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin({RandomizableContainerBlockEntity.class, HopperBlockEntity.class, AbstractMinecartContainer.class,
     SimpleContainer.class})
 abstract class StorageBackpackInsertionMixin {
-    @Inject(method = "setItem", at = @At("TAIL"))
+    @Inject(method = "setItem(ILnet/minecraft/world/item/ItemStack;)V", at = @At("TAIL"))
     private void stackpack$unpackBackpack(int slot, ItemStack stack, CallbackInfo callback) {
         EmergencyStorage.afterContainerInsertion((Container) (Object) this, slot, stack);
     }

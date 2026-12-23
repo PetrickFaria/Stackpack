@@ -1,12 +1,13 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraftforge.gametest.GameTest;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -23,22 +24,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import java.util.List;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class ExternalInventoryGameTests {
     private ExternalInventoryGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void vanillaStorageUsesFiftyThroughForge(GameTestHelper helper) {
         for (var block : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST,
             Blocks.BARREL, Blocks.SHULKER_BOX,
@@ -58,7 +54,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void copperGolemRespectsDestinationLimit(GameTestHelper helper) throws ReflectiveOperationException {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.COPPER_CHEST);
@@ -83,7 +78,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void brewingAndFurnaceCapsKeepTheirSlotRules(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, Blocks.BREWING_STAND);
@@ -115,7 +109,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void genericContainerRespectsFiltersAndLegacyOverfill(GameTestHelper helper) {
         SimpleContainer storage = new SimpleContainer(2) {
             @Override
@@ -144,7 +137,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void genericForgeMenuAndAutomationShareLimits(GameTestHelper helper) {
         ItemStackHandler handler = new ItemStackHandler(4) {
             @Override
@@ -186,7 +178,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void standardHandlerProductionWaitsAndTransportConservesItems(GameTestHelper helper) {
         ItemStackHandler machine = new ItemStackHandler(3) {
             @Override
@@ -220,7 +211,6 @@ public final class ExternalInventoryGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void legacyForgeStorageRedistributesWithoutLosingTags(GameTestHelper helper) {
         ItemStackHandler storage = new ItemStackHandler(3);
         ItemStack original = new ItemStack(Items.ENDER_PEARL, 110);
@@ -240,7 +230,9 @@ public final class ExternalInventoryGameTests {
             "A free slot must take 50 without deleting the final surplus");
         ItemStackHandler reloaded = new ItemStackHandler(storage.getSlots());
         var registries = helper.getLevel().registryAccess();
-        reloaded.deserializeNBT(registries, storage.serializeNBT(registries));
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        storage.serialize(output);
+        reloaded.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, registries, output.buildResult()));
         for (int slot = 0; slot < storage.getSlots(); slot++) {
             require(helper, ItemStack.matches(storage.getStackInSlot(slot), reloaded.getStackInSlot(slot))
                 && ItemStack.isSameItemSameComponents(original, reloaded.getStackInSlot(slot)), "Save/load must keep counts and tags");
@@ -249,8 +241,9 @@ public final class ExternalInventoryGameTests {
     }
 
     private static IItemHandler itemHandler(GameTestHelper helper, BlockPos pos, Direction side) {
-        return helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
-            .orElseThrow(() -> new IllegalStateException("Missing item capability"));
+        return IItemHandler.of(java.util.Objects.requireNonNull(
+            helper.getLevel().getCapability(Capabilities.Item.BLOCK, helper.absolutePos(pos), side),
+            "Missing item capability"));
     }
 
     private static void checkInsertLimit(GameTestHelper helper, IItemHandler handler, int slot, ItemStack offer, int capacity) {

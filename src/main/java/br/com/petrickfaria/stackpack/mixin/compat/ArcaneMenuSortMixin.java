@@ -7,8 +7,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -54,17 +54,19 @@ abstract class ArcaneMenuSortMixin implements StorageSortAccess {
         if (chest == null || chest.isRemoved()) {
             return List.of();
         }
-        if (!(chest.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) instanceof InvWrapper local)) {
+        var local = level.getCapability(Capabilities.Item.BLOCK, pos, chest.getBlockState(), chest, null);
+        if (local == null) {
             return List.of();
         }
 
         Container contents = storage();
-        int exposedSlots = local.getSlots();
+        int exposedSlots = local.size();
+        boolean sameBacking = local == VanillaContainerWrapper.of(contents);
         // Local tiers expose only their current capacity. Ender chests expose zero slots to automation
         // and the menu resolves the selected channel from its owner's UUID on the server.
-        int capacity = contents == local.getInv() ? exposedSlots : contents.getContainerSize();
+        int capacity = sameBacking ? exposedSlots : contents.getContainerSize();
         if (capacity <= 0 || capacity > contents.getContainerSize()
-            || (contents != local.getInv() && (exposedSlots != 0 || channel() < 1 || channel() > 5))) {
+            || (!sameBacking && (exposedSlots != 0 || channel() < 1 || channel() > 5))) {
             return List.of();
         }
         var slots = new ArrayList<Slot>(capacity);

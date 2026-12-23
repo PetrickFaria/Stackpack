@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -97,7 +97,7 @@ public final class InventoryOrdering {
             if (stack.isEmpty()) {
                 continue;
             }
-            var key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+            var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
             if (key == null || stack.getCount() > StackLimits.MAXIMUM) {
                 return null;
             }

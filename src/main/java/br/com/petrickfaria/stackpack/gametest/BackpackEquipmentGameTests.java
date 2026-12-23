@@ -1,11 +1,9 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.BackpackSlot;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -13,17 +11,12 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class BackpackEquipmentGameTests {
     private static final int BACKPACK = 46;
 
     private BackpackEquipmentGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void equipAndRemoveEachTier(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         InventoryMenu menu = player.inventoryMenu;
@@ -48,7 +41,6 @@ public final class BackpackEquipmentGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void swapAndRejectOtherItems(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         InventoryMenu menu = player.inventoryMenu;
@@ -69,7 +61,6 @@ public final class BackpackEquipmentGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void equipmentPersistsInPlayerData(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ItemStack backpack = new ItemStack(Backpacks.NETHERITE.get());

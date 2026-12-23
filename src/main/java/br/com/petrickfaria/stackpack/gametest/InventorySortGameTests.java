@@ -1,6 +1,5 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
@@ -10,7 +9,6 @@ import br.com.petrickfaria.stackpack.sort.SortSlots;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -27,20 +25,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 
 import java.util.List;
 import java.util.UUID;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class InventorySortGameTests {
     private InventorySortGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void allShiftCountsUseFiftyAndKeepRemainder(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).restore(new ItemStack(Backpacks.NETHERITE.get()));
@@ -67,7 +60,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void shiftFromStorageUsesBackpackAndFuelFilters(GameTestHelper helper) {
         var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
             new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
@@ -110,7 +102,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void sortsPlayerAtEveryCapacityAndKeepsEquipment(GameTestHelper helper) {
         var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
             new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
@@ -141,7 +132,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void sortsHotbarOnlyWhenRequestedAndHonorsLocks(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
@@ -157,7 +147,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void ordersDifferentDataStablyAndKeepsOtherInventory(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var storage = new SimpleContainer(27);
@@ -208,7 +197,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void safelyAbortsWhenFullAndIgnoresInvalidMenus(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var storage = new SimpleContainer(27);
@@ -230,7 +218,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void realStorageMenusSortAndMachineMenusStayExcluded(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -270,7 +257,6 @@ public final class InventorySortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void physicalForgeGridSortsWhenLayoutIsDeferred(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         var handler = new ItemStackHandler(24) {};
@@ -321,7 +307,6 @@ public final class InventorySortGameTests {
         @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
     }
 
-    @GameTest(structure = "empty")
     public static void validatesCurrentMenuAndSerializesTwoPlayersAndAutomation(GameTestHelper helper) {
         var a = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortOne"));
         var b = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "SortTwo"));
@@ -336,7 +321,7 @@ public final class InventorySortGameTests {
             && !SortNetwork.trySort(a, 3, first.getStateId() + 1, false, 0), "Wrong menus and stale states must fail");
         check(helper, SortNetwork.trySort(a, 3, first.getStateId(), false, 0), "First player may sort their open menu");
         check(helper, !SortNetwork.trySort(a, 3, first.getStateId(), false, 0), "Rapid duplicate requests must be throttled");
-        var automation = new net.minecraftforge.items.wrapper.InvWrapper(chest);
+        var automation = new net.neoforged.neoforge.items.wrapper.InvWrapper(chest);
         check(helper, automation.insertItem(1, new ItemStack(Items.DIRT, 2), false).isEmpty(), "Automation can add after commit");
         check(helper, SortNetwork.trySort(b, 7, second.getStateId(), false, 0)
             && chest.getItem(0).getCount() == StackLimits.STORAGE && chest.getItem(1).getCount() == 12,

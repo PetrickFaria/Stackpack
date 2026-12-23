@@ -3,12 +3,12 @@ package br.com.petrickfaria.stackpack.backpack;
 import br.com.petrickfaria.stackpack.Stackpack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraftforge.event.entity.player.PlayerContainerEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
-@Mod.EventBusSubscriber(modid = Stackpack.ID)
+@EventBusSubscriber(modid = Stackpack.ID)
 public final class BackpackPlayerEvents {
     private BackpackPlayerEvents() {}
 

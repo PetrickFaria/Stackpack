@@ -5,7 +5,7 @@ import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.core.Direction;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,13 +26,13 @@ abstract class SidedInvWrapperLimitMixin implements HandlerSlotLimits {
             ? StackLimits.forContainer(stack, inv, targetSlot) : 0;
     }
 
-    @Redirect(method = "insertItem", at = @At(value = "INVOKE", remap = true,
+    @Redirect(method = "insertItem", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
     private int stackpack$sidedLimit(ItemStack stack, int slot, ItemStack incoming, boolean simulate) {
         return StackLimits.forContainer(stack, inv, SidedInvWrapper.getSlot(inv, slot, side));
     }
 
-    @Redirect(method = {"lambda$new$3", "lambda$new$4"}, at = @At(value = "INVOKE",
+    @Redirect(method = {"lambda$new$2", "lambda$new$3"}, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
     private int stackpack$emptySidedSlotLimit(ItemStack stack, int wrapperSlot, int inventorySlot, ItemStack incoming) {
         return StackLimits.forContainer(stack, inv, inventorySlot);

@@ -9,12 +9,18 @@ import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.transfer.resource.Resource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Limits for supported destinations. Specialized slots may lower these limits. */
 public final class StackLimits {
@@ -28,6 +34,18 @@ public final class StackLimits {
             try {
                 return type.getMethod("insertItem", int.class, ItemStack.class, boolean.class)
                     .getDeclaringClass() == ItemStackHandler.class;
+            } catch (NoSuchMethodException impossible) {
+                return false;
+            }
+        }
+    };
+
+    private static final ClassValue<Boolean> STANDARD_TRANSACTIONAL_INSERTION = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                return type.getMethod("insert", int.class, Resource.class, int.class, TransactionContext.class)
+                    .getDeclaringClass() == StacksResourceHandler.class;
             } catch (NoSuchMethodException impossible) {
                 return false;
             }
@@ -83,8 +101,24 @@ public final class StackLimits {
         return handler instanceof IItemHandlerModifiable && handler.getSlotLimit(slot.getSlotIndex()) <= 64;
     }
 
+    public static boolean isExternalHandlerSlot(ResourceHandlerSlot slot) {
+        var handler = slot.getResourceHandler();
+        if (handler instanceof PhysicalContainerAccess physical) {
+            return isConventionalContainer(physical.stackpack$container());
+        }
+        return handler.getCapacityAsLong(slotIndex(slot), ItemResource.EMPTY) <= 64;
+    }
+
+    public static int slotIndex(Slot slot) {
+        return slot instanceof ResourceSlotIndex resourceSlot ? resourceSlot.stackpack$resourceIndex() : slot.getSlotIndex();
+    }
+
+    public static boolean usesStandardInsertion(ItemStacksResourceHandler handler) {
+        return STANDARD_TRANSACTIONAL_INSERTION.get(handler.getClass());
+    }
+
     public static boolean mayPlace(Slot slot, ItemStack stack) {
-        return slot.mayPlace(stack) && (slot instanceof SlotItemHandler
+        return slot.mayPlace(stack) && (slot instanceof SlotItemHandler || slot instanceof ResourceHandlerSlot
             || slot.container.canPlaceItem(slot.getSlotIndex(), stack));
     }
 

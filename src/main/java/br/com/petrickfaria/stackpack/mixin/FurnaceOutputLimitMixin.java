@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 abstract class FurnaceOutputLimitMixin {
     @Redirect(method = "canBurn", at = @At(value = "INVOKE", ordinal = 1,
         target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"))
-    private boolean stackpack$rejectOversizedResult(ItemStack result, RegistryAccess registries,
+    private static boolean stackpack$rejectOversizedResult(ItemStack result, RegistryAccess registries,
         RecipeHolder<? extends AbstractCookingRecipe> recipe, SingleRecipeInput input, NonNullList<ItemStack> items, int capacity) {
         return result.isEmpty()
             || result.getCount() > StackLimits.forItem(result.getMaxStackSize(), Math.min(capacity, StackLimits.STORAGE));
@@ -24,7 +24,7 @@ abstract class FurnaceOutputLimitMixin {
 
     @Redirect(method = "canBurn", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
-    private int stackpack$outputLimit(ItemStack result) {
+    private static int stackpack$outputLimit(ItemStack result) {
         return StackLimits.forItem(result.getMaxStackSize(), StackLimits.STORAGE);
     }
 }

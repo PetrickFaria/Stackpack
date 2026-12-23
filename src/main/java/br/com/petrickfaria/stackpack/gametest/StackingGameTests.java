@@ -1,9 +1,7 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -18,21 +16,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class StackingGameTests {
     private static final int[] COUNTS = {10, 25, 50, 64, 75, 100, 125, 127, 128, 150};
 
     private StackingGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void diskRoundTrip(GameTestHelper helper) throws IOException {
         for (int count : COUNTS) {
             ItemStack original = taggedStack(count);
@@ -46,7 +39,6 @@ public final class StackingGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void packetRoundTrip(GameTestHelper helper) {
         for (int count : COUNTS) {
             ItemStack original = taggedStack(count);
@@ -67,7 +59,6 @@ public final class StackingGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void playerPickupSplitsIntoTen(GameTestHelper helper) {
         Inventory inventory = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getInventory();
         ItemStack pearls = taggedStack(25);
@@ -80,7 +71,6 @@ public final class StackingGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void chestQuickMoveHonorsCountAndTags(GameTestHelper helper) {
         BlockPos position = new BlockPos(1, 1, 1);
         helper.setBlock(position, Blocks.CHEST);
@@ -104,7 +94,6 @@ public final class StackingGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void hopperInsertionPreservesRemainder(GameTestHelper helper) {
         BlockPos position = new BlockPos(1, 1, 1);
         helper.setBlock(position, Blocks.HOPPER);

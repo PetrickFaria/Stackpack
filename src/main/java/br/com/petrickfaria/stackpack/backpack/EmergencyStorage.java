@@ -20,9 +20,13 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecartContainer;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.fml.util.thread.EffectiveSide;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,10 +42,28 @@ public final class EmergencyStorage {
 
     private EmergencyStorage() {}
 
+    public static void importForgeRecovery(Player player, CompoundTag forgeData) {
+        CompoundTag previous = forgeData.getCompoundOrEmpty("PlayerPersisted");
+        var recovery = previous.get(RECOVERY);
+        var legacyRecovery = previous.get(LEGACY_RECOVERY);
+        if (recovery == null && legacyRecovery == null) {
+            return;
+        }
+        CompoundTag data = player.getPersistentData();
+        CompoundTag persisted = data.getCompoundOrEmpty("PlayerPersisted");
+        if (recovery != null && !persisted.contains(RECOVERY)) {
+            persisted.put(RECOVERY, recovery.copy());
+        }
+        if (legacyRecovery != null && !persisted.contains(LEGACY_RECOVERY)) {
+            persisted.put(LEGACY_RECOVERY, legacyRecovery.copy());
+        }
+        data.put("PlayerPersisted", persisted);
+    }
+
     public static void recoverLegacy(Player player, boolean normalize) {
         Inventory inventory = player.getInventory();
-        CompoundTag forgeData = player.getPersistentData();
-        CompoundTag persisted = forgeData.getCompoundOrEmpty("PlayerPersisted");
+        CompoundTag data = player.getPersistentData();
+        CompoundTag persisted = data.getCompoundOrEmpty("PlayerPersisted");
         var ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         var codec = ItemStack.CODEC.listOf();
         var current = Optional.ofNullable(persisted.get(RECOVERY)).flatMap(tag -> codec.parse(ops, tag).result());
@@ -76,14 +98,14 @@ public final class EmergencyStorage {
         if (legacy.isPresent()) {
             persisted.remove(LEGACY_RECOVERY);
         }
-        forgeData.put("PlayerPersisted", persisted);
+        data.put("PlayerPersisted", persisted);
         inventory.setChanged();
     }
 
     public static void normalizeLegacyContainer(Container destination) {
         if (!StackLimits.isConventionalContainer(destination) || (!isGeneralStorage(destination)
             && !(destination instanceof DispenserBlockEntity)
-            && !(destination instanceof BlockEntity block && ForgeStorageBackpackEvents.isModdedStorage(block)))) {
+            && !(destination instanceof BlockEntity block && StorageBackpackEvents.isStorage(block)))) {
             return;
         }
         int capacity = StackLimits.containerSlotLimit(destination, -1);
@@ -192,6 +214,7 @@ public final class EmergencyStorage {
 
     public static void afterContainerInsertion(Container destination, int slot, ItemStack backpack) {
         if (InventoryOrdering.isApplying() || !(backpack.getItem() instanceof BackpackItem) || EffectiveSide.get().isClient()
+            || Transaction.getLifecycle() != Transaction.Lifecycle.NONE
             || destination == DEFERRED_INSERTION.get() || !isGeneralStorage(destination)
             || destination.getItem(slot) != backpack) {
             return;
@@ -219,30 +242,77 @@ public final class EmergencyStorage {
             || container instanceof CompoundContainer;
     }
 
-    static void unpackIntoHandler(IItemHandlerModifiable destination) {
-        for (int slot = 0; slot < destination.getSlots(); slot++) {
-            ItemStack backpack = destination.getStackInSlot(slot);
-            if (!(backpack.getItem() instanceof BackpackItem) || backpack.getCount() != 1) {
+    static void unpackIntoHandler(ResourceHandler<ItemResource> destination) {
+        for (int slot = 0; slot < destination.size(); slot++) {
+            ItemResource original = destination.getResource(slot);
+            if (destination.getAmountAsLong(slot) != 1 || !(original.toStack().getItem() instanceof BackpackItem)) {
                 continue;
             }
+            ItemStack backpack = original.toStack();
             List<ItemStack> stored = read(backpack);
             if (stored.isEmpty()) {
                 continue;
             }
-            boolean changed = false;
-            for (ItemStack source : stored) {
-                changed |= insertThroughHandler(destination, slot, source, false, true);
-            }
-            for (ItemStack source : stored) {
-                changed |= insertThroughHandler(destination, slot, source, true, true);
-            }
-            if (changed) {
-                // The handler owns its stacks. Replace only the backpack's payload, using its normal save callback.
-                ItemStack updated = backpack.copy();
-                write(updated, stored);
-                destination.setStackInSlot(slot, updated);
+
+            try (var transaction = Transaction.openRoot()) {
+                boolean changed = false;
+                for (boolean emptySlots : new boolean[]{false, true}) {
+                    for (ItemStack stack : stored) {
+                        changed |= insertTransactionally(destination, slot, stack, emptySlots, transaction);
+                    }
+                }
+                if (!changed || !original.equals(destination.getResource(slot)) || destination.getAmountAsLong(slot) != 1) {
+                    continue;
+                }
+                write(backpack, stored);
+                ItemResource updated = ItemResource.of(backpack);
+                // Item deposits and replacement of the original backpack commit together, or all of them roll back.
+                if (destination.extract(slot, original, 1, transaction) == 1
+                    && destination.getResource(slot).isEmpty()
+                    && destination.insert(slot, updated, 1, transaction) == 1
+                    && updated.equals(destination.getResource(slot)) && destination.getAmountAsLong(slot) == 1) {
+                    transaction.commit();
+                }
             }
         }
+    }
+
+    private static boolean insertTransactionally(ResourceHandler<ItemResource> destination, int sourceSlot,
+                                                 ItemStack stack, boolean emptySlots, TransactionContext parent) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        ItemResource resource = ItemResource.of(stack);
+        try (var probe = Transaction.open(parent)) {
+            if (destination.insert(sourceSlot, resource, 1, probe) != 0) {
+                // A handler that inserts into another slot when targeting the occupied backpack is not safe to unpack into.
+                return false;
+            }
+        }
+
+        int before = stack.getCount();
+        for (int slot = 0; slot < destination.size() && !stack.isEmpty(); slot++) {
+            var current = destination.getResource(slot);
+            if (slot == sourceSlot || current.isEmpty() != emptySlots || (!emptySlots && !resource.equals(current))) {
+                continue;
+            }
+            long capacity = Math.min(StackLimits.forItem(stack.getMaxStackSize(), StackLimits.STORAGE),
+                destination.getCapacityAsLong(slot, resource));
+            long previous = destination.getAmountAsLong(slot);
+            int offer = (int) Math.min(stack.getCount(), capacity - previous);
+            if (offer <= 0) {
+                continue;
+            }
+            try (var attempt = Transaction.open(parent)) {
+                int inserted = destination.insert(slot, resource, offer, attempt);
+                if (inserted > 0 && inserted <= offer && resource.equals(destination.getResource(slot))
+                    && destination.getAmountAsLong(slot) == previous + inserted) {
+                    attempt.commit();
+                    stack.shrink(inserted);
+                }
+            }
+        }
+        return stack.getCount() != before;
     }
 
     public static void normalizeLegacyHandler(ItemStackHandler destination) {
@@ -257,8 +327,8 @@ public final class EmergencyStorage {
             }
             ItemStack updated = current.copy();
             ItemStack excess = splitSurplus(updated, StackLimits.STORAGE);
-            boolean changed = insertThroughHandler(destination, slot, excess, false, false);
-            changed |= insertThroughHandler(destination, slot, excess, true, false);
+            boolean changed = insertThroughHandler(destination, slot, excess, false);
+            changed |= insertThroughHandler(destination, slot, excess, true);
             if (changed) {
                 updated.grow(excess.getCount());
                 destination.setStackInSlot(slot, updated);
@@ -267,10 +337,10 @@ public final class EmergencyStorage {
     }
 
     private static boolean insertThroughHandler(IItemHandlerModifiable destination, int sourceSlot,
-                                                ItemStack source, boolean emptySlots, boolean checkRouting) {
+                                                ItemStack source, boolean emptySlots) {
         int originalCount = source.getCount();
         for (int slot = 0; slot < destination.getSlots() && !source.isEmpty(); slot++) {
-            if (slot == sourceSlot || (!checkRouting && !StackLimits.isConventionalHandler(destination, slot))) {
+            if (slot == sourceSlot || !StackLimits.isConventionalHandler(destination, slot)) {
                 continue;
             }
             ItemStack current = destination.getStackInSlot(slot);
@@ -287,10 +357,6 @@ public final class EmergencyStorage {
             int simulated = offer.getCount() - destination.insertItem(slot, offer.copy(), true).getCount();
             if (simulated > 0) {
                 offer.setCount(simulated);
-                if (checkRouting && destination.insertItem(sourceSlot, offer.copy(), true).getCount() != simulated) {
-                    // This handler routes or consumes items despite targeting an occupied, incompatible slot.
-                    break;
-                }
                 int previous = current.getCount();
                 ItemStack remainder = destination.insertItem(slot, offer.copy(), false);
                 ItemStack placed = destination.getStackInSlot(slot);

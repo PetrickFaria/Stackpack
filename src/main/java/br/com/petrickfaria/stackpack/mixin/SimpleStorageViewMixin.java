@@ -18,7 +18,7 @@ abstract class SimpleStorageViewMixin implements StorageView {
         stackpack$physicalStorage = true;
     }
 
-    @Redirect(method = {"setItem", "moveItemsBetweenStacks"}, at = @At(value = "INVOKE",
+    @Redirect(method = {"setItem(ILnet/minecraft/world/item/ItemStack;Z)V", "moveItemsBetweenStacks"}, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/SimpleContainer;getMaxStackSize(Lnet/minecraft/world/item/ItemStack;)I"))
     private int stackpack$limitPhysicalWrites(SimpleContainer target, ItemStack stack) {
         return stackpack$physicalStorage ? StackLimits.forContainer(stack, target) : target.getMaxStackSize(stack);

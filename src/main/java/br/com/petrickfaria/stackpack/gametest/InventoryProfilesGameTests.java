@@ -1,28 +1,21 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.compat.InventoryProfilesSort;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class InventoryProfilesGameTests {
     private InventoryProfilesGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void sortPlanningUsesEachPlayerTierAndProtectsSpecialSlots(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.containerMenu = player.inventoryMenu;
@@ -51,7 +44,6 @@ public final class InventoryProfilesGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void sortPlanningSeparatesPlayerAndStorageAndProtectsFilters(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));

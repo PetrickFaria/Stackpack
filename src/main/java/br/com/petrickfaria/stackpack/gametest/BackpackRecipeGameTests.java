@@ -1,9 +1,7 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -19,15 +17,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class BackpackRecipeGameTests {
     private BackpackRecipeGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void leather(GameTestHelper helper) {
         CraftingContainer grid = newGrid();
         for (int slot = 0; slot < grid.getContainerSize(); slot++) {
@@ -39,27 +32,22 @@ public final class BackpackRecipeGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void iron(GameTestHelper helper) {
         shapedUpgrade(helper, Backpacks.LEATHER.get(), Items.IRON_INGOT, Backpacks.IRON.get(), 50);
     }
 
-    @GameTest(structure = "empty")
     public static void gold(GameTestHelper helper) {
         shapedUpgrade(helper, Backpacks.IRON.get(), Items.GOLD_INGOT, Backpacks.GOLD.get(), 75);
     }
 
-    @GameTest(structure = "empty")
     public static void emerald(GameTestHelper helper) {
         shapedUpgrade(helper, Backpacks.GOLD.get(), Items.EMERALD, Backpacks.EMERALD.get(), 100);
     }
 
-    @GameTest(structure = "empty")
     public static void diamond(GameTestHelper helper) {
         shapedUpgrade(helper, Backpacks.EMERALD.get(), Items.DIAMOND, Backpacks.DIAMOND.get(), 125);
     }
 
-    @GameTest(structure = "empty")
     public static void netherite(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         SmithingMenu menu = new SmithingMenu(0, player.getInventory());

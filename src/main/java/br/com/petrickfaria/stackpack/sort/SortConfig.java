@@ -1,14 +1,14 @@
 package br.com.petrickfaria.stackpack.sort;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class SortConfig {
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue SHOW_BUTTON;
-    public static final ForgeConfigSpec.BooleanValue INCLUDE_HOTBAR;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue SHOW_BUTTON;
+    public static final ModConfigSpec.BooleanValue INCLUDE_HOTBAR;
 
     static {
-        var builder = new ForgeConfigSpec.Builder();
+        var builder = new ModConfigSpec.Builder();
         builder.push("inventorySorting");
         SHOW_BUTTON = builder.comment("Show the Stackpack sort button on supported inventory screens.")
             .define("showButton", true);

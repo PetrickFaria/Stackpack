@@ -18,20 +18,20 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.listener.Priority;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.bus.api.EventPriority;
 import br.com.petrickfaria.stackpack.client.access.RecipeBookVisibility;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
-import net.minecraftforge.fml.loading.LoadingModList;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = Stackpack.ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Stackpack.ID, value = Dist.CLIENT)
 public final class SortButtonEvents {
     private static final Component LABEL = Component.translatable("screen.stackpack.sort_inventory");
     private static boolean pending;
@@ -46,7 +46,7 @@ public final class SortButtonEvents {
         event.addListener(new SortButton(screen));
     }
 
-    @SubscribeEvent(priority = Priority.LOWEST)
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void position(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof AbstractContainerScreen<?> screen) {
             for (var child : screen.children()) {
@@ -139,14 +139,14 @@ public final class SortButtonEvents {
                 obstacles.add(new SortButtonBounds.Area(left + labels.stackpack$inventoryX(), top + labels.stackpack$inventoryY(),
                     font.width(labels.stackpack$inventoryTitle()), font.lineHeight));
             }
-            if ((LoadingModList.get().getModFileById("inventoryprofilesnext") != null)) {
+            if ((FMLLoader.getCurrent().getLoadingModList().getModFileById("inventoryprofilesnext") != null)) {
                 IpnWidgets.addBounds(screen, obstacles);
             }
             int slotX = left + anchor.x;
             int slotY = top + anchor.y;
             bounds = SortButtonBounds.above(slotX, slotY, Math.max(0, left),
                 Math.min(screen.width, left + screen.getXSize()), screen.height, obstacles);
-            if (bounds == null && (LoadingModList.get().getModFileById("jei") == null || JeiOverlayBounds.addTo(obstacles))) {
+            if (bounds == null && (FMLLoader.getCurrent().getLoadingModList().getModFileById("jei") == null || JeiOverlayBounds.addTo(obstacles))) {
                 // A tall storage grid can fill the viewport and use its entire header for controls and its title.
                 bounds = SortButtonBounds.above(slotX, slotY, 0, screen.width, screen.height, obstacles);
             }
@@ -251,7 +251,7 @@ public final class SortButtonEvents {
 
     private static final class IpnLocks {
         private static long read() {
-            if (LoadingModList.get().getModFileById("inventoryprofilesnext") == null) {
+            if (FMLLoader.getCurrent().getLoadingModList().getModFileById("inventoryprofilesnext") == null) {
                 return 0;
             }
             try {

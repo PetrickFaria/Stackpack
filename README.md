@@ -1,14 +1,23 @@
 # Stackpack
 
-Mod por Petrick Faria. Cada versão de Minecraft tem sua própria edição do Stackpack.
+Mod por Petrick Faria. Escolha a edição do Stackpack correspondente à sua versão do Minecraft e ao seu carregador.
 
-| Minecraft | Forge | Java | Stackpack | Branch |
+| Minecraft | Carregador | Java | Stackpack | Branch |
 | --- | --- | --- | --- | --- |
-| 1.21.11 | 61.2.6 | 21 | 3.x | [`port/1.21.11`](https://github.com/PetrickFaria/Stackpack/tree/port/1.21.11) |
-| 26.4.1 | 68.0.1 | 25 | 2.x | [`port/26.4.1`](https://github.com/PetrickFaria/Stackpack/tree/port/26.4.1) |
-| 1.19.2 | 43.5.0 | 17 | 1.x | [`work`](https://github.com/PetrickFaria/Stackpack/tree/work) |
+| 1.21.11 | NeoForge 21.11.48 | 21 | 4.x | [`port/neoforge-1.21.11`](https://github.com/PetrickFaria/Stackpack/tree/port/neoforge-1.21.11) |
+| 1.21.11 | Forge 61.2.6 | 21 | 3.x | [`port/1.21.11`](https://github.com/PetrickFaria/Stackpack/tree/port/1.21.11) |
+| 26.4.1 | Forge 68.0.1 | 25 | 2.x | [`port/26.4.1`](https://github.com/PetrickFaria/Stackpack/tree/port/26.4.1) |
+| 1.19.2 | Forge 43.5.0 | 17 | 1.x | [`work`](https://github.com/PetrickFaria/Stackpack/tree/work) |
 
-### Instalar e compilar a edição 1.21.11
+### Instalar e compilar a edição NeoForge 1.21.11
+
+Use Minecraft Java 1.21.11, NeoForge 21.11.48 e Java 21. Instale `stackpack-4.0.0-mc1.21.11-neoforge.jar` na pasta `mods` do cliente e do servidor. Faça uma cópia de segurança do mundo com o jogo fechado antes de trocar de carregador.
+
+Com Java 21, execute `./gradlew build runGameTestServer` na branch `port/neoforge-1.21.11`. O Gradle Wrapper usa a versão 9.2.1 e o JAR fica em `build/libs`. O workflow publica o artefato validado no mesmo commit da tag `v<versão>-mc1.21.11-neoforge`.
+
+[Baixar o JAR NeoForge](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.0-mc1.21.11-neoforge/stackpack-4.0.0-mc1.21.11-neoforge.jar) · [Relatório da portabilidade](PORTABILIDADE-NEOFORGE-1.21.11.md) · [Versionamento da edição](AGENTS.md#versionamento-e-publicação)
+
+### Instalar e compilar a edição Forge 1.21.11
 
 Use Minecraft Java 1.21.11, Forge 61.2.6 e Java 21. Coloque `stackpack-3.0.0-mc1.21.11.jar` na pasta `mods` do cliente e do servidor. Faça uma cópia do mundo de Minecraft 1.19.2 com o jogo fechado antes de migrar. Mundos salvos no Minecraft 26.4.1 devem continuar nessa edição.
 

@@ -1,6 +1,5 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackEquipment;
 import br.com.petrickfaria.stackpack.backpack.BackpackPlayerEvents;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
@@ -8,7 +7,6 @@ import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -20,19 +18,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 import java.util.ArrayList;
 import java.util.UUID;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class PersistenceGameTests {
     private PersistenceGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void legacyPlayerRemainderSurvivesSave(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         fill(player.getInventory());
@@ -53,7 +46,6 @@ public final class PersistenceGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void fullLegacyChestRetainsItsExcessUntilSpaceExists(GameTestHelper helper) {
         BlockPos position = new BlockPos(1, 1, 1);
         helper.setBlock(position, Blocks.CHEST);
@@ -73,7 +65,6 @@ public final class PersistenceGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void deathDropsBackpackAndInventoryExactlyOnce(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         GameRules rules = level.getGameRules();
@@ -109,7 +100,6 @@ public final class PersistenceGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void keepInventoryRetainsEquippedBackpackOnClone(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         GameRules rules = level.getGameRules();

@@ -2,6 +2,11 @@ package br.com.petrickfaria.stackpack.sort;
 
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
+import br.com.petrickfaria.stackpack.stack.PhysicalContainerAccess;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,10 +18,10 @@ import net.minecraft.world.inventory.ShulkerBoxSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,6 +36,9 @@ public final class SortSlots {
     private static final ClassValue<Boolean> PHYSICAL_SLOT = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
+            if (ResourceHandlerSlot.class.isAssignableFrom(type)) {
+                return type == ResourceHandlerSlot.class;
+            }
             Class<?> base = SlotItemHandler.class.isAssignableFrom(type) ? SlotItemHandler.class : Slot.class;
             if (type == base || type == ShulkerBoxSlot.class) {
                 return true;
@@ -115,9 +123,13 @@ public final class SortSlots {
                 continue;
             }
             var indices = new HashSet<Integer>();
-            int size = backing instanceof Container container ? container.getContainerSize() : ((IItemHandler) backing).getSlots();
-            if (slots.stream().anyMatch(slot -> slot.getSlotIndex() < 0 || slot.getSlotIndex() >= size
-                || !indices.add(slot.getSlotIndex()) || !isStorageSlot(slot, backing))) {
+            int size = switch (backing) {
+                case Container container -> container.getContainerSize();
+                case ResourceHandler<?> handler -> handler.size();
+                default -> ((IItemHandler) backing).getSlots();
+            };
+            if (slots.stream().anyMatch(slot -> StackLimits.slotIndex(slot) < 0 || StackLimits.slotIndex(slot) >= size
+                || !indices.add(StackLimits.slotIndex(slot)) || !isStorageSlot(slot, backing))) {
                 continue;
             }
             if (!grid.isEmpty()) {
@@ -144,6 +156,11 @@ public final class SortSlots {
             || slot.getMaxStackSize() != StackLimits.STORAGE) {
             return false;
         }
+        if (slot instanceof ResourceHandlerSlot resourceSlot) {
+            var handler = resourceSlot.getResourceHandler();
+            return handler.getClass() == VanillaContainerWrapper.class && !(backing instanceof WorldlyContainer)
+                || handler.getClass() == ItemStacksResourceHandler.class;
+        }
         if (slot instanceof SlotItemHandler handlerSlot) {
             var handler = handlerSlot.getItemHandler();
             return handler.getClass() == InvWrapper.class && !(backing instanceof WorldlyContainer)
@@ -154,6 +171,10 @@ public final class SortSlots {
     }
 
     private static Object backing(Slot slot) {
+        if (slot instanceof ResourceHandlerSlot resourceSlot) {
+            var handler = resourceSlot.getResourceHandler();
+            return handler instanceof PhysicalContainerAccess physical ? physical.stackpack$container() : handler;
+        }
         if (slot instanceof SlotItemHandler forgeSlot) {
             var handler = forgeSlot.getItemHandler();
             return handler instanceof InvWrapper wrapper ? wrapper.getInv() : handler;
@@ -171,6 +192,7 @@ public final class SortSlots {
         }
         // Forge's stock check simulates extraction and rejects empty slots. A subclass can also use it as a lock.
         return slot.mayPickup(player) || !slot.hasItem() && (protectedByAdapter
+            || slot.getClass() == ResourceHandlerSlot.class
             || slot instanceof SlotItemHandler && STOCK_FORGE_PICKUP.get(slot.getClass()));
     }
 

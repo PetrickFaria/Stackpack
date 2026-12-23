@@ -1,12 +1,10 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
@@ -22,17 +20,12 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
 
 import java.util.UUID;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class VanillaCompatibilityGameTests {
     private VanillaCompatibilityGameTests() {}
 
-    @GameTest(structure = "empty", maxTicks = 500)
     public static void cookingMachinesRespectTheirOutputLimits(GameTestHelper helper) {
         Container furnace = cookingMachine(helper, new BlockPos(0, 1, 1), Blocks.FURNACE, Items.SAND, Items.GLASS);
         Container blastFurnace = cookingMachine(helper, new BlockPos(1, 1, 1), Blocks.BLAST_FURNACE,
@@ -51,7 +44,6 @@ public final class VanillaCompatibilityGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void dropperInsertsExactlyOneItem(GameTestHelper helper) {
         BlockPos dropperPos = new BlockPos(1, 1, 1);
         BlockPos chestPos = dropperPos.east();
@@ -69,7 +61,6 @@ public final class VanillaCompatibilityGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void merchantTradeConsumesTheRecipePrice(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 1, 1));
@@ -91,7 +82,6 @@ public final class VanillaCompatibilityGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void droppedItemsTransferBetweenDifferentTiers(GameTestHelper helper) {
         TestPlayer sender = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "StackpackSender"));
         TestPlayer receiver = new TestPlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "StackpackReceiver"));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0
+
+- Edição independente para Minecraft Java 1.21.11, NeoForge 21.11.48 e Java 21. Instale `stackpack-4.0.0-mc1.21.11-neoforge.jar` no cliente e no servidor.
+- Portados o limite de 10 a 150 itens por mochila, o limite de 50 em recipientes convencionais, as receitas, o slot de equipamento e a organização por ID.
+- A inserção automatizada e o despejo emergencial usam as transações do NeoForge. A edição também importa excedentes pendentes do Stackpack gravados nos dados do jogador pelo Forge.
+- Os sprites, modelos, texturas, interfaces e traduções da edição 3.0.0 foram preservados.
+- Baús Arcanos para Minecraft 1.21.11 está disponível para Forge. A validação com esse mod depende de uma edição NeoForge compatível. [Relatório de portabilidade](https://github.com/PetrickFaria/Stackpack/blob/v4.0.0-mc1.21.11-neoforge/PORTABILIDADE-NEOFORGE-1.21.11.md).
+
 ## 3.0.0
 
 - Edição independente para Minecraft Java 1.21.11, Forge 61.2.6 e Java 21. Instale `stackpack-3.0.0-mc1.21.11.jar` no cliente e no servidor.

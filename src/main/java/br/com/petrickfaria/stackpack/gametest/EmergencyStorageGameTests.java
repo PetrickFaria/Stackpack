@@ -1,12 +1,10 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackEquipment;
 import br.com.petrickfaria.stackpack.backpack.BackpackWearer;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,16 +20,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class EmergencyStorageGameTests {
     private EmergencyStorageGameTests() {}
 
-    @GameTest(structure = "empty")
     public static void goldRemovalAndReequip(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
@@ -59,7 +52,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void fullInventoryDirectSwap(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
@@ -80,7 +72,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void reequippingDropsOnlyTheRemainder(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BlockPos location = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -99,7 +90,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void insertionIntoStoragePreservesRemainder(GameTestHelper helper) {
         ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 150);
         BlockPos occupied = new BlockPos(0, 1, 1);
@@ -127,7 +117,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void shiftRemovalReservesBackpackSlot(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         Inventory inventory = player.getInventory();
@@ -143,7 +132,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void smallPayloadEmptiesIntoTrappedChest(GameTestHelper helper) {
         Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.TRAPPED_CHEST);
         ItemStack backpack = backpackWithSurplus(helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL), 18);
@@ -156,7 +144,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void fullChestKeepsEveryUnplacedItem(GameTestHelper helper) {
         Container chest = container(helper, new BlockPos(1, 1, 1), Blocks.CHEST);
         for (int slot = 1; slot < chest.getContainerSize(); slot++) {
@@ -171,7 +158,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void doubleChestPrefersCompatibleStacksInEitherHalf(GameTestHelper helper) {
         Container first = container(helper, new BlockPos(0, 1, 1), Blocks.CHEST);
         Container second = container(helper, new BlockPos(2, 1, 1), Blocks.CHEST);
@@ -192,7 +178,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void mixedLegacyPayloadEmptiesIntoEnderChest(GameTestHelper helper) {
         ItemStack moss = new ItemStack(Items.MOSS_BLOCK, 120);
         GameTestSupport.putMarker(moss, "Origin", "test");
@@ -215,7 +200,6 @@ public final class EmergencyStorageGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty")
     public static void specializedStorageKeepsRejectedPayload(GameTestHelper helper) {
         ItemStack backpack = backpackWithPayload(new ItemStack(Items.SHULKER_BOX), seeds(5));
         Container shulker = container(helper, new BlockPos(1, 1, 1), Blocks.SHULKER_BOX);

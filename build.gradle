@@ -1,48 +1,49 @@
 plugins {
-    id 'java'
-    id 'net.minecraftforge.gradle' version '7.0.42'
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
 group = 'br.com.petrickfaria.stackpack'
 version = providers.gradleProperty('mod_version').get()
 
 def minecraftVersion = providers.gradleProperty('minecraft_version').get()
-def forgeVersion = providers.gradleProperty('forge_version').get()
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-minecraft {
-    mappings channel: 'official', version: minecraftVersion
-
+neoForge {
+    version = project.neoforge_version
     runs {
         configureEach {
-            workingDir = layout.projectDirectory.dir("run-${name}")
-            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
-            systemProperty 'forge.enabledGameTestNamespaces', 'stackpack'
-            args '--mixin.config=stackpack.mixins.json'
+            gameDirectory = project.file("run-${name}")
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'stackpack'
         }
-
-        register('client')
-        register('server') {
-            args '--nogui'
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
         }
-        register('gameTestServer') {
-            args '--tests', 'stackpack:*', '--report', 'gametests.xml'
+        gameTestServer {
+            type = 'gameTestServer'
+            programArguments.addAll '--tests', 'stackpack:*', '--report', 'gametests.xml'
         }
+    }
+    mods {
+        stackpack { sourceSet(sourceSets.main) }
+    }
+    unitTest {
+        enable()
+        testedMod = mods.stackpack
     }
 }
 
 repositories {
-    minecraft.mavenizer(it)
-    maven fg.forgeMaven
-    maven fg.minecraftLibsMaven
     mavenCentral()
 }
 
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${minecraftVersion}-${forgeVersion}")
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.5'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.ow2.asm:asm-commons:9.8'
+    testImplementation 'org.ow2.asm:asm-tree:9.8'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -55,19 +56,15 @@ tasks.named('test', Test) {
 }
 
 tasks.named('processResources', ProcessResources) {
-    def modVersion = project.version.toString()
-    inputs.property('mod_version', modVersion)
-    filesMatching('META-INF/mods.toml') {
-        expand(mod_version: modVersion)
-    }
+    def properties = [mod_version: project.version.toString(), minecraft_version: minecraftVersion,
+                      neoforge_version: project.neoforge_version]
+    inputs.properties properties
+    filesMatching('META-INF/neoforge.mods.toml') { expand(properties) }
 }
 
 tasks.named('jar', Jar) {
-    archiveClassifier = "mc${minecraftVersion}"
-    manifest.attributes(
-        'MixinConfigs': 'stackpack.mixins.json',
-        'Implementation-Version': project.version.toString()
-    )
+    archiveClassifier = "mc${minecraftVersion}-neoforge"
+    manifest.attributes('Implementation-Version': project.version.toString())
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }

@@ -1,13 +1,11 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.compat.ArcaneSortCompatibility;
 import br.com.petrickfaria.stackpack.sort.InventoryOrdering;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.MenuProvider;
@@ -15,20 +13,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import br.com.petrickfaria.stackpack.stack.PhysicalContainerAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.UUID;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class ArcaneSortGameTests {
     private ArcaneSortGameTests() {}
 
-    @GameTest(structure = "empty", manualOnly = true)
     public static void allLocalTiersSortBeyondTheViewport(GameTestHelper helper) {
         require(helper, ArcaneSortCompatibility.supportsInstalled(), "Requires compatible Baús Arcanos");
         var player = player(helper, "ArcaneSorter");
@@ -36,9 +29,10 @@ public final class ArcaneSortGameTests {
         for (int tier = 0; tier < tiers.length; tier++) {
             BlockEntity chest = place(helper, tiers[tier], 1);
             AbstractContainerMenu menu = open(player, chest);
-            var handler = (InvWrapper) chest.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve().orElseThrow();
-            var contents = handler.getInv();
-            int capacity = handler.getSlots();
+            var handler = java.util.Objects.requireNonNull(chest.getLevel().getCapability(
+                Capabilities.Item.BLOCK, chest.getBlockPos(), chest.getBlockState(), chest, null));
+            var contents = ((PhysicalContainerAccess) handler).stackpack$container();
+            int capacity = handler.size();
             require(helper, capacity == (tier * 2 + 1 + (tier == 6 ? 2 : 0)) * 9, tiers[tier]);
             for (int i = 0; i < capacity; i++) {
                 contents.setItem(i, new ItemStack(Items.STONE, 50));
@@ -70,7 +64,6 @@ public final class ArcaneSortGameTests {
         helper.succeed();
     }
 
-    @GameTest(structure = "empty", manualOnly = true)
     public static void enderChannelsSortByOwnerAndSelection(GameTestHelper helper) {
         require(helper, ArcaneSortCompatibility.supportsInstalled(), "Requires compatible Baús Arcanos");
         var owner = player(helper, "ArcaneOwner");
@@ -112,7 +105,7 @@ public final class ArcaneSortGameTests {
 
     private static BlockEntity place(GameTestHelper helper, String tier, int x) {
         var position = helper.absolutePos(new BlockPos(x, 1, 1));
-        var block = ForgeRegistries.BLOCKS.getValue(Identifier.fromNamespaceAndPath("bausarcanos", "bau_" + tier));
+        var block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("bausarcanos", "bau_" + tier));
         helper.getLevel().setBlock(position, block.defaultBlockState(), 3);
         return helper.getLevel().getBlockEntity(position);
     }

@@ -1,15 +1,11 @@
 package br.com.petrickfaria.stackpack.gametest;
 
-import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.inventory.RemoteSlot;
@@ -33,23 +29,27 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.gametest.GameTestNamespace;
-import net.minecraftforge.gametest.GameTestDontPrefix;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import java.util.stream.IntStream;
 
-@GameTestNamespace(Stackpack.ID)
-@GameTestDontPrefix
 public final class ForgeStorageGameTests {
     private ForgeStorageGameTests() {}
 
-    @GameTest(structure = "empty")
+    public static void registerTestCapabilities(RegisterCapabilitiesEvent event) {
+        if (GameTestHooks.isGametestEnabled()) {
+            event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, entity, side) ->
+                entity instanceof TestChest chest ? chest.contents : null, Blocks.ENDER_CHEST);
+        }
+    }
+
     public static void expandedHandlerMergesBeforeFilling(GameTestHelper helper) {
         TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 81);
         IItemHandler handler = install(helper, chest);
@@ -72,7 +72,6 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void handlerRespectsFiltersAndActualRemainder(GameTestHelper helper) {
         TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 5) {
             @Override
@@ -111,7 +110,6 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void simultaneousInsertionsPersistWithoutRepeatedTransfers(GameTestHelper helper) {
         TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 5);
         IItemHandler handler = install(helper, chest);
@@ -127,10 +125,10 @@ public final class ForgeStorageGameTests {
                 var registries = helper.getLevel().registryAccess();
                 restored.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries,
                     chest.saveWithoutMetadata(registries)));
-                check(helper, sum(restored.contents, Items.WHEAT_SEEDS) == 150
+                check(helper, sum(IItemHandler.of(restored.contents), Items.WHEAT_SEEDS) == 150
                     && EmergencyStorage.count(restored.contents.getStackInSlot(0)) == 75,
                     "Three free slots must receive 150 seeds and persist the 75 remaining seeds");
-                check(helper, sum(restored.contents, Items.MOSS_BLOCK) == 0
+                check(helper, sum(IItemHandler.of(restored.contents), Items.MOSS_BLOCK) == 0
                     && EmergencyStorage.count(restored.contents.getStackInSlot(1)) == 25,
                     "A rejected payload must remain intact after coalesced and repeated events");
                 check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(chest.getBlockPos()).inflate(1)).isEmpty(),
@@ -140,7 +138,6 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void unsafeRoutingAndDiscardKeepThePayload(GameTestHelper helper) {
         BlockPos firstPos = new BlockPos(0, 1, 1);
         TestChest routing = new TestChest(helper.getLevel().registryAccess(), helper.absolutePos(firstPos), 6) {
@@ -152,8 +149,8 @@ public final class ForgeStorageGameTests {
         BlockPos secondPos = new BlockPos(2, 1, 1);
         TestChest discarding = new TestChest(helper.getLevel().registryAccess(), helper.absolutePos(secondPos), 6) {
             @Override
-            boolean discards(ItemStack stack, boolean simulate) {
-                return !simulate && stack.is(Items.WHEAT_SEEDS);
+            boolean discards(ItemStack stack) {
+                return stack.is(Items.WHEAT_SEEDS);
             }
         };
         IItemHandler first = install(helper, firstPos, routing);
@@ -169,14 +166,13 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    @GameTest(structure = "empty")
     public static void shiftClickIntoForgeSlots(GameTestHelper helper) {
         TestChest chest = new TestChest(helper.getLevel().registryAccess(), position(helper), 6);
         IItemHandler handler = install(helper, chest);
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.getInventory().setItem(0, EmergencyStorageGameTests.backpackWithPayload(taggedSeeds(51)));
-        AbstractContainerMenu menu = forgeMenu(handler, player);
-        AbstractContainerMenu observer = forgeMenu(handler, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
+        AbstractContainerMenu menu = neoForgeMenu(chest.contents, player);
+        AbstractContainerMenu observer = neoForgeMenu(chest.contents, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
         var firstView = new WireSlots(handler.getSlots() + 1, helper.getLevel().registryAccess());
         var secondView = new WireSlots(handler.getSlots() + 1, helper.getLevel().registryAccess());
         menu.setSynchronizer(firstView);
@@ -202,24 +198,24 @@ public final class ForgeStorageGameTests {
         });
     }
 
-    private static AbstractContainerMenu forgeMenu(IItemHandler handler, Player player) {
+    private static AbstractContainerMenu neoForgeMenu(TestHandler handler, Player player) {
         return new AbstractContainerMenu(null, 0) {
             {
-                for (int slot = 0; slot < handler.getSlots(); slot++) {
-                    addSlot(new SlotItemHandler(handler, slot, 0, 0));
+                for (int slot = 0; slot < handler.size(); slot++) {
+                    addSlot(new ResourceHandlerSlot(handler, handler::set, slot, 0, 0));
                 }
                 addSlot(new Slot(player.getInventory(), 0, 0, 0));
             }
 
             @Override
             public ItemStack quickMoveStack(Player mover, int slot) {
-                if (slot != handler.getSlots()) {
+                if (slot != handler.size()) {
                     return ItemStack.EMPTY;
                 }
                 Slot selected = getSlot(slot);
                 ItemStack item = selected.getItem();
                 ItemStack original = item.copy();
-                if (!moveItemStackTo(item, 0, handler.getSlots(), false)) {
+                if (!moveItemStackTo(item, 0, handler.size(), false)) {
                     return ItemStack.EMPTY;
                 }
                 selected.set(ItemStack.EMPTY);
@@ -242,9 +238,10 @@ public final class ForgeStorageGameTests {
     }
 
     private static IItemHandler install(GameTestHelper helper, BlockPos relative, TestChest chest) {
-        helper.setBlock(relative, Blocks.CHEST);
+        helper.setBlock(relative, Blocks.ENDER_CHEST);
         helper.getLevel().setBlockEntity(chest);
-        return chest.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(IllegalStateException::new);
+        return IItemHandler.of(java.util.Objects.requireNonNull(
+            helper.getLevel().getCapability(Capabilities.Item.BLOCK, chest.getBlockPos(), null)));
     }
 
     private static ItemStack taggedSeeds(int count) {
@@ -308,51 +305,11 @@ public final class ForgeStorageGameTests {
     }
 
     private static class TestChest extends BlockEntity {
-        final ItemStackHandler contents;
-        private final LazyOptional<IItemHandler> capability;
-        private final RegistryAccess registries;
+        final TestHandler contents;
 
         TestChest(RegistryAccess registries, BlockPos pos, int slots) {
-            super(BlockEntityType.CHEST, pos, Blocks.CHEST.defaultBlockState());
-            this.registries = registries;
-            contents = new ItemStackHandler(slots) {
-                @Override
-                protected void onContentsChanged(int slot) {
-                    setChanged();
-                }
-
-                @Override
-                public ItemStack getStackInSlot(int slot) {
-                    return super.getStackInSlot(slot).copy();
-                }
-
-                @Override
-                public int getSlotLimit(int slot) {
-                    return capacity(slot);
-                }
-
-                @Override
-                public boolean isItemValid(int slot, ItemStack stack) {
-                    return accepts(slot, stack);
-                }
-
-                @Override
-                public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-                    if (discards(stack, simulate)) {
-                        return ItemStack.EMPTY;
-                    }
-                    slot = destination(slot, stack);
-                    int maximum = actualMaximum(slot);
-                    if (simulate || stack.getCount() <= maximum) {
-                        return super.insertItem(slot, stack, simulate);
-                    }
-                    ItemStack remainder = stack.copy();
-                    ItemStack offered = remainder.split(maximum);
-                    remainder.grow(super.insertItem(slot, offered, false).getCount());
-                    return remainder;
-                }
-            };
-            capability = LazyOptional.of(() -> contents);
+            super(BlockEntityType.ENDER_CHEST, pos, Blocks.ENDER_CHEST.defaultBlockState());
+            contents = new TestHandler(slots, this);
         }
 
         boolean accepts(int slot, ItemStack stack) {
@@ -371,25 +328,63 @@ public final class ForgeStorageGameTests {
             return slot;
         }
 
-        boolean discards(ItemStack stack, boolean simulate) {
+        boolean discards(ItemStack stack) {
             return false;
-        }
-
-        @Override
-        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            return cap == ForgeCapabilities.ITEM_HANDLER ? capability.cast() : super.getCapability(cap, side);
         }
 
         @Override
         protected void saveAdditional(ValueOutput output) {
             super.saveAdditional(output);
-            output.store("TestItems", CompoundTag.CODEC, contents.serializeNBT(registries));
+            contents.serialize(output.child("TestItems"));
         }
 
         @Override
         protected void loadAdditional(ValueInput input) {
             super.loadAdditional(input);
-            input.read("TestItems", CompoundTag.CODEC).ifPresent(tag -> contents.deserializeNBT(registries, tag));
+            input.child("TestItems").ifPresent(contents::deserialize);
+        }
+    }
+
+    private static final class TestHandler extends ItemStacksResourceHandler {
+        private final TestChest chest;
+
+        TestHandler(int size, TestChest chest) {
+            super(size);
+            this.chest = chest;
+        }
+
+        void setStackInSlot(int slot, ItemStack stack) {
+            set(slot, ItemResource.of(stack), stack.getCount());
+        }
+
+        ItemStack getStackInSlot(int slot) {
+            return getResource(slot).toStack(getAmountAsInt(slot));
+        }
+
+        @Override
+        protected void onContentsChanged(int slot, ItemStack previous) {
+            chest.setChanged();
+        }
+
+        @Override
+        protected int getCapacity(int slot, ItemResource resource) {
+            return resource.isEmpty() ? chest.capacity(slot) : Math.min(chest.capacity(slot),
+                resource.getMaxStackSize() == 1 ? 1 : 50);
+        }
+
+        @Override
+        public boolean isValid(int slot, ItemResource resource) {
+            return chest.accepts(slot, resource.toStack());
+        }
+
+        @Override
+        public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            ItemStack stack = resource.toStack(amount);
+            if (chest.discards(stack)) {
+                return amount;
+            }
+            int destination = chest.destination(slot, stack);
+            return super.insert(destination, resource, Math.min(amount, chest.actualMaximum(destination)), transaction);
         }
     }
 }
