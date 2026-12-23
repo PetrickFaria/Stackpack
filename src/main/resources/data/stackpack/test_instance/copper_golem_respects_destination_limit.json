@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:copper_golem_respects_destination_limit",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

@@ -11,6 +11,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.behavior.TransportItemsBetweenContainers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
@@ -52,6 +55,31 @@ public final class ExternalInventoryGameTests {
         for (Container container : List.<Container>of(chestCart, hopperCart, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getEnderChestInventory())) {
             checkInsertLimit(helper, new InvWrapper(container), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
+        helper.succeed();
+    }
+
+    @GameTest(structure = "empty")
+    public static void copperGolemRespectsDestinationLimit(GameTestHelper helper) throws ReflectiveOperationException {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.COPPER_CHEST);
+        Container chest = (Container) helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BlockEntity.class);
+        var golem = helper.spawn(EntityType.COPPER_GOLEM, new BlockPos(2, 1, 1));
+        chest.setItem(0, new ItemStack(Items.ENDER_PEARL, 49));
+        for (int slot = 1; slot < chest.getContainerSize(); slot++) {
+            chest.setItem(slot, new ItemStack(Items.IRON_SWORD));
+        }
+        golem.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.ENDER_PEARL, 16));
+
+        var deposit = TransportItemsBetweenContainers.class.getDeclaredMethod("addItemsToContainer", PathfinderMob.class, Container.class);
+        deposit.setAccessible(true);
+        ItemStack remainder = (ItemStack) deposit.invoke(null, golem, chest);
+        require(helper, chest.getItem(0).getCount() == 50 && remainder.is(Items.ENDER_PEARL) && remainder.getCount() == 15,
+            "A copper golem must fill the last unit of available space and retain the other 15 pearls");
+
+        chest.removeItemNoUpdate(1);
+        golem.setItemSlot(EquipmentSlot.MAINHAND, remainder);
+        require(helper, ((ItemStack) deposit.invoke(null, golem, chest)).isEmpty() && chest.getItem(1).getCount() == 15,
+            "The golem must place the exact remainder when an empty slot becomes available");
         helper.succeed();
     }
 

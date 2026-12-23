@@ -4,6 +4,7 @@
 
 - Edição independente para Minecraft Java 1.21.11, Forge 61.2.6 e Java 21. Instale `stackpack-3.0.0-mc1.21.11.jar` no cliente e no servidor.
 - Portados os limites de 10 a 150 por mochila e 50 nos recipientes convencionais, as seis receitas e aprimoramentos, o slot exclusivo, a organização por ID e a recuperação e o despejo dos itens emergenciais.
+- O golem de cobre respeita o espaço disponível no baú e conserva na mão os itens que não couberem.
 - Preservados os sprites, o ícone cinza, as texturas e o modelo das mochilas equipadas. A interface foi adaptada às APIs de renderização da versão 1.21.11.
 - Cópias criativas também removem listas emergenciais legadas que ficaram aguardando o mod responsável por algum item. Os dados permanecem disponíveis na mochila original.
 - Use uma cópia para migrar mundos de Minecraft 1.19.2. Consulte o [relatório de portabilidade](https://github.com/PetrickFaria/Stackpack/blob/port/1.21.11/PORTABILIDADE-1.21.11.md).

@@ -20,6 +20,7 @@
     "ItemStackHandlerLimitMixin",
     "ItemStackCountMixin",
     "LegacyItemComponentizationMixin",
+    "MobContainerTransferMixin",
     "PlayerInventoryMixin",
     "QuickMoveMixin",
     "SidedInvWrapperLimitMixin",
