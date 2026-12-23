@@ -37,7 +37,7 @@ abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMen
         super(menu, inventory, title);
     }
 
-    @Redirect(method = "containerTick", at = @At(value = "INVOKE",
+    @Redirect(method = {"init", "containerTick"}, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/player/LocalPlayer;hasInfiniteMaterials()Z"))
     private boolean stackpack$shouldOpenCreativeTabs(LocalPlayer player) {
         return !((Object) this instanceof CreativeEquipmentScreen) && player.hasInfiniteMaterials();
