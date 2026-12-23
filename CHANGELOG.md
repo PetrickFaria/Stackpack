@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1
+
+- Shift + clique esquerdo na lista de itens do JEI 27.55.0.122 usa o limite da mochila equipada, de 10 a 150, e dá apenas a quantidade que cabe no inventário.
+- O servidor calcula a quantidade e aplica as permissões do JEI. Quando só o cliente tem JEI, a obtenção continua restrita ao Criativo.
+- Itens não empilháveis continuam limitados a uma unidade. Os cliques comuns do JEI mantêm o comportamento original.
+
 ## 4.0.0
 
 - Edição independente para Minecraft Java 1.21.11, NeoForge 21.11.48 e Java 21. Instale `stackpack-4.0.0-mc1.21.11-neoforge.jar` no cliente e no servidor.

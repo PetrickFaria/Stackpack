@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:jei_grants_current_backpack_capacity",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

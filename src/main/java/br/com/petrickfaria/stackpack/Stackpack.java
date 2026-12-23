@@ -2,6 +2,7 @@ package br.com.petrickfaria.stackpack;
 
 import br.com.petrickfaria.stackpack.backpack.BackpackNetwork;
 import br.com.petrickfaria.stackpack.backpack.Backpacks;
+import br.com.petrickfaria.stackpack.compat.JeiGiveRequest;
 import br.com.petrickfaria.stackpack.gametest.ForgeStorageGameTests;
 import br.com.petrickfaria.stackpack.gametest.StackpackGameTests;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
@@ -17,6 +18,7 @@ public final class Stackpack {
 
     public Stackpack(IEventBus modBus, ModContainer container) {
         modBus.addListener(BackpackNetwork::register);
+        modBus.addListener(JeiGiveRequest::register);
         modBus.addListener(SortNetwork::register);
         modBus.addListener(ForgeStorageGameTests::registerTestCapabilities);
         container.registerConfig(ModConfig.Type.CLIENT, SortConfig.SPEC);

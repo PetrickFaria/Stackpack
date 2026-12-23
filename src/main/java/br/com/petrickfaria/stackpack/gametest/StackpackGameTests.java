@@ -77,6 +77,9 @@ public final class StackpackGameTests {
         register("keep_inventory_retains_equipped_backpack_on_clone", PersistenceGameTests::keepInventoryRetainsEquippedBackpackOnClone);
         register("disk_round_trip", StackingGameTests::diskRoundTrip);
         register("packet_round_trip", StackingGameTests::packetRoundTrip);
+        register("jei_grants_current_backpack_capacity", JeiGiveGameTests::grantsCurrentBackpackCapacity);
+        register("jei_grant_preserves_inventory_when_space_runs_out", JeiGiveGameTests::preservesInventoryWhenSpaceRunsOut);
+        register("jei_grant_preserves_item_restrictions", JeiGiveGameTests::preservesItemRestrictions);
         register("player_pickup_splits_into_ten", StackingGameTests::playerPickupSplitsIntoTen);
         register("chest_quick_move_honors_count_and_tags", StackingGameTests::chestQuickMoveHonorsCountAndTags);
         register("hopper_insertion_preserves_remainder", StackingGameTests::hopperInsertionPreservesRemainder);

@@ -38,9 +38,14 @@ neoForge {
 
 repositories {
     mavenCentral()
+    maven {
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 dependencies {
+    compileOnly("mezz.jei:jei-${minecraftVersion}-neoforge:27.55.0.122") { transitive = false }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testImplementation 'org.ow2.asm:asm-commons:9.8'
     testImplementation 'org.ow2.asm:asm-tree:9.8'

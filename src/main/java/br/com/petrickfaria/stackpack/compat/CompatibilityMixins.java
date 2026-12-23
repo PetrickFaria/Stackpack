@@ -20,6 +20,9 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         if (mixinClassName.equals("br.com.petrickfaria.stackpack.mixin.compat.ArcaneScreenSlotsMixin")) {
             return ArcaneSortCompatibility.needsSlotAlignment();
         }
+        if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Jei")) {
+            return JeiCompatibility.supportsInstalled();
+        }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Mekanism")) {
             return FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
                 && mod.getVersion().toString().equals("10.3.9"));
