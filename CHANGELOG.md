@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.2
+
+- Shift + clique esquerdo no JEI 27.55.0.122 coloca a pilha no cursor, até o limite da mochila equipada. O jogador escolhe o slot de destino e pode completar uma pilha compatível no cursor.
+- O Shift + clique preserva itens que já estão no cursor. O clique direito continua usando a ação de uma unidade do JEI.
+- Contornos, dobras e costuras dos seis sprites de mochila refinados. A silhueta, as cores dos materiais, os reflexos claros e a transparência foram preservados.
+- [Comparativo dos seis sprites](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.2-mc1.21.11-neoforge/comparativo-sprites.png) · [Relatório dos testes](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.2-mc1.21.11-neoforge/relatorio-testes.md)
+
 ## 4.0.1
 
 - Shift + clique esquerdo na lista de itens do JEI 27.55.0.122 usa o limite da mochila equipada, de 10 a 150, e dá apenas a quantidade que cabe no inventário.

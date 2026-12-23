@@ -51,6 +51,7 @@
     "RecipeBookScreenMixin",
     "SlotPositionAccessor",
     "compat.ArcaneScreenSlotsMixin",
+    "compat.JeiDeleteItemMixin",
     "compat.JeiIngredientCommandsMixin",
     "compat.SophisticatedSettingsTabBoundsMixin",
     "compat.SophisticatedWidgetBoundsMixin",

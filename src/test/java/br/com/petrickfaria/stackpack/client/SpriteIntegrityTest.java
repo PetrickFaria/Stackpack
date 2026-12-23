@@ -31,14 +31,14 @@ class SpriteIntegrityTest {
 
     @ParameterizedTest
     @CsvSource({
-        "leather, aa6f68af4c18b6495eda54d636d5904d97512381618b599c1680faca386ce6ef",
-        "iron, 30a6b6397776ea3517ce1df37624cf9324fab28c9226e2bceed673e8d5371022",
-        "gold, 179543204a3f23661f89384e3e12defd0bb4418230b2cbd26c46a44a926f1b4b",
-        "emerald, a7a900969ce8e38a4107d05671457e278b2c2bae30f133549b96fd6ae112d7d4",
-        "diamond, f20a5ba3f3d4ba1abea53ba4e4278dd96f493d736a75102f5a52f7feac149e57",
-        "netherite, 37786ba6054b9b586dbe097e0dec2675d4894c3ead69a89c2876e8a4a7665994"
+        "leather, 75b6e0cd8b9166776cdaeb236ffad27c05c9901f4170717818f36da93a8d3b07",
+        "iron, bf839c5a525bec112ddb7157b49344dfc8107af9e75962a926fbcae23edbd38b",
+        "gold, 7be01e2c50de59e9a8976c9302ee2c5dc041d1454e4087bcbae8c0c202aec4cb",
+        "emerald, 89648b3b925a520dcc46e344344f88d4428c91ba4e20afc789452e76890038cf",
+        "diamond, 87d0772b0f8fcdb4d5c467492fe542dd62228d09644034ea67c51f34fbe74152",
+        "netherite, e058c69cf1ec7a981681b1ee7e8b982aa011ab49b6ad6b402b43bf0358bf11aa"
     })
-    void preservesApprovedPixelsAndCleanAlpha(String tier, String approvedArgbDigest)
+    void preservesRefinedPixelsAndCleanAlpha(String tier, String refinedArgbDigest)
         throws IOException, NoSuchAlgorithmException {
         String path = "/assets/stackpack/textures/item/" + tier + "_backpack.png";
         try (var resource = getClass().getResourceAsStream(path)) {
@@ -70,7 +70,7 @@ class SpriteIntegrityTest {
                 }
             }
 
-            assertEquals(approvedArgbDigest, argbDigest(sprite));
+            assertEquals(refinedArgbDigest, argbDigest(sprite));
         }
     }
 

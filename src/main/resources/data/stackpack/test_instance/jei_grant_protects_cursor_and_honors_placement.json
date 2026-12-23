@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "function": "stackpack:jei_grant_preserves_inventory_when_space_runs_out",
+  "function": "stackpack:jei_grant_protects_cursor_and_honors_placement",
   "max_ticks": 100,
   "structure": "stackpack:empty"
 }
