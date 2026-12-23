@@ -1,5 +1,6 @@
 package br.com.petrickfaria.stackpack.client;
 
+import com.google.gson.JsonParser;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Test;
@@ -7,16 +8,44 @@ import org.junit.jupiter.api.Test;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpriteIntegrityTest {
+    @Test
+    void guiAtlasUsesOnlyTheExistingBackpackItemSprites() throws IOException {
+        try (var resource = getClass().getResourceAsStream("/assets/minecraft/atlases/gui.json")) {
+            assertNotNull(resource);
+            var reader = new InputStreamReader(resource, StandardCharsets.UTF_8);
+            var sources = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("sources");
+            var aliases = new HashMap<String, String>();
+            for (var element : sources) {
+                var source = element.getAsJsonObject();
+                assertEquals("minecraft:single", source.get("type").getAsString());
+                aliases.put(source.get("sprite").getAsString(), source.get("resource").getAsString());
+            }
+            assertEquals(6, sources.size());
+            assertEquals(Map.of(
+                "stackpack:inventory/leather_backpack", "stackpack:item/leather_backpack",
+                "stackpack:inventory/iron_backpack", "stackpack:item/iron_backpack",
+                "stackpack:inventory/gold_backpack", "stackpack:item/gold_backpack",
+                "stackpack:inventory/emerald_backpack", "stackpack:item/emerald_backpack",
+                "stackpack:inventory/diamond_backpack", "stackpack:item/diamond_backpack",
+                "stackpack:inventory/netherite_backpack", "stackpack:item/netherite_backpack"
+            ), aliases);
+        }
+    }
+
     @Test
     void preservesTheEmptySlotIconFromThePreviousRelease() throws Exception {
         try (var resource = getClass().getResourceAsStream("/assets/stackpack/textures/gui/backpack_slot_empty.png")) {

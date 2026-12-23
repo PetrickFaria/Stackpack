@@ -46,6 +46,7 @@
   },
   "client": [
     "ContainerScreenLabelsMixin",
+    "BackpackGuiSpritesMixin",
     "CreativeInventoryScreenMixin",
     "InventoryScreenMixin",
     "RecipeBookScreenMixin",

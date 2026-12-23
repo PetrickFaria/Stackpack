@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.3
+
+- O inventário, a hotbar, os baús, o JEI e o cursor desenham os seis sprites de mochila diretamente do atlas da interface. Os PNGs aprovados de 64 × 64 permanecem idênticos aos da versão 4.0.2.
+- O desenho ocupa os mesmos 16 × 16 pontos da GUI. Pacotes que substituem os modelos e itens com brilho de encantamento seguem o renderizador de itens do Minecraft.
+- [Comparativo no Minecraft](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.3-mc1.21.11-neoforge/comparativo-renderizacao.png) · [Relatório de validação](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.3-mc1.21.11-neoforge/relatorio-renderizacao.md)
+
 ## 4.0.2
 
 - Shift + clique esquerdo no JEI 27.55.0.122 coloca a pilha no cursor, até o limite da mochila equipada. O jogador escolhe o slot de destino e pode completar uma pilha compatível no cursor.

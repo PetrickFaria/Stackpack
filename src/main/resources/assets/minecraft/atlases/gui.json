@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {"type": "minecraft:single", "resource": "stackpack:item/leather_backpack", "sprite": "stackpack:inventory/leather_backpack"},
+    {"type": "minecraft:single", "resource": "stackpack:item/iron_backpack", "sprite": "stackpack:inventory/iron_backpack"},
+    {"type": "minecraft:single", "resource": "stackpack:item/gold_backpack", "sprite": "stackpack:inventory/gold_backpack"},
+    {"type": "minecraft:single", "resource": "stackpack:item/emerald_backpack", "sprite": "stackpack:inventory/emerald_backpack"},
+    {"type": "minecraft:single", "resource": "stackpack:item/diamond_backpack", "sprite": "stackpack:inventory/diamond_backpack"},
+    {"type": "minecraft:single", "resource": "stackpack:item/netherite_backpack", "sprite": "stackpack:inventory/netherite_backpack"}
+  ]
+}
