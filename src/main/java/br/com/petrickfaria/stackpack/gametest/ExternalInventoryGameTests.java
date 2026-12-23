@@ -41,6 +41,8 @@ public final class ExternalInventoryGameTests {
             Blocks.BARREL, Blocks.SHULKER_BOX,
             Blocks.HOPPER, Blocks.DISPENSER, Blocks.DROPPER)) {
             BlockPos pos = new BlockPos(1, 1, 1);
+            // Copper chest variants retain their block entity and contents when oxidized or waxed.
+            helper.setBlock(pos, Blocks.AIR);
             helper.setBlock(pos, block);
             checkInsertLimit(helper, itemHandler(helper, pos, null), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
@@ -226,7 +228,9 @@ public final class ExternalInventoryGameTests {
     private static void checkInsertLimit(GameTestHelper helper, IItemHandler handler, int slot, ItemStack offer, int capacity) {
         ItemStack simulated = handler.insertItem(slot, offer.copy(), true);
         require(helper, simulated.getCount() == offer.getCount() - capacity && handler.getStackInSlot(slot).isEmpty(),
-            "Simulation must report the available capacity and leave storage untouched at slot " + slot);
+            "Simulation must report the available capacity and leave storage untouched at slot " + slot
+                + " in " + handler.getClass().getSimpleName() + " (inserted " + (offer.getCount() - simulated.getCount())
+                + ", expected " + capacity + ", existing " + handler.getStackInSlot(slot).getCount() + ")");
         ItemStack actual = handler.insertItem(slot, offer.copy(), false);
         require(helper, actual.getCount() == simulated.getCount() && handler.getStackInSlot(slot).getCount() == capacity,
             "Actual insertion must match simulation and preserve the remainder at slot " + slot);

@@ -115,6 +115,7 @@ public final class LegacyWorldGameTests {
             "A missing item must keep the complete source list, including counts of the known entries");
 
         Player creative = helper.makeMockPlayer(GameType.CREATIVE);
+        creative.getAbilities().instabuild = true;
         creative.getInventory().setItem(0, reloaded);
         creative.inventoryMenu.clicked(36, 2, ClickType.CLONE, creative);
         ItemStack clone = creative.inventoryMenu.getCarried();
