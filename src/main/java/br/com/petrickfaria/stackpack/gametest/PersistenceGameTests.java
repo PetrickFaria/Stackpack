@@ -92,9 +92,8 @@ public final class PersistenceGameTests {
             require(helper, equipment.isEmpty() && player.getInventory().isEmpty(),
                 "Death must clear the equipment and inventory after dropping them");
             var worldDrops = level.getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(1));
-            require(helper, worldDrops.size() == 1 && drops.size() == 1,
-                "The inventory drops directly and Forge captures the backpack once");
-            drops.addAll(worldDrops);
+            require(helper, worldDrops.isEmpty() && drops.size() == 2,
+                "Forge must capture the inventory stack and the backpack once each for the death event");
             require(helper, drops.stream().map(ItemEntity::getItem).anyMatch(stack ->
                 stack.is(Items.STONE) && stack.getCount() == 150), "The dropped large stack must retain all 150 items");
             require(helper, drops.stream().map(ItemEntity::getItem).anyMatch(stack ->
@@ -102,7 +101,7 @@ public final class PersistenceGameTests {
 
             player.dropInventory();
             require(helper, drops.size() == 2 && level.getEntitiesOfClass(ItemEntity.class,
-                new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(1)).size() == 1,
+                new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(1)).isEmpty(),
                 "A second drop pass must not duplicate items");
         } finally {
             rules.set(GameRules.KEEP_INVENTORY, previous, level.getServer());

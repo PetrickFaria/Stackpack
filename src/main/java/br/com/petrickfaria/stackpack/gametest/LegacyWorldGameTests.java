@@ -12,6 +12,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -112,6 +113,16 @@ public final class LegacyWorldGameTests {
         helper.assertTrue(GameTestSupport.payload(reloaded).isEmpty()
             && custom.getListOrEmpty("StackpackEmergencyItems").equals(raw.getCompoundOrEmpty("tag").getListOrEmpty("StackpackEmergencyItems")),
             "A missing item must keep the complete source list, including counts of the known entries");
+
+        Player creative = helper.makeMockPlayer(GameType.CREATIVE);
+        creative.getInventory().setItem(0, reloaded);
+        creative.inventoryMenu.clicked(36, 2, ClickType.CLONE, creative);
+        ItemStack clone = creative.inventoryMenu.getCarried();
+        var cloneData = clone.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        helper.assertTrue(clone.is(reloaded.getItem()) && GameTestSupport.marker(clone, "note").equals("keep me")
+            && !cloneData.contains("StackpackEmergencyItems") && !cloneData.contains("StackpackEmergencyCount")
+            && reloaded.get(DataComponents.CUSTOM_DATA).copyTag().equals(custom),
+            "A creative copy cannot duplicate unresolved items or remove them from the original backpack");
         helper.succeed();
     }
 

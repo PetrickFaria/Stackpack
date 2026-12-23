@@ -2,6 +2,7 @@ package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
+import br.com.petrickfaria.stackpack.migration.LegacyItemData;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -31,6 +32,7 @@ abstract class CreativeSlotValidationMixin {
         }
         if (incoming.getItem() instanceof BackpackItem) {
             EmergencyStorage.clearPayload(incoming);
+            LegacyItemData.clearEmergencyTags(incoming);
         }
         if (index >= 1 && index <= 45) {
             Slot destination = player.inventoryMenu.getSlot(index);

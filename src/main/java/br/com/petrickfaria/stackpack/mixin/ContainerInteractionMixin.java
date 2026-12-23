@@ -2,6 +2,7 @@ package br.com.petrickfaria.stackpack.mixin;
 
 import br.com.petrickfaria.stackpack.backpack.BackpackItem;
 import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
+import br.com.petrickfaria.stackpack.migration.LegacyItemData;
 import br.com.petrickfaria.stackpack.stack.ContextualSlot;
 import br.com.petrickfaria.stackpack.stack.StorageView;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
@@ -95,6 +96,7 @@ abstract class ContainerInteractionMixin {
     private ItemStack stackpack$cloneWithoutEmergencyContents(ItemStack copy) {
         if (copy.getItem() instanceof BackpackItem) {
             EmergencyStorage.clearPayload(copy);
+            LegacyItemData.clearEmergencyTags(copy);
         }
         return copy;
     }

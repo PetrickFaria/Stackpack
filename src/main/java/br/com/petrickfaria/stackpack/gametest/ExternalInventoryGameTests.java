@@ -37,7 +37,8 @@ public final class ExternalInventoryGameTests {
 
     @GameTest(structure = "empty")
     public static void vanillaStorageUsesFiftyThroughForge(GameTestHelper helper) {
-        for (var block : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL, Blocks.SHULKER_BOX,
+        for (var block : List.of(Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST,
+            Blocks.BARREL, Blocks.SHULKER_BOX,
             Blocks.HOPPER, Blocks.DISPENSER, Blocks.DROPPER)) {
             BlockPos pos = new BlockPos(1, 1, 1);
             helper.setBlock(pos, block);

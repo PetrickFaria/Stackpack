@@ -97,6 +97,21 @@ public final class LegacyItemData {
             backpack.set(Backpacks.EMERGENCY_ITEMS.get(), List.copyOf(items));
             backpack.set(Backpacks.EMERGENCY_COUNT.get(), items.stream().mapToLong(ItemStack::getCount).sum());
         }
+        clearEmergencyTags(backpack, tag);
+        return backpack;
+    }
+
+    public static void clearEmergencyTags(ItemStack backpack) {
+        CustomData data = backpack.get(DataComponents.CUSTOM_DATA);
+        if (data != null) {
+            CompoundTag tag = data.copyTag();
+            if (tag.contains(CONTENTS) || tag.contains(DISPLAY_COUNT)) {
+                clearEmergencyTags(backpack, tag);
+            }
+        }
+    }
+
+    private static void clearEmergencyTags(ItemStack backpack, CompoundTag tag) {
         tag.remove(CONTENTS);
         tag.remove(DISPLAY_COUNT);
         if (tag.isEmpty()) {
@@ -104,6 +119,5 @@ public final class LegacyItemData {
         } else {
             backpack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
-        return backpack;
     }
 }
