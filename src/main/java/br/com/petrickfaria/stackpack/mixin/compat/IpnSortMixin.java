@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "org.anti_ad.mc.ipnext.inventory.InnerActions", remap = false)
 abstract class IpnSortMixin {
     @Inject(method = "innerDoSort", at = @At("HEAD"), cancellable = true)
-    private void stackpack$begin(@Coerce Object rule, @Coerce Object postAction, AbstractContainerMenu menu,
-                                 CallbackInfo callback) {
+    private void stackpack$begin(@Coerce Object rule, @Coerce Object postAction, boolean skipMoves,
+                                 AbstractContainerMenu menu, CallbackInfo callback) {
         if (SortButtonEvents.isPending() || !InventoryProfilesSort.begin(Minecraft.getInstance().player, menu)) {
             callback.cancel();
         }

@@ -14,9 +14,7 @@
     "has_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipes": [
-          "stackpack:gold_backpack"
-        ]
+        "recipe": "stackpack:gold_backpack"
       }
     }
   },

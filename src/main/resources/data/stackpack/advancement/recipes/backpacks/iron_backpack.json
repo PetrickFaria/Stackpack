@@ -14,9 +14,7 @@
     "has_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipes": [
-          "stackpack:iron_backpack"
-        ]
+        "recipe": "stackpack:iron_backpack"
       }
     }
   },

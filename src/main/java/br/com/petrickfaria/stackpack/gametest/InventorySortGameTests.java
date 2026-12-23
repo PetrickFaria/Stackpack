@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -49,7 +49,7 @@ public final class InventorySortGameTests {
         for (int count : List.of(64, 75, 100, 125, 128, 150)) {
             storage.clearContent();
             player.getInventory().setItem(9, new ItemStack(Items.DIRT, count));
-            menu.clicked(27, 0, ContainerInput.QUICK_MOVE, player);
+            menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
             for (int index = 0; index < 3; index++) {
                 check(helper, storage.getItem(index).getCount() == Math.max(0, Math.min(50, count - index * 50)),
                     "Transfer must split " + count + " dirt at slot " + index);
@@ -61,7 +61,7 @@ public final class InventorySortGameTests {
             storage.setItem(index, new ItemStack(Items.STONE, 50));
         }
         player.getInventory().setItem(9, new ItemStack(Items.DIRT, 150));
-        menu.clicked(27, 0, ContainerInput.QUICK_MOVE, player);
+        menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
         check(helper, storage.getItem(0).getCount() == 50 && player.getInventory().getItem(9).getCount() == 100,
             "The remainder must stay in its original slot");
         helper.succeed();
@@ -79,7 +79,7 @@ public final class InventorySortGameTests {
             var storage = new SimpleContainer(27);
             var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
             storage.setItem(0, new ItemStack(Items.DIRT, 50));
-            menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+            menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
             int stackCount = 0;
             int total = 0;
             for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
@@ -102,7 +102,7 @@ public final class InventorySortGameTests {
             BackpackWearer.equipment(player).restore(new ItemStack(Backpacks.DIAMOND.get()));
             var menu = ((MenuProvider) entity).createMenu(1, player.getInventory(), player);
             player.getInventory().setItem(9, new ItemStack(Items.COAL, 125));
-            menu.clicked(3, 0, ContainerInput.QUICK_MOVE, player);
+            menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
             check(helper, menu.getSlot(0).getItem().isEmpty() && menu.getSlot(1).getItem().is(Items.COAL)
                 && menu.getSlot(1).getItem().getCount() == 50 && menu.getSlot(2).getItem().isEmpty()
                 && player.getInventory().getItem(9).getCount() == 75, "Only the fuel slot accepts coal");

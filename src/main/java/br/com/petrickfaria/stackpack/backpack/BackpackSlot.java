@@ -9,7 +9,7 @@ public final class BackpackSlot extends Slot {
     public static final int COMPACT_Y = 44;
 
     public BackpackSlot(Player player) {
-        super(BackpackWearer.equipment(player), 0, COMPACT_X, COMPACT_Y, Section.EQUIPMENT);
+        super(BackpackWearer.equipment(player), 0, COMPACT_X, COMPACT_Y);
     }
 
     @Override

@@ -11,4 +11,8 @@ interface RecipeBookScreenMixin extends RecipeBookVisibility {
     @Override
     @Accessor("recipeBookComponent")
     RecipeBookComponent<?> stackpack$recipeBook();
+
+    @Override
+    @Accessor("widthTooNarrow")
+    boolean stackpack$isNarrow();
 }

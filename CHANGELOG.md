@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.0
+
+- Edição independente para Minecraft Java 1.21.11, Forge 61.2.6 e Java 21. Instale `stackpack-3.0.0-mc1.21.11.jar` no cliente e no servidor.
+- Portados os limites de 10 a 150 por mochila e 50 nos recipientes convencionais, as seis receitas e aprimoramentos, o slot exclusivo, a organização por ID e a recuperação e o despejo dos itens emergenciais.
+- Preservados os sprites, o ícone cinza, as texturas e o modelo das mochilas equipadas. A interface foi adaptada às APIs de renderização da versão 1.21.11.
+- Use uma cópia para migrar mundos de Minecraft 1.19.2. Consulte o [relatório de portabilidade](https://github.com/PetrickFaria/Stackpack/blob/port/1.21.11/PORTABILIDADE-1.21.11.md).
+
 ## 2.0.1
 
 - A migração direta de Minecraft 1.19.2 para 26.4.1 preserva as contagens legadas de 128 a 150, inclusive quando o Minecraft otimiza as regiões antes de abrir o mundo.

@@ -9,11 +9,11 @@ import net.minecraft.core.Direction;
 import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -72,7 +72,7 @@ public final class VanillaCompatibilityGameTests {
     @GameTest(structure = "empty")
     public static void merchantTradeConsumesTheRecipePrice(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 1, 1));
         MerchantOffer offer = new MerchantOffer(new net.minecraft.world.item.trading.ItemCost(Items.EMERALD, 3),
             new ItemStack(Items.APPLE), 5, 2, 0);
         villager.getOffers().clear();
@@ -81,7 +81,7 @@ public final class VanillaCompatibilityGameTests {
         MerchantMenu menu = new MerchantMenu(0, player.getInventory(), villager);
         menu.setSelectionHint(0);
         menu.getSlot(0).set(new ItemStack(Items.EMERALD, 10));
-        menu.clicked(2, 0, ContainerInput.PICKUP, player);
+        menu.clicked(2, 0, ClickType.PICKUP, player);
 
         require(helper, offer.getUses() == 1 && menu.getSlot(0).getItem().getCount() == 7,
             "One trade must consume three emeralds and increment the offer once");
@@ -105,7 +105,7 @@ public final class VanillaCompatibilityGameTests {
         GameTestSupport.putMarker(stack, "Example", "player transfer");
         ItemStack expected = stack.copy();
         sender.getInventory().setItem(0, stack);
-        ItemEntity drop = sender.drop(sender.getInventory().removeItem(0, 150), false, net.minecraft.util.Prediction.SERVER_ONLY);
+        ItemEntity drop = sender.drop(sender.getInventory().removeItem(0, 150), false, false);
         require(helper, drop != null && drop.getItem().getCount() == 150, "The dropped entity must retain its count");
         drop.setNoPickUpDelay();
         drop.playerTouch(receiver);

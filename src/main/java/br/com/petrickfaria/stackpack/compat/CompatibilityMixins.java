@@ -21,19 +21,19 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
             return ArcaneSortCompatibility.needsSlotAlignment();
         }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Mekanism")) {
-            return LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
+            return LoadingModList.get().getMods().stream().anyMatch(mod -> mod.getModId().equals("mekanism")
                 && mod.getVersion().toString().equals("10.3.9"));
         }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Sophisticated")) {
-            boolean coreSupported = LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedcore")
+            boolean coreSupported = LoadingModList.get().getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedcore")
                 && mod.getVersion().toString().equals("1.19.2-0.6.4.730"));
             return coreSupported && (targetClassName.startsWith("net.p3pp3rf1y.sophisticatedcore.client.gui.")
-                || LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedstorage")
+                || LoadingModList.get().getMods().stream().anyMatch(mod -> mod.getModId().equals("sophisticatedstorage")
                     && mod.getVersion().toString().equals("1.19.2-0.9.8.1573")));
         }
         // The planner uses internal Kotlin methods. Enable the adapter for the release they were verified against.
-        return LoadingModList.getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
-            && mod.getVersion().toString().equals("1.10.20"));
+        return LoadingModList.get().getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
+            && Set.of("2.2.5", "2.2.5+fe9eeb12").contains(mod.getVersion().toString()));
     }
 
     @Override public void onLoad(String mixinPackage) {}

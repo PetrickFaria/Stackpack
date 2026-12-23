@@ -69,7 +69,7 @@ abstract class ArcaneMenuSortMixin implements StorageSortAccess {
         }
         var slots = new ArrayList<Slot>(capacity);
         for (int index = 0; index < capacity; index++) {
-            Slot slot = new Slot(contents, index, 0, 0, Slot.Section.CONTAINER);
+            Slot slot = new Slot(contents, index, 0, 0);
             ContextualSlot.of(slot).stackpack$markStorageView();
             slots.add(slot);
         }

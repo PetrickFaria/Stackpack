@@ -1,6 +1,18 @@
 # Stackpack
 
-Mod por Petrick Faria. A branch `port/26.4.1` mantém o Stackpack para Minecraft 26.4.1. A edição 1.19.2 e seu histórico ficam na [branch `work`](https://github.com/PetrickFaria/Stackpack/tree/work).
+Mod por Petrick Faria. Cada versão de Minecraft tem sua própria edição do Stackpack.
+
+| Minecraft | Forge | Java | Stackpack | Branch |
+| --- | --- | --- | --- | --- |
+| 1.21.11 | 61.2.6 | 21 | 3.x | [`port/1.21.11`](https://github.com/PetrickFaria/Stackpack/tree/port/1.21.11) |
+| 26.4.1 | 68.0.1 | 25 | 2.x | [`port/26.4.1`](https://github.com/PetrickFaria/Stackpack/tree/port/26.4.1) |
+| 1.19.2 | 43.5.0 | 17 | 1.x | [`work`](https://github.com/PetrickFaria/Stackpack/tree/work) |
+
+### Instalar e compilar a edição 1.21.11
+
+Use Minecraft Java 1.21.11, Forge 61.2.6 e Java 21. Coloque `stackpack-3.0.0-mc1.21.11.jar` na pasta `mods` do cliente e do servidor. Faça uma cópia do mundo de Minecraft 1.19.2 com o jogo fechado antes de migrar. Mundos salvos no Minecraft 26.4.1 devem continuar nessa edição.
+
+Na branch `port/1.21.11`, execute `./gradlew build runGameTestServer`. O Gradle Wrapper usa a versão 9.5.0. O JAR fica em `build/libs`. Para publicar, use o ID da execução aprovada no campo `publish_run_id` do workflow **Build and validate Stackpack** e a tag `v<versão>-mc1.21.11` no commit aprovado. O workflow publica o próprio artefato testado e o SHA-256. Consulte o [relatório de portabilidade](PORTABILIDADE-1.21.11.md) e o [procedimento de versionamento](AGENTS.md#versionamento-e-publicação).
 
 ### Instalar a edição 26.4.1
 

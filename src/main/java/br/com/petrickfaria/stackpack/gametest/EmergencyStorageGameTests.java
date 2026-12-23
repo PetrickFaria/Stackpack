@@ -15,7 +15,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,13 +68,13 @@ public final class EmergencyStorageGameTests {
         fill(inventory);
         inventory.setItem(0, seeds(150));
         player.inventoryMenu.setCarried(new ItemStack(Backpacks.LEATHER.get()));
-        player.inventoryMenu.clicked(46, 0, ContainerInput.PICKUP, player);
+        player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
 
         ItemStack previous = player.inventoryMenu.getCarried();
         require(helper, sum(inventory) == 25 && EmergencyStorage.count(previous) == 125,
             "A direct swap must use the destination capacity and preserve the remainder");
         require(helper, previous.is(Backpacks.NETHERITE.get()), "Surplus must follow the removed backpack");
-        player.inventoryMenu.clicked(46, 0, ContainerInput.PICKUP, player);
+        player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
         require(helper, sum(inventory) == 150 && EmergencyStorage.count(equipment.getItem(0)) == 0,
             "The second swap must restore the 150-stack exactly once");
         helper.succeed();
@@ -136,7 +136,7 @@ public final class EmergencyStorageGameTests {
         inventory.setItem(0, seeds(150));
         inventory.setItem(1, ItemStack.EMPTY);
 
-        player.inventoryMenu.clicked(46, 0, ContainerInput.QUICK_MOVE, player);
+        player.inventoryMenu.clicked(46, 0, ClickType.QUICK_MOVE, player);
         ItemStack removed = inventory.getItem(1);
         require(helper, removed.is(Backpacks.NETHERITE.get()) && sum(inventory) == 10
             && EmergencyStorage.count(removed) == 140, "Shift must reserve the backpack destination before resizing");

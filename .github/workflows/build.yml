@@ -2,9 +2,9 @@ name: Build and validate Stackpack
 
 on:
   push:
-    branches: ['port/26.4.1']
+    branches: ['port/1.21.11']
   pull_request:
-    branches: ['port/26.4.1']
+    branches: ['port/1.21.11']
   workflow_dispatch:
     inputs:
       publish_run_id:
@@ -17,7 +17,7 @@ permissions:
 jobs:
   validate:
     env:
-      JAVA_TOOL_OPTIONS: -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_25_X64
+      JAVA_TOOL_OPTIONS: -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_21_X64
     if: github.event_name != 'workflow_dispatch' || inputs.publish_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: |
             8
-            25
+            21
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Validate resources
         run: |
@@ -123,7 +123,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_run_id != '' && github.ref_name == 'port/26.4.1' && github.ref_type == 'branch'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_run_id != '' && github.ref_name == 'port/1.21.11' && github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -135,7 +135,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VALIDATION_RUN_ID: ${{ inputs.publish_run_id }}
-          RELEASE_BRANCH: port/26.4.1
+          RELEASE_BRANCH: port/1.21.11
         shell: bash
         run: |
           set -euo pipefail
@@ -155,7 +155,7 @@ jobs:
           version=$(sed -n 's/^mod_version=//p' <<<"$properties")
           minecraft=$(sed -n 's/^minecraft_version=//p' <<<"$properties")
           forge=$(sed -n 's/^forge_version=//p' <<<"$properties")
-          [[ "$minecraft" == "26.4.1" && "$forge" == "68.0.1" ]]
+          [[ "$minecraft" == "1.21.11" && "$forge" == "61.2.6" ]]
           [[ "$version" =~ ^(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}$ ]]
           tag="v$version-mc$minecraft"
           tagged_commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)

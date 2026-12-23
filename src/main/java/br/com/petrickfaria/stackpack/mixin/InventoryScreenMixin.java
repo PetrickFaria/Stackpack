@@ -4,8 +4,8 @@ import br.com.petrickfaria.stackpack.Stackpack;
 import br.com.petrickfaria.stackpack.backpack.BackpackSlot;
 import br.com.petrickfaria.stackpack.client.CreativeEquipmentScreen;
 import br.com.petrickfaria.stackpack.client.access.RecipeBookVisibility;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -43,11 +43,11 @@ abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMen
         return !((Object) this instanceof CreativeEquipmentScreen) && player.hasInfiniteMaterials();
     }
 
-    @Inject(method = "extractBackground", at = @At("TAIL"))
-    private void stackpack$drawEquipmentSlot(GuiGraphicsExtractor graphics, CallbackInfo callback) {
-        var recipeBook = ((RecipeBookVisibility) this).stackpack$recipeBook();
-        boolean recipeBookOpen = recipeBook.isVisible();
-        if (recipeBook.isWidthTooNarrow() && recipeBookOpen) {
+    @Inject(method = "renderBg", at = @At("TAIL"))
+    private void stackpack$drawEquipmentSlot(GuiGraphics graphics, float partialTick, int mouseX, int mouseY, CallbackInfo callback) {
+        var recipeBook = (RecipeBookVisibility) this;
+        boolean recipeBookOpen = recipeBook.stackpack$recipeBook().isVisible();
+        if (recipeBook.stackpack$isNarrow() && recipeBookOpen) {
             return;
         }
 
@@ -75,12 +75,11 @@ abstract class InventoryScreenMixin extends AbstractContainerScreen<InventoryMen
                     SlotPositionAccessor position = (SlotPositionAccessor) (Object) slot;
                     position.stackpack$setX(x);
                     position.stackpack$setY(y);
-                    updateSlotWidgets();
                 }
-                graphics.blit(GuiPipeline.TEXTURED, STACKPACK_SLOT, leftPos + x - inset, topPos + y - inset,
+                graphics.blit(RenderPipelines.GUI_TEXTURED, STACKPACK_SLOT, leftPos + x - inset, topPos + y - inset,
                     textureX + size, 0, size, size, 96, 30);
                 if (!slot.hasItem()) {
-                    graphics.blit(GuiPipeline.TEXTURED, STACKPACK_EMPTY_SLOT_ICON, leftPos + x, topPos + y,
+                    graphics.blit(RenderPipelines.GUI_TEXTURED, STACKPACK_EMPTY_SLOT_ICON, leftPos + x, topPos + y,
                         0, 0, STACKPACK_ICON_SIZE, STACKPACK_ICON_SIZE, STACKPACK_ICON_TEXTURE_SIZE,
                         STACKPACK_ICON_TEXTURE_SIZE, STACKPACK_ICON_TEXTURE_SIZE, STACKPACK_ICON_TEXTURE_SIZE);
                 }

@@ -138,7 +138,7 @@ public final class StackingGameTests {
         private ChestTestMenu(Container chest) {
             super(null, 0);
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                addSlot(new Slot(chest, slot, 0, 0, Slot.Section.CONTAINER));
+                addSlot(new Slot(chest, slot, 0, 0));
             }
         }
 

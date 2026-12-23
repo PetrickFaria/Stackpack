@@ -48,7 +48,7 @@ abstract class BackpackPlayerMixin implements BackpackWearer {
             if (backpack.isEmpty()) {
                 return;
             }
-            var drop = player.createItemStackToDrop(backpack, true, false);
+            var drop = ((ItemDropInvoker) player).stackpack$createDrop(backpack, true, false);
             if (drop != null) {
                 var captured = player.captureDrops();
                 boolean accepted = captured != null ? captured.add(drop) : level.addFreshEntity(drop);

@@ -62,7 +62,7 @@ public final class ArcaneSortCompatibility {
     }
 
     private static ClassFiles arcaneFiles() {
-        var arcane = LoadingModList.getModFileById("bausarcanos");
+        var arcane = LoadingModList.get().getModFileById("bausarcanos");
         return arcane == null ? null : name ->
             Files.readAllBytes(arcane.getFile().findResource(PACKAGE + name + ".class"));
     }

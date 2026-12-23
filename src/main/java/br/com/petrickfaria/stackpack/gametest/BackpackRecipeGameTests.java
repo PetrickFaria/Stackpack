@@ -97,7 +97,7 @@ public final class BackpackRecipeGameTests {
                                              BackpackItem expected, int capacity) {
         var recipes = helper.getLevel().getServer().getRecipeManager();
         var recipe = recipes.getRecipeFor(RecipeType.CRAFTING, grid.asCraftInput(), helper.getLevel()).orElseThrow();
-        ItemStack output = recipe.value().assemble(grid.asCraftInput());
+        ItemStack output = recipe.value().assemble(grid.asCraftInput(), helper.getLevel().registryAccess());
         checkOutput(helper, output, expected, capacity);
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         ResultContainer result = new ResultContainer();

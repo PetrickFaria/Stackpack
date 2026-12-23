@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CreativeModeInventoryScreen.class)
 abstract class CreativeInventoryScreenMixin {
-    @Inject(method = "showTab", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "selectTab", at = @At("HEAD"), cancellable = true)
     private void stackpack$openServerInventory(CreativeModeTab tab, CallbackInfo callback) {
         if (tab.getType() != CreativeModeTab.Type.INVENTORY) {
             return;
@@ -21,9 +21,9 @@ abstract class CreativeInventoryScreenMixin {
         if (client.player != null) {
             if (client.player.inventoryMenu.getCarried().isEmpty()) {
                 client.player.containerMenu = client.player.inventoryMenu;
-                client.gui.setScreen(new CreativeEquipmentScreen(client.player));
+                client.setScreen(new CreativeEquipmentScreen(client.player));
             } else {
-                client.gui.hud.setOverlayMessage(Component.translatable("screen.stackpack.clear_creative_cursor"), true);
+                client.gui.setOverlayMessage(Component.translatable("screen.stackpack.clear_creative_cursor"), true);
             }
         }
         callback.cancel();

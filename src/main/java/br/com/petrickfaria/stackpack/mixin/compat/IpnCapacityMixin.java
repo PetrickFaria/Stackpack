@@ -11,11 +11,12 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = {
     "org.anti_ad.mc.ipnext.inventory.action.MiscKt",
     "org.anti_ad.mc.ipnext.inventory.action.SubTrackerActionsKt",
+    "org.anti_ad.mc.ipnext.inventory.sandbox.diffcalculator.GenericDiffCalculatorInstance",
     "org.anti_ad.mc.ipnext.item.ItemStackExtensionsKt",
     "org.anti_ad.mc.ipnext.item.ItemTypeExtensionsKt"
 }, remap = false)
 abstract class IpnCapacityMixin {
-    // IPN 1.10.20 inlines the same Kotlin maxCount property into its planner and click simulator.
+    // IPN 2.2.5 inlines the same Kotlin maxCount property into its planner and click simulator.
     @Redirect(method = "*", at = @At(value = "INVOKE", remap = true,
         target = "Lnet/minecraft/world/item/ItemStack;getMaxStackSize()I"))
     private static int stackpack$sortLimit(ItemStack stack) {

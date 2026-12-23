@@ -16,6 +16,7 @@
     "FurnaceOutputLimitMixin",
     "HopperStackLimitMixin",
     "InvWrapperLimitMixin",
+    "ItemDropInvoker",
     "ItemStackHandlerLimitMixin",
     "ItemStackCountMixin",
     "LegacyItemComponentizationMixin",

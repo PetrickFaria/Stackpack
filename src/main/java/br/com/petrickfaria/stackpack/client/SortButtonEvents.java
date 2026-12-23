@@ -7,7 +7,7 @@ import br.com.petrickfaria.stackpack.client.access.SophisticatedWidgetBounds;
 import br.com.petrickfaria.stackpack.sort.SortConfig;
 import br.com.petrickfaria.stackpack.sort.SortNetwork;
 import br.com.petrickfaria.stackpack.sort.SortSlots;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -110,7 +110,7 @@ public final class SortButtonEvents {
             int top = screen.getGuiTop();
             var obstacles = new ArrayList<SortButtonBounds.Area>();
             for (var child : screen.children()) {
-                if (child != this && child instanceof AbstractWidget widget && widget.isVisible()) {
+                if (child != this && child instanceof AbstractWidget widget && widget.visible) {
                     obstacles.add(new SortButtonBounds.Area(widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight()));
                 } else if (child instanceof SophisticatedWidgetBounds widget && widget.stackpack$isVisible()) {
                     if (widget instanceof SophisticatedSettingsTabBounds tabs) {
@@ -139,14 +139,14 @@ public final class SortButtonEvents {
                 obstacles.add(new SortButtonBounds.Area(left + labels.stackpack$inventoryX(), top + labels.stackpack$inventoryY(),
                     font.width(labels.stackpack$inventoryTitle()), font.lineHeight));
             }
-            if ((LoadingModList.getModFileById("inventoryprofilesnext") != null)) {
+            if ((LoadingModList.get().getModFileById("inventoryprofilesnext") != null)) {
                 IpnWidgets.addBounds(screen, obstacles);
             }
             int slotX = left + anchor.x;
             int slotY = top + anchor.y;
             bounds = SortButtonBounds.above(slotX, slotY, Math.max(0, left),
                 Math.min(screen.width, left + screen.getXSize()), screen.height, obstacles);
-            if (bounds == null && (LoadingModList.getModFileById("jei") == null || JeiOverlayBounds.addTo(obstacles))) {
+            if (bounds == null && (LoadingModList.get().getModFileById("jei") == null || JeiOverlayBounds.addTo(obstacles))) {
                 // A tall storage grid can fill the viewport and use its entire header for controls and its title.
                 bounds = SortButtonBounds.above(slotX, slotY, 0, screen.width, screen.height, obstacles);
             }
@@ -167,12 +167,12 @@ public final class SortButtonEvents {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics) {
+        protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             int x = getX();
             int y = getY();
             int right = x + SortButtonBounds.SIZE;
             int bottom = y + SortButtonBounds.SIZE;
-            boolean highlighted = active && isHighlighted();
+            boolean highlighted = active && isHoveredOrFocused();
             // Draw at native GUI resolution so the outline keeps all four edges.
             graphics.fill(x, y, right, bottom, highlighted ? 0xFFFFFFFF : 0xFF000000);
             graphics.fill(x + 1, y + 1, right - 1, bottom - 1, active ? 0xFF555555 : 0xFF282828);
@@ -251,7 +251,7 @@ public final class SortButtonEvents {
 
     private static final class IpnLocks {
         private static long read() {
-            if (LoadingModList.getModFileById("inventoryprofilesnext") == null) {
+            if (LoadingModList.get().getModFileById("inventoryprofilesnext") == null) {
                 return 0;
             }
             try {

@@ -14,9 +14,7 @@
     "has_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipes": [
-          "stackpack:emerald_backpack"
-        ]
+        "recipe": "stackpack:emerald_backpack"
       }
     }
   },

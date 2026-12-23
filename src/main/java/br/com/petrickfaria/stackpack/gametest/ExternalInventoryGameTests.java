@@ -10,10 +10,10 @@ import net.minecraftforge.gametest.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +44,8 @@ public final class ExternalInventoryGameTests {
             checkInsertLimit(helper, itemHandler(helper, pos, null), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
 
-        var chestCart = helper.spawn(EntityTypes.CHEST_MINECART, new BlockPos(1, 2, 1));
-        var hopperCart = helper.spawn(EntityTypes.HOPPER_MINECART, new BlockPos(2, 2, 1));
+        var chestCart = helper.spawn(EntityType.CHEST_MINECART, new BlockPos(1, 2, 1));
+        var hopperCart = helper.spawn(EntityType.HOPPER_MINECART, new BlockPos(2, 2, 1));
         for (Container container : List.<Container>of(chestCart, hopperCart, helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL).getEnderChestInventory())) {
             checkInsertLimit(helper, new InvWrapper(container), 0, new ItemStack(Items.ENDER_PEARL, 64), 50);
         }
@@ -70,7 +70,7 @@ public final class ExternalInventoryGameTests {
             BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
             var menu = ((net.minecraft.world.MenuProvider) furnace).createMenu(1, player.getInventory(), player);
             player.getInventory().setItem(9, new ItemStack(Items.COAL, 150));
-            menu.clicked(3, 0, ContainerInput.QUICK_MOVE, player);
+            menu.clicked(3, 0, ClickType.QUICK_MOVE, player);
             require(helper, furnace.getItem(1).getCount() == 50 && player.getInventory().getItem(9).getCount() == 100,
                 "Shift-click into fuel must move 50 and preserve the other 100");
             IItemHandler top = itemHandler(helper, pos, Direction.UP);
@@ -94,11 +94,11 @@ public final class ExternalInventoryGameTests {
         };
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
-        TestMenu menu = new TestMenu(player, new Slot(storage, 0, 0, 0, Slot.Section.CONTAINER), new Slot(storage, 1, 0, 0, Slot.Section.CONTAINER));
+        TestMenu menu = new TestMenu(player, new Slot(storage, 0, 0, 0), new Slot(storage, 1, 0, 0));
         menu.setCarried(new ItemStack(Items.ENDER_PEARL, 100));
-        menu.clicked(1, 0, ContainerInput.PICKUP, player);
+        menu.clicked(1, 0, ClickType.PICKUP, player);
         require(helper, storage.getItem(1).isEmpty(), "Normal click must preserve the container's filter");
-        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
         require(helper, storage.getItem(0).getCount() == 50 && menu.getCarried().getCount() == 50,
             "Generic slot cap must apply even with a Netherite backpack");
 
@@ -137,13 +137,13 @@ public final class ExternalInventoryGameTests {
         ItemStack pearls = new ItemStack(Items.ENDER_PEARL, 150);
         GameTestSupport.putMarker(pearls, "source", "fixture");
         player.getInventory().setItem(0, pearls);
-        menu.clicked(1, 0, ContainerInput.QUICK_MOVE, player);
+        menu.clicked(1, 0, ClickType.QUICK_MOVE, player);
         require(helper, handler.getStackInSlot(0).getCount() == 50 && player.getInventory().getItem(0).getCount() == 100
             && ItemStack.isSameItemSameComponents(pearls, handler.getStackInSlot(0)),
             "Shift-click into a Forge-backed GUI must conserve tagged items and use the destination limit");
         require(helper, handler.extractItem(0, 1, false).getCount() == 1, "Automation must extract from a full slot");
         menu.setCarried(pearls.copy());
-        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
         require(helper, handler.getStackInSlot(0).getCount() == 50 && menu.getCarried().getCount() == 99,
             "Normal click must merge exactly one beyond the native limit of 16");
 
@@ -246,7 +246,7 @@ public final class ExternalInventoryGameTests {
                 addSlot(destination);
             }
             destinationCount = destinations.length;
-            addSlot(new Slot(player.getInventory(), 0, 0, 0, Slot.Section.CONTAINER));
+            addSlot(new Slot(player.getInventory(), 0, 0, 0));
         }
 
         @Override

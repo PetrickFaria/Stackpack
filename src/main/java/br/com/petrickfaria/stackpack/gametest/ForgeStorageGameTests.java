@@ -23,7 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -181,7 +181,7 @@ public final class ForgeStorageGameTests {
         var secondView = new WireSlots(handler.getSlots() + 1, helper.getLevel().registryAccess());
         menu.setSynchronizer(firstView);
         observer.setSynchronizer(secondView);
-        menu.clicked(handler.getSlots(), 0, ContainerInput.QUICK_MOVE, player);
+        menu.clicked(handler.getSlots(), 0, ClickType.QUICK_MOVE, player);
         menu.broadcastChanges();
         observer.broadcastChanges();
         check(helper, EmergencyStorage.count(firstView.contents.get(0)) == 51
@@ -208,7 +208,7 @@ public final class ForgeStorageGameTests {
                 for (int slot = 0; slot < handler.getSlots(); slot++) {
                     addSlot(new SlotItemHandler(handler, slot, 0, 0));
                 }
-                addSlot(new Slot(player.getInventory(), 0, 0, 0, Slot.Section.CONTAINER));
+                addSlot(new Slot(player.getInventory(), 0, 0, 0));
             }
 
             @Override
@@ -313,7 +313,7 @@ public final class ForgeStorageGameTests {
         private final RegistryAccess registries;
 
         TestChest(RegistryAccess registries, BlockPos pos, int slots) {
-            super(BlockEntityTypes.CHEST, pos, Blocks.CHEST.defaultBlockState());
+            super(BlockEntityType.CHEST, pos, Blocks.CHEST.defaultBlockState());
             this.registries = registries;
             contents = new ItemStackHandler(slots) {
                 @Override

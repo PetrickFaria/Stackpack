@@ -21,7 +21,7 @@ abstract class ItemStackCountMixin {
         return StackLimits.MAXIMUM;
     }
 
-    @Inject(method = "lambda$static$0", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "lambda$static$2", at = @At("RETURN"), cancellable = true)
     private static void stackpack$readLegacyItems(Codec<ItemStack> recursive, CallbackInfoReturnable<MapCodec<ItemStack>> callback) {
         callback.setReturnValue(LegacyItemData.withLegacyDecoding(callback.getReturnValue()));
     }
