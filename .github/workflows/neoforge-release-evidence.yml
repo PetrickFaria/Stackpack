@@ -1,0 +1,26 @@
+name: Attach NeoForge 4.0.4 validation evidence
+
+on:
+  push:
+    branches: ['release-assets/neoforge-4.0.4']
+
+permissions:
+  contents: write
+
+jobs:
+  upload-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Attach the comparison and test report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v4.0.4-mc1.21.11-neoforge
+          commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          test "$commit" = d0bf3c9edeccd1ababb4ea8eea974cc87e439682
+          gh release upload "$tag" release-evidence/comparativo-jetpack.png release-evidence/relatorio-jetpack.md release-evidence/capturas-jetpack-4.0.4.zip
