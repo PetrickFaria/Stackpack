@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.4
+
+- As seis mochilas têm mais contraste nos detalhes do inventário, da hotbar, dos baús e do JEI. O ajuste usa apenas tons da própria paleta de cada mochila e conserva a silhueta, as bordas transparentes e os reflexos claros.
+- Os sprites de 64 × 64, os modelos e as texturas originais seguem disponíveis para os outros contextos. Pacotes de recursos que substituem o PNG ou o modelo do item continuam a prevalecer.
+- [Comparativo com o Jetpack no Minecraft](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.4-mc1.21.11-neoforge/comparativo-jetpack.png) · [Relatório de validação](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.4-mc1.21.11-neoforge/relatorio-jetpack.md)
+
 ## 4.0.3
 
 - O inventário, a hotbar, os baús, o JEI e o cursor desenham os seis sprites de mochila diretamente do atlas da interface. Os PNGs aprovados de 64 × 64 permanecem idênticos aos da versão 4.0.2.

@@ -39,7 +39,12 @@ public final class BackpackGuiSprites {
             Identifier model = backpack.getId();
             if (isStackpackResource(resources, model.withPrefix("items/").withSuffix(".json"))
                 && isStackpackResource(resources, model.withPrefix("models/item/").withSuffix(".json"))) {
-                resolved.put(backpack.get(), new Sprite(model, new Material(Sheets.GUI_SHEET, model.withPrefix("inventory/"))));
+                Identifier itemTexture = model.withPrefix("textures/item/").withSuffix(".png");
+                // Keep the resource pack's own artwork (including animation metadata) when it replaces the item PNG.
+                boolean useInventoryArtwork = isStackpackResource(resources, itemTexture)
+                    && resources.getResource(itemTexture.withSuffix(".mcmeta")).isEmpty();
+                String atlasFolder = useInventoryArtwork ? "inventory/" : "inventory_original/";
+                resolved.put(backpack.get(), new Sprite(model, new Material(Sheets.GUI_SHEET, model.withPrefix(atlasFolder))));
             }
         }
         sprites = Map.copyOf(resolved);
@@ -59,7 +64,7 @@ public final class BackpackGuiSprites {
             || texture.contents().width() != texture.contents().height()) {
             return false;
         }
-        // Sample the approved texture in the GUI atlas without baking a lit item model into the item framebuffer.
+        // Sample the GUI texture without baking a lit item model into the item framebuffer.
         graphics.blit(Sheets.GUI_SHEET, x, y, x + ITEM_GUI_SIZE, y + ITEM_GUI_SIZE,
             texture.getU0(), texture.getU1(), texture.getV0(), texture.getV1());
         return true;

@@ -3,6 +3,7 @@ package br.com.petrickfaria.stackpack.client;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -14,8 +15,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
-import java.util.Map;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpriteIntegrityTest {
     @Test
-    void guiAtlasUsesOnlyTheExistingBackpackItemSprites() throws IOException {
+    void guiAtlasMapsEachBackpackToItsInventoryAndOriginalTextures() throws IOException {
         try (var resource = getClass().getResourceAsStream("/assets/minecraft/atlases/gui.json")) {
             assertNotNull(resource);
             var reader = new InputStreamReader(resource, StandardCharsets.UTF_8);
@@ -34,16 +36,75 @@ class SpriteIntegrityTest {
                 assertEquals("minecraft:single", source.get("type").getAsString());
                 aliases.put(source.get("sprite").getAsString(), source.get("resource").getAsString());
             }
-            assertEquals(6, sources.size());
-            assertEquals(Map.of(
-                "stackpack:inventory/leather_backpack", "stackpack:item/leather_backpack",
-                "stackpack:inventory/iron_backpack", "stackpack:item/iron_backpack",
-                "stackpack:inventory/gold_backpack", "stackpack:item/gold_backpack",
-                "stackpack:inventory/emerald_backpack", "stackpack:item/emerald_backpack",
-                "stackpack:inventory/diamond_backpack", "stackpack:item/diamond_backpack",
-                "stackpack:inventory/netherite_backpack", "stackpack:item/netherite_backpack"
-            ), aliases);
+            assertEquals(12, sources.size());
+            assertEquals(sources.size(), aliases.size());
+            for (String tier : List.of("leather", "iron", "gold", "emerald", "diamond", "netherite")) {
+                String item = tier + "_backpack";
+                assertEquals("stackpack:gui/backpack_items/" + item, aliases.get("stackpack:inventory/" + item));
+                assertEquals("stackpack:item/" + item, aliases.get("stackpack:inventory_original/" + item));
+            }
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"leather", "iron", "gold", "emerald", "diamond", "netherite"})
+    void guiContrastKeepsThePaletteSilhouetteAndReflections(String tier) throws IOException {
+        String root = "/assets/stackpack/textures/";
+        String filename = tier + "_backpack.png";
+        try (var originalFile = getClass().getResourceAsStream(root + "item/" + filename);
+             var guiFile = getClass().getResourceAsStream(root + "gui/backpack_items/" + filename)) {
+            assertNotNull(originalFile);
+            assertNotNull(guiFile);
+            var original = ImageIO.read(originalFile);
+            var gui = ImageIO.read(guiFile);
+            assertNotNull(gui);
+            assertTrue(gui.getColorModel().hasAlpha());
+            assertEquals(64, gui.getWidth());
+            assertEquals(64, gui.getHeight());
+            var originalPalette = new HashSet<Integer>();
+            var guiPalette = new HashSet<Integer>();
+            int changed = 0;
+
+            for (int y = 0; y < gui.getHeight(); y++) {
+                for (int x = 0; x < gui.getWidth(); x++) {
+                    int before = original.getRGB(x, y);
+                    int after = gui.getRGB(x, y);
+                    assertEquals(before >>> 24, after >>> 24);
+                    if (before == 0 || isOuterEdge(original, x, y) || luma(before) > 1880000) {
+                        assertEquals(before, after);
+                    }
+                    for (int channel = 0; channel < 24; channel += 8) {
+                        assertTrue(Math.abs((before >> channel & 255) - (after >> channel & 255)) <= 24);
+                    }
+                    originalPalette.add(before);
+                    guiPalette.add(after);
+                    if (before != after) {
+                        changed++;
+                    }
+                }
+            }
+
+            assertEquals(originalPalette, guiPalette);
+            assertTrue(changed > 0);
+        }
+    }
+
+    private static boolean isOuterEdge(BufferedImage original, int x, int y) {
+        if (x == 0 || y == 0 || x == original.getWidth() - 1 || y == original.getHeight() - 1) {
+            return true;
+        }
+        for (int row = y - 1; row <= y + 1; row++) {
+            for (int col = x - 1; col <= x + 1; col++) {
+                if (original.getRGB(col, row) >>> 24 == 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int luma(int argb) {
+        return 2126 * (argb >> 16 & 255) + 7152 * (argb >> 8 & 255) + 722 * (argb & 255);
     }
 
     @Test
