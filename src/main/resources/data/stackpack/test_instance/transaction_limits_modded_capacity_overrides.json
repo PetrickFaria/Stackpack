@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:transaction_limits_modded_capacity_overrides",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

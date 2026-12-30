@@ -9,7 +9,10 @@
     "BackpackPlayerMixin",
     "BlockEntityStorageChangeMixin",
     "CombinedStorageBackpackInsertionMixin",
+    "ContainerCapacityMixin",
     "ContainerInteractionMixin",
+    "ContainerVehicleStorageMixin",
+    "CrafterOutputLimitMixin",
     "CreativeSlotValidationMixin",
     "EnderChestLoadMixin",
     "NeoForgeHopperLimitMixin",
@@ -32,14 +35,19 @@
     "SlotItemHandlerLimitMixin",
     "SlotLimitMixin",
     "StorageBackpackInsertionMixin",
+    "StorageAssignmentMixin",
+    "StacksResourceCapacityMixin",
     "StorageMixin",
     "compat.ArcaneMenuSortMixin",
+    "compat.ArcaneStorageLoadMixin",
     "compat.JeiServerConfigMixin",
     "compat.MekanismSlotMixin",
     "compat.MekanismPlayerSlotMixin",
     "compat.MekanismTransferMixin",
     "compat.SophisticatedHandlerMixin",
-    "compat.SophisticatedTransferMixin"
+    "compat.SophisticatedTransferMixin",
+    "compat.TechFurnaceStorageMixin",
+    "compat.TmuStorageLoadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

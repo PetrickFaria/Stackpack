@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:external_legacy_recovery_conserves_items",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

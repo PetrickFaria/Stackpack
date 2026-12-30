@@ -1,14 +1,17 @@
 package br.com.petrickfaria.stackpack.mixin;
 
+import br.com.petrickfaria.stackpack.backpack.EmergencyStorage;
 import br.com.petrickfaria.stackpack.stack.HandlerSlotLimits;
 import br.com.petrickfaria.stackpack.stack.StackLimits;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = ItemStackHandler.class, remap = false)
@@ -24,9 +27,7 @@ abstract class ItemStackHandlerLimitMixin implements HandlerSlotLimits {
 
     @Inject(method = "getSlotLimit", at = @At("RETURN"), cancellable = true)
     private void stackpack$defaultSlotLimit(int slot, CallbackInfoReturnable<Integer> result) {
-        if (StackLimits.usesStandardInsertion((ItemStackHandler) (Object) this)) {
-            result.setReturnValue(StackLimits.STORAGE);
-        }
+        result.setReturnValue(Math.min(result.getReturnValueI(), StackLimits.STORAGE));
     }
 
     @Inject(method = "getStackLimit", at = @At("RETURN"), cancellable = true)
@@ -40,5 +41,13 @@ abstract class ItemStackHandlerLimitMixin implements HandlerSlotLimits {
     private int stackpack$capOverriddenLimit(int limit, int slot, ItemStack stack, boolean simulate) {
         return StackLimits.isConventionalHandler((ItemStackHandler) (Object) this, slot)
             ? Math.min(limit, StackLimits.forItem(stack.getMaxStackSize(), StackLimits.STORAGE)) : limit;
+    }
+
+    @Inject(method = "deserialize", at = @At("TAIL"))
+    private void stackpack$redistributeSavedStacks(ValueInput input, CallbackInfo callback) {
+        ItemStackHandler handler = (ItemStackHandler) (Object) this;
+        if (handler.getClass() == ItemStackHandler.class) {
+            EmergencyStorage.normalizeLegacyHandler(handler);
+        }
     }
 }

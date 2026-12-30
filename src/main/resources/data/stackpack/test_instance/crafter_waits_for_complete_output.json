@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "stackpack:crafter_waits_for_complete_output",
+  "max_ticks": 100,
+  "structure": "stackpack:empty"
+}

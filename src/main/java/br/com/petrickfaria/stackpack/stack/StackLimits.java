@@ -9,43 +9,26 @@ import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
-import net.neoforged.neoforge.transfer.StacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
-import net.neoforged.neoforge.transfer.resource.Resource;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /** Limits for supported destinations. Specialized slots may lower these limits. */
 public final class StackLimits {
     public static final int PLAYER = 10;
     public static final int STORAGE = 50;
     public static final int MAXIMUM = 150;
-    private static final int VANILLA_CONTAINER_LIMIT = 99;
     private static final ClassValue<Boolean> STANDARD_INSERTION = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
             try {
                 return type.getMethod("insertItem", int.class, ItemStack.class, boolean.class)
                     .getDeclaringClass() == ItemStackHandler.class;
-            } catch (NoSuchMethodException impossible) {
-                return false;
-            }
-        }
-    };
-
-    private static final ClassValue<Boolean> STANDARD_TRANSACTIONAL_INSERTION = new ClassValue<>() {
-        @Override
-        protected Boolean computeValue(Class<?> type) {
-            try {
-                return type.getMethod("insert", int.class, Resource.class, int.class, TransactionContext.class)
-                    .getDeclaringClass() == StacksResourceHandler.class;
             } catch (NoSuchMethodException impossible) {
                 return false;
             }
@@ -67,9 +50,13 @@ public final class StackLimits {
         if (destination instanceof Inventory) {
             return forItem(stack.getMaxStackSize(), maximum);
         }
-        return isConventionalContainer(destination)
-            ? forItem(stack.getMaxStackSize(), containerSlotLimit(destination, slot))
-            : Math.min(maximum, stack.getMaxStackSize());
+        int declared = destination.getMaxStackSize(stack);
+        if (!isConventionalContainer(destination)) {
+            return declared;
+        }
+        int slotLimit = containerSlotLimit(destination, slot);
+        return declared < Math.min(maximum, stack.getMaxStackSize())
+            ? Math.min(declared, slotLimit) : forItem(stack.getMaxStackSize(), slotLimit);
     }
 
     public static int containerSlotLimit(Container container, int slot) {
@@ -81,9 +68,12 @@ public final class StackLimits {
     }
 
     public static boolean isConventionalContainer(Container container) {
+        if (container instanceof CrafterBlockEntity) {
+            return true;
+        }
         return !(container instanceof Inventory || container instanceof BackpackEquipment
             || container instanceof CraftingContainer || container instanceof ResultContainer
-            || container instanceof MerchantContainer) && (container.getMaxStackSize() <= 64 || container.getMaxStackSize() == VANILLA_CONTAINER_LIMIT);
+            || container instanceof MerchantContainer);
     }
 
     public static int forSlot(Slot slot, ItemStack stack) {
@@ -97,8 +87,7 @@ public final class StackLimits {
         if (handler instanceof InvWrapper wrapper) {
             return isConventionalContainer(wrapper.getInv());
         }
-        // A bounded physical GUI slot may use a mod's own insertion code.
-        return handler instanceof IItemHandlerModifiable && handler.getSlotLimit(slot.getSlotIndex()) <= 64;
+        return handler instanceof IItemHandlerModifiable;
     }
 
     public static boolean isExternalHandlerSlot(ResourceHandlerSlot slot) {
@@ -106,15 +95,11 @@ public final class StackLimits {
         if (handler instanceof PhysicalContainerAccess physical) {
             return isConventionalContainer(physical.stackpack$container());
         }
-        return handler.getCapacityAsLong(slotIndex(slot), ItemResource.EMPTY) <= 64;
+        return true;
     }
 
     public static int slotIndex(Slot slot) {
         return slot instanceof ResourceSlotIndex resourceSlot ? resourceSlot.stackpack$resourceIndex() : slot.getSlotIndex();
-    }
-
-    public static boolean usesStandardInsertion(ItemStacksResourceHandler handler) {
-        return STANDARD_TRANSACTIONAL_INSERTION.get(handler.getClass());
     }
 
     public static boolean mayPlace(Slot slot, ItemStack stack) {
@@ -126,9 +111,7 @@ public final class StackLimits {
         if (handler instanceof InvWrapper wrapper) {
             return isConventionalContainer(wrapper.getInv());
         }
-        return (handler instanceof SidedInvWrapper
-            || (handler instanceof ItemStackHandler standard && usesStandardInsertion(standard)))
-            && handler.getSlotLimit(slot) <= 64;
+        return handler instanceof SidedInvWrapper || handler instanceof ItemStackHandler;
     }
 
     public static boolean usesStandardInsertion(ItemStackHandler handler) {

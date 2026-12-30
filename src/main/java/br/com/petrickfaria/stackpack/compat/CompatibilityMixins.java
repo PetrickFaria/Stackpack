@@ -20,6 +20,15 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         if (mixinClassName.equals("br.com.petrickfaria.stackpack.mixin.compat.ArcaneScreenSlotsMixin")) {
             return ArcaneSortCompatibility.needsSlotAlignment();
         }
+        if (mixinClassName.endsWith(".ArcaneStorageLoadMixin")) {
+            return installed("bausarcanos", "2.2.6");
+        }
+        if (mixinClassName.endsWith(".TechFurnaceStorageMixin")) {
+            return installed("fornalhastech", "1.0.68");
+        }
+        if (mixinClassName.endsWith(".TmuStorageLoadMixin")) {
+            return installed("tmu", "1.21.11-neoforge-1.0.4");
+        }
         if (mixinClassName.startsWith("br.com.petrickfaria.stackpack.mixin.compat.Jei")) {
             return JeiCompatibility.supportsInstalled();
         }
@@ -37,6 +46,11 @@ public final class CompatibilityMixins implements IMixinConfigPlugin {
         // The planner uses internal Kotlin methods. Enable the adapter for the release they were verified against.
         return FMLLoader.getCurrent().getLoadingModList().getMods().stream().anyMatch(mod -> mod.getModId().equals("inventoryprofilesnext")
             && Set.of("2.2.5", "2.2.5+fe9eeb12").contains(mod.getVersion().toString()));
+    }
+
+    private static boolean installed(String id, String version) {
+        return FMLLoader.getCurrent().getLoadingModList().getMods().stream()
+            .anyMatch(mod -> mod.getModId().equals(id) && mod.getVersion().toString().equals(version));
     }
 
     @Override public void onLoad(String mixinPackage) {}

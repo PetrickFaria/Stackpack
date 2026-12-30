@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.5
+
+- A produção respeita a capacidade de 50 itens por slot nas fornalhas, na Fornalhas Tech e nos armazenamentos que usam as APIs comuns de inventário. Os limites menores de slots especializados continuam valendo.
+- O Fabricador conectado a um estoque aguarda espaço para o lote inteiro, incluindo os recipientes devolvidos pela receita. Ele retoma o pulso pendente quando consegue guardar todos os resultados.
+- As pilhas antigas são redistribuídas entre slots compatíveis quando há espaço. Recipientes lotados conservam o restante no slot original e bloqueiam novas inserções nesse slot.
+- [Relatório de validação e compatibilidade](https://github.com/PetrickFaria/Stackpack/blob/v4.0.5-mc1.21.11-neoforge/VALIDACAO-ARMAZENAMENTO-4.0.5.md)
+
 ## 4.0.4
 
 - As seis mochilas têm mais contraste nos detalhes do inventário, da hotbar, dos baús e do JEI. O ajuste usa apenas tons da própria paleta de cada mochila e conserva a silhueta, as bordas transparentes e os reflexos claros.

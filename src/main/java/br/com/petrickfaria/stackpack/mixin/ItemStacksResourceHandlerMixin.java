@@ -13,9 +13,7 @@ abstract class ItemStacksResourceHandlerMixin {
     @Inject(method = "getCapacity(ILnet/neoforged/neoforge/transfer/item/ItemResource;)I",
         at = @At("RETURN"), cancellable = true)
     private void stackpack$capacity(int slot, ItemResource resource, CallbackInfoReturnable<Integer> result) {
-        if (StackLimits.usesStandardInsertion((ItemStacksResourceHandler) (Object) this)) {
-            result.setReturnValue(resource.isEmpty() ? StackLimits.STORAGE
-                : StackLimits.forItem(resource.getMaxStackSize(), StackLimits.STORAGE));
-        }
+        result.setReturnValue(resource.isEmpty() ? StackLimits.STORAGE
+            : StackLimits.forItem(resource.getMaxStackSize(), StackLimits.STORAGE));
     }
 }

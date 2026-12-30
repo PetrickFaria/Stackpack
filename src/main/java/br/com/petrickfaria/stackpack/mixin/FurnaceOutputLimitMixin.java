@@ -18,8 +18,8 @@ abstract class FurnaceOutputLimitMixin {
         target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z"))
     private static boolean stackpack$rejectOversizedResult(ItemStack result, RegistryAccess registries,
         RecipeHolder<? extends AbstractCookingRecipe> recipe, SingleRecipeInput input, NonNullList<ItemStack> items, int capacity) {
-        return result.isEmpty()
-            || result.getCount() > StackLimits.forItem(result.getMaxStackSize(), Math.min(capacity, StackLimits.STORAGE));
+        int limit = StackLimits.forItem(result.getMaxStackSize(), Math.min(capacity, StackLimits.STORAGE));
+        return result.isEmpty() || result.getCount() > limit - items.get(2).getCount();
     }
 
     @Redirect(method = "canBurn", at = @At(value = "INVOKE",

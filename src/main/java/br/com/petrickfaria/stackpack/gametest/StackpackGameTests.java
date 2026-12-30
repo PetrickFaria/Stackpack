@@ -84,6 +84,11 @@ public final class StackpackGameTests {
         register("chest_quick_move_honors_count_and_tags", StackingGameTests::chestQuickMoveHonorsCountAndTags);
         register("hopper_insertion_preserves_remainder", StackingGameTests::hopperInsertionPreservesRemainder);
         register("cooking_machines_respect_their_output_limits", VanillaCompatibilityGameTests::cookingMachinesRespectTheirOutputLimits);
+        register("complete_smelting_batch_or_keep_ingredient", StorageProductionGameTests::completeSmeltingBatchOrKeepIngredient);
+        register("crafter_waits_for_complete_output", StorageProductionGameTests::crafterWaitsForCompleteOutput);
+        register("crafter_reserves_room_for_recipe_remainders", StorageProductionGameTests::crafterReservesRoomForRecipeRemainders);
+        register("transaction_limits_modded_capacity_overrides", StorageProductionGameTests::transactionLimitsModdedCapacityOverrides);
+        register("external_legacy_recovery_conserves_items", StorageProductionGameTests::externalLegacyRecoveryConservesItems);
         register("dropper_inserts_exactly_one_item", VanillaCompatibilityGameTests::dropperInsertsExactlyOneItem);
         register("merchant_trade_consumes_the_recipe_price", VanillaCompatibilityGameTests::merchantTradeConsumesTheRecipePrice);
         register("dropped_items_transfer_between_different_tiers", VanillaCompatibilityGameTests::droppedItemsTransferBetweenDifferentTiers);

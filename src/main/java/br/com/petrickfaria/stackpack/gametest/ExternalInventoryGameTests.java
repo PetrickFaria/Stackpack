@@ -172,7 +172,7 @@ public final class ExternalInventoryGameTests {
 
         checkInsertLimit(helper, handler, 1, new ItemStack(Items.COBBLESTONE, 64), 1);
         checkInsertLimit(helper, handler, 2, new ItemStack(Items.DIAMOND_SWORD, 4), 0);
-        checkInsertLimit(helper, handler, 3, new ItemStack(Items.COBBLESTONE, 64), 64);
+        checkInsertLimit(helper, handler, 3, new ItemStack(Items.COBBLESTONE, 64), 50);
         require(helper, handler.insertItem(0, new ItemStack(Items.COAL), false).getCount() == 1,
             "Automation must respect the normal slot's filter");
         helper.succeed();
