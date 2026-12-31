@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.6
+
+- Os seis sprites de mochila foram substituídos pelos PNGs aprovados de 64 × 64. O modelo de item e o atlas das interfaces usam cópias idênticas aos arquivos fornecidos.
+- [Captura no inventário do Minecraft](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.6-mc1.21.11-neoforge/stackpack-4.0.6-inventario.png)
+
 ## 4.0.5
 
 - A produção respeita a capacidade de 50 itens por slot nas fornalhas, na Fornalhas Tech e nos armazenamentos que usam as APIs comuns de inventário. Os limites menores de slots especializados continuam valendo.

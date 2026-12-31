@@ -3,7 +3,6 @@ package br.com.petrickfaria.stackpack.client;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -14,11 +13,12 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,67 +46,6 @@ class SpriteIntegrityTest {
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"leather", "iron", "gold", "emerald", "diamond", "netherite"})
-    void guiContrastKeepsThePaletteSilhouetteAndReflections(String tier) throws IOException {
-        String root = "/assets/stackpack/textures/";
-        String filename = tier + "_backpack.png";
-        try (var originalFile = getClass().getResourceAsStream(root + "item/" + filename);
-             var guiFile = getClass().getResourceAsStream(root + "gui/backpack_items/" + filename)) {
-            assertNotNull(originalFile);
-            assertNotNull(guiFile);
-            var original = ImageIO.read(originalFile);
-            var gui = ImageIO.read(guiFile);
-            assertNotNull(gui);
-            assertTrue(gui.getColorModel().hasAlpha());
-            assertEquals(64, gui.getWidth());
-            assertEquals(64, gui.getHeight());
-            var originalPalette = new HashSet<Integer>();
-            var guiPalette = new HashSet<Integer>();
-            int changed = 0;
-
-            for (int y = 0; y < gui.getHeight(); y++) {
-                for (int x = 0; x < gui.getWidth(); x++) {
-                    int before = original.getRGB(x, y);
-                    int after = gui.getRGB(x, y);
-                    assertEquals(before >>> 24, after >>> 24);
-                    if (before == 0 || isOuterEdge(original, x, y) || luma(before) > 1880000) {
-                        assertEquals(before, after);
-                    }
-                    for (int channel = 0; channel < 24; channel += 8) {
-                        assertTrue(Math.abs((before >> channel & 255) - (after >> channel & 255)) <= 24);
-                    }
-                    originalPalette.add(before);
-                    guiPalette.add(after);
-                    if (before != after) {
-                        changed++;
-                    }
-                }
-            }
-
-            assertEquals(originalPalette, guiPalette);
-            assertTrue(changed > 0);
-        }
-    }
-
-    private static boolean isOuterEdge(BufferedImage original, int x, int y) {
-        if (x == 0 || y == 0 || x == original.getWidth() - 1 || y == original.getHeight() - 1) {
-            return true;
-        }
-        for (int row = y - 1; row <= y + 1; row++) {
-            for (int col = x - 1; col <= x + 1; col++) {
-                if (original.getRGB(col, row) >>> 24 == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static int luma(int argb) {
-        return 2126 * (argb >> 16 & 255) + 7152 * (argb >> 8 & 255) + 722 * (argb & 255);
-    }
-
     @Test
     void preservesTheEmptySlotIconFromThePreviousRelease() throws Exception {
         try (var resource = getClass().getResourceAsStream("/assets/stackpack/textures/gui/backpack_slot_empty.png")) {
@@ -121,46 +60,35 @@ class SpriteIntegrityTest {
 
     @ParameterizedTest
     @CsvSource({
-        "leather, 75b6e0cd8b9166776cdaeb236ffad27c05c9901f4170717818f36da93a8d3b07",
-        "iron, bf839c5a525bec112ddb7157b49344dfc8107af9e75962a926fbcae23edbd38b",
-        "gold, 7be01e2c50de59e9a8976c9302ee2c5dc041d1454e4087bcbae8c0c202aec4cb",
-        "emerald, 89648b3b925a520dcc46e344344f88d4428c91ba4e20afc789452e76890038cf",
-        "diamond, 87d0772b0f8fcdb4d5c467492fe542dd62228d09644034ea67c51f34fbe74152",
-        "netherite, e058c69cf1ec7a981681b1ee7e8b982aa011ab49b6ad6b402b43bf0358bf11aa"
+        "leather, 004e7670bef738cbc4feb323f060697b2cef711629b6259b82a584c93038aabc",
+        "iron, ca02c7231e715f315e8fac078cd519e834e47899bbbe80e0344c7c3b85ceb648",
+        "gold, 85ad35a521d0fafe7dd19a229e051978af6f8c4be9e6d4d93fbeac008956dd46",
+        "emerald, 0da1746aa230e8b52ef2436af7e6539d2e7f9490a7c1a6d544f2b8875a434acd",
+        "diamond, e171b01410a9d8955aadbb163f1667faa15db765d9c4c090fb357a69712c332e",
+        "netherite, 325c49f06585202d3fcc975f276cb3dc68096c3c92386ca224764f07681624ee"
     })
-    void preservesRefinedPixelsAndCleanAlpha(String tier, String refinedArgbDigest)
+    void usesApprovedPngInItemModelsAndInterfaces(String tier, String expectedSha256)
         throws IOException, NoSuchAlgorithmException {
-        String path = "/assets/stackpack/textures/item/" + tier + "_backpack.png";
-        try (var resource = getClass().getResourceAsStream(path)) {
-            assertNotNull(resource, path);
-            var sprite = ImageIO.read(resource);
-            assertNotNull(sprite, path);
+        String root = "/assets/stackpack/textures/";
+        String filename = tier + "_backpack.png";
+        try (var item = getClass().getResourceAsStream(root + "item/" + filename);
+             var gui = getClass().getResourceAsStream(root + "gui/backpack_items/" + filename)) {
+            assertNotNull(item);
+            assertNotNull(gui);
+            byte[] png = item.readAllBytes();
+            assertEquals(expectedSha256, HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(png)));
+            assertArrayEquals(png, gui.readAllBytes());
+        }
+        try (var item = getClass().getResourceAsStream(root + "item/" + filename)) {
+            var sprite = ImageIO.read(item);
+            assertNotNull(sprite);
             assertEquals(64, sprite.getWidth());
             assertEquals(64, sprite.getHeight());
             assertTrue(sprite.getColorModel().hasAlpha());
-
-            for (int y = 0; y < sprite.getHeight(); y++) {
-                for (int x = 0; x < sprite.getWidth(); x++) {
-                    int pixel = sprite.getRGB(x, y);
-                    assertTrue(pixel == 0 || pixel >>> 24 == 255,
-                        "Transparent pixels must have no residual RGB and visible pixels must be opaque");
-                }
-            }
-
-            if (tier.equals("leather")) {
-                for (int y = 19; y <= 22; y++) {
-                    assertEquals(0, sprite.getRGB(8, y), "Outside the left edge");
-                }
-                assertEquals(0, sprite.getRGB(8, 57), "Below the left edge");
-                assertEquals(0, sprite.getRGB(50, 18), "Inside the strap opening");
-                assertEquals(0, sprite.getRGB(50, 19), "Inside the strap opening");
-            } else {
-                for (int y = 20; y <= 31; y++) {
-                    assertEquals(0, sprite.getRGB(50, y), "Inside the strap opening");
-                }
-            }
-
-            assertEquals(refinedArgbDigest, argbDigest(sprite));
+            int[] pixels = sprite.getRGB(0, 0, 64, 64, null, 0, 64);
+            assertTrue(Arrays.stream(pixels).anyMatch(pixel -> pixel == 0), "The sprite has a transparent background");
+            assertTrue(Arrays.stream(pixels).allMatch(pixel -> pixel == 0 || pixel >>> 24 == 255),
+                "Transparent pixels must have no residual RGB and visible pixels must be opaque");
         }
     }
 
