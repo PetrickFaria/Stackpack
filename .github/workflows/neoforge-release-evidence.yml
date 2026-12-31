@@ -1,0 +1,27 @@
+name: Attach the Stackpack 4.0.7 validation evidence
+
+on:
+  push:
+    branches: ['release-assets/neoforge-4.0.7']
+
+permissions:
+  contents: write
+
+jobs:
+  upload-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Attach screenshots and validation report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v4.0.7-mc1.21.11-neoforge
+          commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)
+          test "$commit" = fb26fb0c211b32cd97d0902430e261028ae2ae1e
+          gh release upload "$tag" release-evidence/stackpack-4.0.7-inventario.png \
+            release-evidence/stackpack-4.0.7-cobre-equipada.png release-evidence/stackpack-4.0.7-testes.md
