@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.7
+
+- A Mochila de Cobre entra entre Couro e Ferro. O aprimoramento usa quatro lingotes de cobre e quatro couros e conserva os dados da mochila.
+- O inventário suporta 10, 25, 50, 75, 100, 125, 150 ou 250 itens por slot conforme a mochila equipada. O JEI usa o mesmo limite ao colocar itens no cursor. Recipientes externos mantêm o limite de 50.
+- Os modelos equipados seguem os sprites aprovados da 4.0.6, com abas, fechos e cantoneiras nos materiais de cada mochila. Os seis sprites existentes foram preservados byte por byte.
+- [Captura no inventário do Minecraft](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.7-mc1.21.11-neoforge/stackpack-4.0.7-inventario.png) · [Relatório dos testes](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.7-mc1.21.11-neoforge/stackpack-4.0.7-testes.md)
+
 ## 4.0.6
 
 - Os seis sprites de mochila foram substituídos pelos PNGs aprovados de 64 × 64. O modelo de item e o atlas das interfaces usam cópias idênticas aos arquivos fornecidos.

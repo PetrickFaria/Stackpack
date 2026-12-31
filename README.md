@@ -11,13 +11,15 @@ Mod por Petrick Faria. Escolha a edição do Stackpack correspondente à sua ver
 
 ### Instalar e compilar a edição NeoForge 1.21.11
 
-Use Minecraft Java 1.21.11, NeoForge 21.11.48 e Java 21. Instale `stackpack-4.0.6-mc1.21.11-neoforge.jar` na pasta `mods` do cliente e do servidor. Faça uma cópia de segurança do mundo com o jogo fechado antes de trocar de carregador.
+Use Minecraft Java 1.21.11, NeoForge 21.11.48 e Java 21. Instale `stackpack-4.0.7-mc1.21.11-neoforge.jar` na pasta `mods` do cliente e do servidor. Faça uma cópia de segurança do mundo com o jogo fechado antes de trocar de carregador.
+
+A progressão de pilhas por slot é de 10 sem mochila, 25 com Couro, 50 com Cobre, 75 com Ferro, 100 com Ouro, 125 com Esmeralda, 150 com Diamante e 250 com Netherita. Recipientes externos continuam limitados a 50 por slot.
 
 Com o JEI opcional 27.55.0.122, use Shift + clique esquerdo no modo de obtenção para colocar uma pilha no cursor, até o limite atual da mochila. Em multiplayer, atualize o Stackpack no cliente e no servidor para usar a integração. As permissões de obtenção continuam seguindo as regras do JEI.
 
 Com Java 21, execute `./gradlew build runGameTestServer` na branch `port/neoforge-1.21.11`. O Gradle Wrapper usa a versão 9.2.1 e o JAR fica em `build/libs`. O workflow publica o artefato validado no mesmo commit da tag `v<versão>-mc1.21.11-neoforge`.
 
-[Baixar o JAR NeoForge](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.6-mc1.21.11-neoforge/stackpack-4.0.6-mc1.21.11-neoforge.jar) · [Relatório da portabilidade](PORTABILIDADE-NEOFORGE-1.21.11.md) · [Versionamento da edição](AGENTS.md#versionamento-e-publicação)
+[Baixar o JAR NeoForge](https://github.com/PetrickFaria/Stackpack/releases/download/v4.0.7-mc1.21.11-neoforge/stackpack-4.0.7-mc1.21.11-neoforge.jar) · [Relatório da portabilidade](PORTABILIDADE-NEOFORGE-1.21.11.md) · [Versionamento da edição](AGENTS.md#versionamento-e-publicação)
 
 ### Instalar e compilar a edição Forge 1.21.11
 

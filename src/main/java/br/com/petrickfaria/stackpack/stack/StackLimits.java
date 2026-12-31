@@ -22,7 +22,7 @@ import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 public final class StackLimits {
     public static final int PLAYER = 10;
     public static final int STORAGE = 50;
-    public static final int MAXIMUM = 150;
+    public static final int MAXIMUM = 250;
     private static final ClassValue<Boolean> STANDARD_INSERTION = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {

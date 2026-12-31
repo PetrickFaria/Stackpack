@@ -19,8 +19,8 @@ public final class InventoryProfilesGameTests {
     public static void sortPlanningUsesEachPlayerTierAndProtectsSpecialSlots(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.containerMenu = player.inventoryMenu;
-        var tiers = List.of(Backpacks.LEATHER, Backpacks.IRON, Backpacks.GOLD, Backpacks.EMERALD,
-            Backpacks.DIAMOND, Backpacks.NETHERITE);
+        var tiers = List.of(Backpacks.LEATHER, Backpacks.COPPER, Backpacks.IRON, Backpacks.GOLD,
+            Backpacks.EMERALD, Backpacks.DIAMOND, Backpacks.NETHERITE);
         for (int tier = -1; tier < tiers.size(); tier++) {
             var equipment = tier < 0 ? ItemStack.EMPTY : new ItemStack(tiers.get(tier).get());
             BackpackWearer.equipment(player).setItem(0, equipment);

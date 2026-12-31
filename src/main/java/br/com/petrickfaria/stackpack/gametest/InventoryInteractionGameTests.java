@@ -39,14 +39,14 @@ public final class InventoryInteractionGameTests {
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         ChestMenu menu = ChestMenu.threeRows(0, player.getInventory());
-        menu.setCarried(new ItemStack(Items.ENDER_PEARL, 100));
+        menu.setCarried(new ItemStack(Items.ENDER_PEARL, 200));
         menu.getSlot(1).set(new ItemStack(Items.ENDER_PEARL, 50));
         menu.getSlot(2).set(new ItemStack(Items.ENDER_PEARL, 20));
         menu.clicked(0, 0, ClickType.PICKUP_ALL, player);
 
         int remainder = menu.getSlot(1).getItem().getCount() + menu.getSlot(2).getItem().getCount();
-        require(helper, menu.getCarried().getCount() == 150 && remainder == 20,
-            "Double-click must consolidate 150 and conserve 20 in the chest");
+        require(helper, menu.getCarried().getCount() == 250 && remainder == 20,
+            "Double-click must consolidate 250 and conserve 20 in the chest");
         helper.succeed();
     }
 

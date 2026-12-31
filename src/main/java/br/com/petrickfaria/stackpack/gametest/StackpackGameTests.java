@@ -22,6 +22,7 @@ public final class StackpackGameTests {
         register("swap_and_reject_other_items", BackpackEquipmentGameTests::swapAndRejectOtherItems);
         register("equipment_persists_in_player_data", BackpackEquipmentGameTests::equipmentPersistsInPlayerData);
         register("leather", BackpackRecipeGameTests::leather);
+        register("copper", BackpackRecipeGameTests::copper);
         register("iron", BackpackRecipeGameTests::iron);
         register("gold", BackpackRecipeGameTests::gold);
         register("emerald", BackpackRecipeGameTests::emerald);

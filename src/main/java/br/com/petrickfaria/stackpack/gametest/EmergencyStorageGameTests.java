@@ -58,17 +58,29 @@ public final class EmergencyStorageGameTests {
         BackpackEquipment equipment = BackpackWearer.equipment(player);
         equipment.setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         fill(inventory);
-        inventory.setItem(0, seeds(150));
-        player.inventoryMenu.setCarried(new ItemStack(Backpacks.LEATHER.get()));
+        inventory.setItem(0, seeds(250));
+        player.inventoryMenu.setCarried(new ItemStack(Backpacks.DIAMOND.get()));
         player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
 
         ItemStack previous = player.inventoryMenu.getCarried();
-        require(helper, sum(inventory) == 25 && EmergencyStorage.count(previous) == 125,
-            "A direct swap must use the destination capacity and preserve the remainder");
+        require(helper, inventory.getItem(0).getCount() == 150 && sum(inventory) == 150
+            && EmergencyStorage.count(previous) == 100,
+            "A full inventory must retain 150 seeds and store 100 in the removed backpack");
         require(helper, previous.is(Backpacks.NETHERITE.get()), "Surplus must follow the removed backpack");
+        ItemStack saved = GameTestSupport.loadStack(helper, GameTestSupport.saveStack(helper, previous));
+        require(helper, EmergencyStorage.count(saved) == 100 && GameTestSupport.payload(saved).getFirst().getCount() == 100,
+            "The stored remainder must survive a save");
+        player.inventoryMenu.setCarried(saved);
         player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
-        require(helper, sum(inventory) == 150 && EmergencyStorage.count(equipment.getItem(0)) == 0,
-            "The second swap must restore the 150-stack exactly once");
+        require(helper, inventory.getItem(0).getCount() == 250 && sum(inventory) == 250
+            && EmergencyStorage.count(equipment.getItem(0)) == 0,
+            "The second swap must restore the 250-stack exactly once");
+
+        inventory.setItem(1, ItemStack.EMPTY);
+        player.inventoryMenu.clicked(46, 0, ClickType.PICKUP, player);
+        require(helper, inventory.getItem(0).getCount() == 150 && inventory.getItem(1).getCount() == 100
+            && sum(inventory) == 250 && EmergencyStorage.count(player.inventoryMenu.getCarried()) == 0,
+            "With room, the extra 100 must move to the inventory without creating a payload");
         helper.succeed();
     }
 

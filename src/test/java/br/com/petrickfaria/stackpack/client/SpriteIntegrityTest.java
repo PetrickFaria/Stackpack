@@ -36,9 +36,9 @@ class SpriteIntegrityTest {
                 assertEquals("minecraft:single", source.get("type").getAsString());
                 aliases.put(source.get("sprite").getAsString(), source.get("resource").getAsString());
             }
-            assertEquals(12, sources.size());
+            assertEquals(14, sources.size());
             assertEquals(sources.size(), aliases.size());
-            for (String tier : List.of("leather", "iron", "gold", "emerald", "diamond", "netherite")) {
+            for (String tier : List.of("leather", "copper", "iron", "gold", "emerald", "diamond", "netherite")) {
                 String item = tier + "_backpack";
                 assertEquals("stackpack:gui/backpack_items/" + item, aliases.get("stackpack:inventory/" + item));
                 assertEquals("stackpack:item/" + item, aliases.get("stackpack:inventory_original/" + item));
@@ -61,6 +61,7 @@ class SpriteIntegrityTest {
     @ParameterizedTest
     @CsvSource({
         "leather, 004e7670bef738cbc4feb323f060697b2cef711629b6259b82a584c93038aabc",
+        "copper, c8f2b4e5852c95fe0045ccdb3f3fa85188b254714683fd93b6693682248cba92",
         "iron, ca02c7231e715f315e8fac078cd519e834e47899bbbe80e0344c7c3b85ceb648",
         "gold, 85ad35a521d0fafe7dd19a229e051978af6f8c4be9e6d4d93fbeac008956dd46",
         "emerald, 0da1746aa230e8b52ef2436af7e6539d2e7f9490a7c1a6d544f2b8875a434acd",

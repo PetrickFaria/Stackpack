@@ -16,7 +16,7 @@ class StackCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {128, 129, 150})
+    @ValueSource(ints = {128, 129, 150, 200, 250})
     void largeCountsHaveReadableFallbackAndStoreExactValue(int count) {
         byte fallback = StackCount.legacyCount(count);
         assertEquals(Byte.MAX_VALUE, fallback);
@@ -24,13 +24,13 @@ class StackCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 10, 25, 50, 64, 75, 100, 125, 127, 128, 150})
+    @ValueSource(ints = {1, 10, 25, 50, 64, 75, 100, 125, 127, 128, 150, 200, 250})
     void wireFormatSupportsAllRequiredCounts(int count) {
         assertEquals(count, StackCount.fromPacket((byte) count));
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {0, 151, 255})
+    @ValueSource(ints = {0, 251, 255})
     void invalidWireCountsAreRejected(int count) {
         assertThrows(IllegalArgumentException.class, () -> StackCount.fromPacket((byte) count));
     }

@@ -39,11 +39,11 @@ public final class InventorySortGameTests {
         BackpackWearer.equipment(player).restore(new ItemStack(Backpacks.NETHERITE.get()));
         var storage = new SimpleContainer(27);
         var menu = ChestMenu.threeRows(1, player.getInventory(), storage);
-        for (int count : List.of(64, 75, 100, 125, 128, 150)) {
+        for (int count : List.of(64, 75, 100, 125, 128, 150, 250)) {
             storage.clearContent();
             player.getInventory().setItem(9, new ItemStack(Items.DIRT, count));
             menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
-            for (int index = 0; index < 3; index++) {
+            for (int index = 0; index < 5; index++) {
                 check(helper, storage.getItem(index).getCount() == Math.max(0, Math.min(50, count - index * 50)),
                     "Transfer must split " + count + " dirt at slot " + index);
             }
@@ -53,18 +53,18 @@ public final class InventorySortGameTests {
         for (int index = 1; index < storage.getContainerSize(); index++) {
             storage.setItem(index, new ItemStack(Items.STONE, 50));
         }
-        player.getInventory().setItem(9, new ItemStack(Items.DIRT, 150));
+        player.getInventory().setItem(9, new ItemStack(Items.DIRT, 250));
         menu.clicked(27, 0, ClickType.QUICK_MOVE, player);
-        check(helper, storage.getItem(0).getCount() == 50 && player.getInventory().getItem(9).getCount() == 100,
+        check(helper, storage.getItem(0).getCount() == 50 && player.getInventory().getItem(9).getCount() == 200,
             "The remainder must stay in its original slot");
         helper.succeed();
     }
 
     public static void shiftFromStorageUsesBackpackAndFuelFilters(GameTestHelper helper) {
-        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
-            new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
+        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.COPPER.get()),
+            new ItemStack(Backpacks.IRON.get()), new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
             new ItemStack(Backpacks.DIAMOND.get()), new ItemStack(Backpacks.NETHERITE.get()));
-        int[] expectedStacks = {5, 2, 1, 1, 1, 1, 1};
+        int[] expectedStacks = {5, 2, 1, 1, 1, 1, 1, 1};
         for (int tier = 0; tier < tiers.size(); tier++) {
             Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             BackpackWearer.equipment(player).restore(tiers.get(tier));
@@ -103,10 +103,10 @@ public final class InventorySortGameTests {
     }
 
     public static void sortsPlayerAtEveryCapacityAndKeepsEquipment(GameTestHelper helper) {
-        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
-            new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
+        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.COPPER.get()),
+            new ItemStack(Backpacks.IRON.get()), new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
             new ItemStack(Backpacks.DIAMOND.get()), new ItemStack(Backpacks.NETHERITE.get()));
-        int[] limits = {10, 25, 50, 75, 100, 125, 150};
+        int[] limits = {10, 25, 50, 75, 100, 125, 150, 250};
         for (int tier = 0; tier < limits.length; tier++) {
             Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             ItemStack equipped = tiers.get(tier);

@@ -8,7 +8,7 @@
   "key": {
     "L": "minecraft:leather",
     "M": "minecraft:iron_ingot",
-    "B": "stackpack:leather_backpack"
+    "B": "stackpack:copper_backpack"
   },
   "result": {
     "id": "stackpack:iron_backpack"

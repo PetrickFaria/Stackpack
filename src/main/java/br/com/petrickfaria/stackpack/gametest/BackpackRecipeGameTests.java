@@ -32,20 +32,24 @@ public final class BackpackRecipeGameTests {
         helper.succeed();
     }
 
+    public static void copper(GameTestHelper helper) {
+        shapedUpgrade(helper, Backpacks.LEATHER.get(), Items.COPPER_INGOT, Backpacks.COPPER.get(), 50);
+    }
+
     public static void iron(GameTestHelper helper) {
-        shapedUpgrade(helper, Backpacks.LEATHER.get(), Items.IRON_INGOT, Backpacks.IRON.get(), 50);
+        shapedUpgrade(helper, Backpacks.COPPER.get(), Items.IRON_INGOT, Backpacks.IRON.get(), 75);
     }
 
     public static void gold(GameTestHelper helper) {
-        shapedUpgrade(helper, Backpacks.IRON.get(), Items.GOLD_INGOT, Backpacks.GOLD.get(), 75);
+        shapedUpgrade(helper, Backpacks.IRON.get(), Items.GOLD_INGOT, Backpacks.GOLD.get(), 100);
     }
 
     public static void emerald(GameTestHelper helper) {
-        shapedUpgrade(helper, Backpacks.GOLD.get(), Items.EMERALD, Backpacks.EMERALD.get(), 100);
+        shapedUpgrade(helper, Backpacks.GOLD.get(), Items.EMERALD, Backpacks.EMERALD.get(), 125);
     }
 
     public static void diamond(GameTestHelper helper) {
-        shapedUpgrade(helper, Backpacks.EMERALD.get(), Items.DIAMOND, Backpacks.DIAMOND.get(), 125);
+        shapedUpgrade(helper, Backpacks.EMERALD.get(), Items.DIAMOND, Backpacks.DIAMOND.get(), 150);
     }
 
     public static void netherite(GameTestHelper helper) {
@@ -56,7 +60,7 @@ public final class BackpackRecipeGameTests {
         menu.getSlot(1).set(previous);
         menu.getSlot(2).set(new ItemStack(Items.NETHERITE_INGOT, 2));
         ItemStack result = menu.getSlot(3).remove(1);
-        checkOutput(helper, result, Backpacks.NETHERITE.get(), 150);
+        checkOutput(helper, result, Backpacks.NETHERITE.get(), 250);
         require(helper, expectedTag.equals(result.getComponentsPatch()), "Smithing must preserve backpack data");
         require(helper, result.has(DataComponents.DAMAGE_RESISTANT), "Netherite must resist fire");
         menu.getSlot(3).onTake(player, result);
@@ -111,7 +115,7 @@ public final class BackpackRecipeGameTests {
     private static ItemStack namedBackpack(BackpackItem item) {
         ItemStack base = new ItemStack(item);
         base.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Test Backpack"));
-        GameTestSupport.setPayload(base, new ItemStack(Items.ENDER_PEARL, 150));
+        GameTestSupport.setPayload(base, new ItemStack(Items.ENDER_PEARL, 250));
         return base;
     }
 

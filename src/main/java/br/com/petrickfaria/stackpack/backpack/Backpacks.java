@@ -1,6 +1,7 @@
 package br.com.petrickfaria.stackpack.backpack;
 
 import br.com.petrickfaria.stackpack.Stackpack;
+import br.com.petrickfaria.stackpack.stack.StackLimits;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -43,12 +44,13 @@ public final class Backpacks {
             .build());
 
     public static final DeferredHolder<Item, BackpackItem> LEATHER = register("leather_backpack", 25, new Item.Properties());
-    public static final DeferredHolder<Item, BackpackItem> IRON = register("iron_backpack", 50, new Item.Properties());
-    public static final DeferredHolder<Item, BackpackItem> GOLD = register("gold_backpack", 75, new Item.Properties());
-    public static final DeferredHolder<Item, BackpackItem> EMERALD = register("emerald_backpack", 100, new Item.Properties());
-    public static final DeferredHolder<Item, BackpackItem> DIAMOND = register("diamond_backpack", 125, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> COPPER = register("copper_backpack", 50, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> IRON = register("iron_backpack", 75, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> GOLD = register("gold_backpack", 100, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> EMERALD = register("emerald_backpack", 125, new Item.Properties());
+    public static final DeferredHolder<Item, BackpackItem> DIAMOND = register("diamond_backpack", 150, new Item.Properties());
     public static final DeferredHolder<Item, BackpackItem> NETHERITE =
-        register("netherite_backpack", 150, new Item.Properties().fireResistant());
+        register("netherite_backpack", StackLimits.MAXIMUM, new Item.Properties().fireResistant());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register(Stackpack.ID, () ->
         CreativeModeTab.builder()
@@ -56,6 +58,7 @@ public final class Backpacks {
             .icon(() -> new ItemStack(LEATHER.get()))
             .displayItems((parameters, output) -> {
                 output.accept(LEATHER.get());
+                output.accept(COPPER.get());
                 output.accept(IRON.get());
                 output.accept(GOLD.get());
                 output.accept(EMERALD.get());

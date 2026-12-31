@@ -75,7 +75,7 @@ public final class PersistenceGameTests {
             player.snapTo(helper.absolutePos(new BlockPos(1, 1, 1)), 0, 0);
             BackpackEquipment equipment = BackpackWearer.equipment(player);
             equipment.setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
-            player.getInventory().setItem(0, new ItemStack(Items.STONE, 150));
+            player.getInventory().setItem(0, new ItemStack(Items.STONE, 250));
             ArrayList<ItemEntity> drops = new ArrayList<>();
             player.captureDrops(drops);
 
@@ -86,7 +86,7 @@ public final class PersistenceGameTests {
             require(helper, worldDrops.isEmpty() && drops.size() == 2,
                 "Forge must capture the inventory stack and the backpack once each for the death event");
             require(helper, drops.stream().map(ItemEntity::getItem).anyMatch(stack ->
-                stack.is(Items.STONE) && stack.getCount() == 150), "The dropped large stack must retain all 150 items");
+                stack.is(Items.STONE) && stack.getCount() == 250), "The dropped large stack must retain all 250 items");
             require(helper, drops.stream().map(ItemEntity::getItem).anyMatch(stack ->
                 stack.is(Backpacks.NETHERITE.get()) && stack.getCount() == 1), "Exactly one backpack must drop");
 
@@ -117,7 +117,7 @@ public final class PersistenceGameTests {
             DeathTestPlayer clone = new DeathTestPlayer(level);
             BackpackPlayerEvents.clonePlayer(new PlayerEvent.Clone(clone, oldPlayer, true));
             require(helper, BackpackWearer.equipment(clone).getItem(0).is(Backpacks.DIAMOND.get())
-                && clone.getInventory().getMaxStackSize() == 125, "The restored player must retain the equipped tier");
+                && clone.getInventory().getMaxStackSize() == 150, "The restored player must retain the equipped tier");
         } finally {
             rules.set(GameRules.KEEP_INVENTORY, previous, level.getServer());
         }

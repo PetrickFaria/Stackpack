@@ -34,7 +34,7 @@ public final class BackpackGuiSprites {
 
     private static void reload(ResourceManager resources) {
         var resolved = new HashMap<Item, Sprite>();
-        for (var backpack : List.of(Backpacks.LEATHER, Backpacks.IRON, Backpacks.GOLD,
+        for (var backpack : List.of(Backpacks.LEATHER, Backpacks.COPPER, Backpacks.IRON, Backpacks.GOLD,
             Backpacks.EMERALD, Backpacks.DIAMOND, Backpacks.NETHERITE)) {
             Identifier model = backpack.getId();
             if (isStackpackResource(resources, model.withPrefix("items/").withSuffix(".json"))

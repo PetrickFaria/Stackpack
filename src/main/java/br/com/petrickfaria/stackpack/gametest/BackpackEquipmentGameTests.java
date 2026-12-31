@@ -24,7 +24,8 @@ public final class BackpackEquipmentGameTests {
             "Expected one additional dedicated equipment slot");
         require(helper, menu.getSlot(45).getContainerSlot() == 40, "Offhand must remain in its original slot");
 
-        for (BackpackItem item : new BackpackItem[] {Backpacks.LEATHER.get(), Backpacks.IRON.get(),
+        for (BackpackItem item : new BackpackItem[] {Backpacks.LEATHER.get(), Backpacks.COPPER.get(),
+            Backpacks.IRON.get(),
             Backpacks.GOLD.get(), Backpacks.EMERALD.get(), Backpacks.DIAMOND.get(), Backpacks.NETHERITE.get()}) {
             menu.setCarried(new ItemStack(item));
             menu.clicked(BACKPACK, 0, ClickType.PICKUP, player);
@@ -54,7 +55,7 @@ public final class BackpackEquipmentGameTests {
         menu.setCarried(new ItemStack(Backpacks.NETHERITE.get()));
         menu.clicked(BACKPACK, 0, ClickType.PICKUP, player);
         require(helper, menu.getCarried().is(Backpacks.LEATHER.get())
-            && player.getInventory().getMaxStackSize() == 150, "Replacing with a higher tier must apply its limit");
+            && player.getInventory().getMaxStackSize() == 250, "Replacing with a higher tier must apply its limit");
         menu.clicked(BACKPACK, 0, ClickType.PICKUP, player);
         require(helper, menu.getCarried().is(Backpacks.NETHERITE.get())
             && player.getInventory().getMaxStackSize() == 25, "Replacing with a lower tier must apply its limit");
@@ -71,7 +72,7 @@ public final class BackpackEquipmentGameTests {
         GameTestSupport.copyPlayerData(player, loaded);
         require(helper, ItemStack.matches(backpack, BackpackWearer.equipment(loaded).getItem(0)),
             "Player data must preserve the equipped backpack");
-        require(helper, loaded.getInventory().getMaxStackSize() == 150, "Capacity must be restored on load");
+        require(helper, loaded.getInventory().getMaxStackSize() == 250, "Capacity must be restored on load");
         helper.succeed();
     }
 

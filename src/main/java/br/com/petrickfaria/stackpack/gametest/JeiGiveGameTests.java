@@ -23,10 +23,10 @@ public final class JeiGiveGameTests {
         var inventory = player.getInventory();
         var menu = ChestMenu.threeRows(1, inventory);
         player.containerMenu = menu;
-        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.IRON.get()),
-            new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
+        var tiers = List.of(ItemStack.EMPTY, new ItemStack(Backpacks.LEATHER.get()), new ItemStack(Backpacks.COPPER.get()),
+            new ItemStack(Backpacks.IRON.get()), new ItemStack(Backpacks.GOLD.get()), new ItemStack(Backpacks.EMERALD.get()),
             new ItemStack(Backpacks.DIAMOND.get()), new ItemStack(Backpacks.NETHERITE.get()), ItemStack.EMPTY);
-        int[] capacities = {10, 25, 50, 75, 100, 125, 150, 10};
+        int[] capacities = {10, 25, 50, 75, 100, 125, 150, 250, 10};
         ItemStack ingredient = new ItemStack(Items.ENDER_PEARL);
         GameTestSupport.putMarker(ingredient, "test", "jei ingredient");
 
@@ -70,20 +70,20 @@ public final class JeiGiveGameTests {
         menu.setCarried(unrelated.copy());
         helper.assertTrue(JeiGiveRequest.give(player, dirt) == 0 && ItemStack.matches(menu.getCarried(), unrelated),
             "A different stack on the cursor must survive a give request");
-        menu.setCarried(dirt.copyWithCount(147));
+        menu.setCarried(dirt.copyWithCount(247));
         helper.assertTrue(JeiGiveRequest.give(player, dirt) == 3 && JeiGiveRequest.give(player, dirt) == 0
-            && menu.getCarried().getCount() == 150 && inventory.getItem(0).is(Items.STONE),
+            && menu.getCarried().getCount() == 250 && inventory.getItem(0).is(Items.STONE),
             "Matching items must fill precisely the cursor capacity even with a full inventory");
-        menu.setCarried(dirt.copyWithCount(151));
-        helper.assertTrue(JeiGiveRequest.give(player, dirt) == 0 && menu.getCarried().getCount() == 151,
+        BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.DIAMOND.get()));
+        helper.assertTrue(JeiGiveRequest.give(player, dirt) == 0 && menu.getCarried().getCount() == 250,
             "A preexisting oversized cursor stack must remain intact");
-        menu.setCarried(dirt.copyWithCount(150));
+        BackpackWearer.equipment(player).setItem(0, new ItemStack(Backpacks.NETHERITE.get()));
         menu.clicked(0, 0, ClickType.PICKUP, player);
-        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 50 && menu.getCarried().getCount() == 100,
+        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 50 && menu.getCarried().getCount() == 200,
             "Placing a cursor stack must respect the chest slot limit and preserve the remainder");
         inventory.setItem(9, ItemStack.EMPTY);
         menu.clicked(27, 0, ClickType.PICKUP, player);
-        helper.assertTrue(inventory.getItem(9).getCount() == 100 && menu.getCarried().isEmpty(),
+        helper.assertTrue(inventory.getItem(9).getCount() == 200 && menu.getCarried().isEmpty(),
             "The remainder must go only to the chosen player slot");
         helper.succeed();
     }
@@ -100,10 +100,10 @@ public final class JeiGiveGameTests {
         helper.assertTrue(JeiGiveRequest.give(player, new ItemStack(Items.STONE, 64)) == 0,
             "The request cannot carry a quantity supplied by the client");
         var backpack = new ItemStack(Backpacks.LEATHER.get());
-        GameTestSupport.setPayload(backpack, new ItemStack(Items.DIAMOND, 150));
+        GameTestSupport.setPayload(backpack, new ItemStack(Items.DIAMOND, 250));
         menu.setCarried(ItemStack.EMPTY);
         helper.assertTrue(JeiGiveRequest.give(player, backpack) == 1 && GameTestSupport.payload(menu.getCarried()).isEmpty()
-            && GameTestSupport.payload(backpack).getFirst().getCount() == 150,
+            && GameTestSupport.payload(backpack).getFirst().getCount() == 250,
             "A given backpack must not clone emergency items from the ingredient");
         helper.succeed();
     }

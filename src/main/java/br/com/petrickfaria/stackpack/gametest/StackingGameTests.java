@@ -22,7 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 public final class StackingGameTests {
-    private static final int[] COUNTS = {10, 25, 50, 64, 75, 100, 125, 127, 128, 150};
+    private static final int[] COUNTS = {10, 25, 50, 64, 75, 100, 125, 127, 128, 150, 200, 250};
 
     private StackingGameTests() {}
 
